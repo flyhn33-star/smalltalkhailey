@@ -85,6 +85,7 @@ td.k.blur.peek,.wt td.k.blur.peek{color:var(--mute)!important;background:transpa
 .pqwhyb{margin-top:8px;padding:8px 10px;border-radius:10px;background:#f7f2ec;font-size:13px;line-height:1.45}.pqwhyb>b{color:var(--br-d)}.pqwhy{margin-top:5px}.pqwhy b{color:var(--red)}.pqtoday{margin-top:6px;font-size:14px;color:var(--br-d)}
 .pqbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1.5px dashed var(--br)}.pqbar b{color:var(--br-d)}
 .pgs{font-weight:700;color:var(--br-d);margin:14px 0 4px;padding-top:10px;border-top:1px solid var(--line)}.pgs:first-child{margin-top:0;padding-top:0;border-top:0}
+.pgw{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px}.pgw.on{border-color:var(--br)}.pgw.off{border-style:dashed;background:transparent}
 .pgr{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px dashed var(--line)}.pgt{min-width:0;overflow-wrap:anywhere}
 .pgd{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#eee8e1;color:var(--mute);font-weight:700}.pgd.on{background:var(--teal);color:#fff}
 .pgc{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:700;min-width:54px;cursor:pointer}.pgc input{width:24px;height:24px}.pgc small{display:block;font-weight:400;color:var(--mute);font-size:11px}
@@ -261,7 +262,7 @@ body:not(.stu) nav button{min-height:42px}.rp{grid-template-columns:86px 1fr 52p
 </div>
 
 <script type="module">
-var APPVER='20261130-0000';
+var APPVER='20261130-0030';
 var USERS={hailey:{pw:'hailey26',role:'teacher',name:'Hailey'},brian:{pw:'brian26',role:'student',name:'Brian'}};
 var STUDENT='brian';
 /* ---------- default data (used until the teacher saves) ---------- */
@@ -1132,7 +1133,11 @@ function tWeek(){var w=getW(wk);var h='<div class="chips">'+weeksSorted().map(fu
  var del=$('wdel');if(del){var armed=false;del.onclick=async function(){if(!armed){armed=true;del.textContent='정말 삭제할까요? 한 번 더 누르기';return}D.weeks=D.weeks.filter(function(x){return x.id!==w.id});D.records.delWeeks=(D.records.delWeeks||[]).filter(function(i){return i!==w.id}).concat([w.id]);wk=null;await saveData();render()}}}
 
 /* ---------- teacher: study progress checklist (what Brian did, item by item, with the teacher's own tick) ---------- */
-var progWk=null;
+var progWk=null,progMo=null;
+function progMonths(){var m={};weeksSorted().forEach(function(w){if(w.date)m[w.date.slice(0,7)]=1});schList().forEach(function(x){m[x.date.slice(0,7)]=1});m[today().slice(0,7)]=1;return Object.keys(m).sort()}
+function progMoList(ym){var m={};schList().forEach(function(x){if(x.date.slice(0,7)===ym)m[x.date]={date:x.date,topic:x.topic||'',w:null}});weeksSorted().forEach(function(w){if(w.date&&w.date.slice(0,7)===ym){m[w.date]=m[w.date]||{date:w.date,topic:''};m[w.date].w=w;m[w.date].topic=w.topic||m[w.date].topic}});return Object.keys(m).sort().map(function(k,i){m[k].n=i+1;return m[k]})}
+function progMoLab(ym){return (ym.slice(0,4)!==today().slice(0,4)?ym.slice(0,4)+'년 ':'')+(+ym.slice(5,7))+'월'}
+function progMoHtml(ML,cur){var t=today();return '<div class="card" id="pgmcard"><h2>'+progMoLab(progMo)+' 주차별 학습 확인 <small>주차를 누르면 아래에 자세히 보입니다</small></h2>'+(ML.length?ML.map(function(x){var sp=((ST.rec||{})['rec_'+x.date]||{}).done,head='<b>'+x.n+'주차</b> · '+dw(x.date)+(x.topic?' · '+esc(x.topic):'');if(!x.w)return '<div class="pgw off"><div>'+head+'</div><div class="kr">'+(x.date>t?'수업 예정 · 주차 자료를 올리면 학습 확인이 생깁니다':'올린 주차 자료 없음')+(sp?' · 스피킹 제출 ✓':'')+'</div></div>';var P=((D.records||{}).prog||{})[x.w.id]||{},it=progRows(x.w).filter(function(r){return !r.sec}),sd=it.filter(function(r){return r.done}).length,tc=it.filter(function(r){return P[r.k]}).length;return '<button type="button" class="pgw'+(cur&&cur.id===x.w.id?' on':'')+'" data-pw="'+esc(x.w.id)+'"><div>'+head+'</div><div class="bar" style="margin:6px 0 4px"><i style="width:'+pc(sd,it.length)+'%"></i></div><div class="kr">학생이 한 것 <b>'+sd+'/'+it.length+'</b> · 선생님 확인 <b>'+tc+'/'+it.length+'</b></div></button>'}).join(''):'<div class="kr">이 달에는 아직 수업 일정이 없습니다.</div>')+'</div>'}
 function progRows(w){var R=[],G=buildGoals(w),stp={};G.forEach(function(g){g.steps.forEach(function(s){stp[g.id+'|'+s.t]=s})});
  function st(gid,t){var s=stp[gid+'|'+t];return s?!!s.done:false}
  function sec(t){R.push({sec:t})}
@@ -1155,17 +1160,23 @@ function progRows(w){var R=[],G=buildGoals(w),stp={};G.forEach(function(g){g.ste
  return R}
 function progLast(){var L=[];Object.keys(ST.prp||{}).forEach(function(k){(ST.prp[k].log||[{at:ST.prp[k].at}]).forEach(function(l){if(l&&l.at)L.push(l.at)})});Object.keys(ST.hw||{}).forEach(function(k){if(ST.hw[k]&&ST.hw[k].at)L.push(String(ST.hw[k].at).slice(0,11))});var d=Object.keys(ST.days||{}).sort().pop();if(d)L.push(md(d));
  L=L.map(function(s){var m=String(s).match(/(\d+)\/(\d+)(?:\s+(\d+):(\d+))?/);return m?{s:s,v:(+m[1])*1e6+(+m[2])*1e4+(m[3]?(+m[3])*100+(+m[4]):0)}:null}).filter(Boolean).sort(function(a,b){return b.v-a.v});return L.length?String(L[0].s).replace(' · 선생님 표시',''):''}
-function tProg(){var ws=weeksSorted();if(!progWk||!getW(progWk))progWk=(nextWeek()||{}).id;var w=getW(progWk)||ws[0];if(!w){$('main').innerHTML='<div class="card kr">등록된 주차가 없습니다.</div>';return}
+function tProg(){var ws=weeksSorted();if(!ws.length){$('main').innerHTML='<div class="card kr">등록된 주차가 없습니다.</div>';return}
+ if(!progMo){if(!progWk||!getW(progWk))progWk=(nextWeek()||{}).id;var w0=getW(progWk)||ws[0];progWk=w0.id;progMo=w0.date?w0.date.slice(0,7):today().slice(0,7)}
+ var MS=progMonths();if(MS.indexOf(progMo)<0)progMo=MS[MS.length-1];var ML=progMoList(progMo),w=getW(progWk);
+ if(!w||!w.date||w.date.slice(0,7)!==progMo){var MW=ML.filter(function(x){return x.w}),td0=today(),up=MW.filter(function(x){return x.date>=td0})[0];w=MW.length?(up||MW[MW.length-1]).w:null;progWk=w?w.id:null}
+ var mbar='<div class="chips" id="pgmo">'+MS.map(function(m){return '<button class="chip'+(m===progMo?' on':'')+'" data-pm="'+m+'">'+progMoLab(m)+'</button>'}).join('')+'</div>'+progMoHtml(ML,w);
+ function moBind(){[].forEach.call(document.querySelectorAll('[data-pm]'),function(b){b.onclick=function(){progMo=b.dataset.pm;progWk=null;render()}});[].forEach.call(document.querySelectorAll('[data-pw]'),function(b){b.onclick=function(){progWk=b.dataset.pw;render();var c=$('pgdetail');if(c&&c.scrollIntoView)c.scrollIntoView()}});var on=document.querySelector('#pgmo .chip.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'})}
+ if(!w){$('main').innerHTML=mbar+'<div class="card kr" id="pgnone">'+progMoLab(progMo)+'에는 아직 올린 주차 자료가 없습니다. "주차 올리기"에서 주차를 올리면 여기에 학습 확인이 생깁니다.</div>'+syncNote();moBind();return}
  var P=((D.records||{}).prog||{})[w.id]||{},R=progRows(w),items=R.filter(function(r){return !r.sec}),sd=items.filter(function(r){return r.done}).length,tc=items.filter(function(r){return P[r.k]}).length,last=progLast();
- var h='<div class="chips">'+ws.map(function(x){return '<button class="chip'+(x.id===w.id?' on':'')+'" data-pw="'+esc(x.id)+'">'+md(x.date)+' · '+esc(x.topic)+'</button>'}).join('')+'</div>';
- h+='<div class="card"><h2>진도 체크 · Brian <small>'+dw(w.date)+' 수업 자료 기준</small></h2><div class="kr">왼쪽은 Brian의 기록에서 자동으로 표시되고, 오른쪽 "확인"은 선생님이 수업에서 직접 확인한 뒤 누르는 칸입니다.'+(last?' · 마지막 학습 기록 <b>'+esc(last)+'</b>':'')+(function(){var a=addDays(w.date,-7),L=(ST.pq||[]).filter(function(q){return q.d>=a&&q.d<=w.date}),S=pqStat(L);return '<br>깜짝 그림 퀴즈 이번 주 <b>'+S.cnt+'번</b>'+(S.cnt?' · 빈칸 '+S.ok+'/'+S.n+' 정답 · 평균 '+S.sec+'초':'')})()+'</div>'+
+ var h=mbar;
+ h+='<div class="card" id="pgdetail"><h2>진도 체크 · Brian <small>'+dw(w.date)+' 수업 자료 기준</small></h2><div class="kr">왼쪽은 Brian의 기록에서 자동으로 표시되고, 오른쪽 "확인"은 선생님이 수업에서 직접 확인한 뒤 누르는 칸입니다.'+(last?' · 마지막 학습 기록 <b>'+esc(last)+'</b>':'')+(function(){var a=addDays(w.date,-7),L=(ST.pq||[]).filter(function(q){return q.d>=a&&q.d<=w.date}),S=pqStat(L);return '<br>깜짝 그림 퀴즈 이번 주 <b>'+S.cnt+'번</b>'+(S.cnt?' · 빈칸 '+S.ok+'/'+S.n+' 정답 · 평균 '+S.sec+'초':'')})()+'</div>'+
   '<div class="rp" style="grid-template-columns:110px 1fr 60px;margin-top:10px"><span>학생이 한 것</span><div class="bar"><i style="width:'+pc(sd,items.length)+'%"></i></div><b>'+sd+'/'+items.length+'</b></div>'+
   '<div class="rp" style="grid-template-columns:110px 1fr 60px"><span>선생님 확인</span><div class="bar"><i style="width:'+pc(tc,items.length)+'%;background:var(--teal)"></i></div><b>'+tc+'/'+items.length+'</b></div><div class="msg" id="pgmsg"></div></div>';
  var sc0='',todoR=[];R.forEach(function(r){if(r.sec){sc0=r.sec;return}if(!r.done)todoR.push({k:r.k,t:String(r.t||''),sec:sc0})});
  h+='<div class="card" id="rmcard"><h2>카톡 리마인더 <small>아직 안 한 학습만 골라서 메시지 만들기</small></h2>'+(todoR.length?'<div class="kr" style="margin-bottom:6px">Brian이 아직 안 한 것 <b>'+todoR.length+'개</b> · 보낼 것만 체크하세요</div><div style="display:flex;gap:6px;margin-bottom:6px"><button type="button" class="btn sm gray" id="rmall">모두 선택</button><button type="button" class="btn sm gray" id="rmnone">모두 해제</button></div>'+todoR.map(function(x,i){return '<label style="display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer"><input type="checkbox" data-rm="'+i+'" checked style="width:20px;height:20px;flex:0 0 auto;margin-top:2px"><span><span class="kr">'+esc(x.sec)+'</span> '+esc(x.t)+'</span></label>'}).join('')+'<label class="f" style="margin-top:8px">보낼 메시지 <small>고쳐서 보내도 됩니다</small></label><textarea id="rmtx" style="min-height:190px"></textarea><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button type="button" class="btn sm" id="rmcp">메시지 복사</button><button type="button" class="btn sm sec" id="rmsh">카톡으로 보내기</button><span class="kr" id="rmmsg"></span></div><div class="kr" style="margin-top:4px">복사한 뒤 카톡 Brian 채팅방에 붙여넣기 · 폰에서는 "카톡으로 보내기"로 공유 창에서 카카오톡 선택</div>':'<div class="kr" style="color:var(--teal)">이 주 학습을 Brian이 모두 했어요 ✓ 보낼 리마인더가 없습니다.</div>')+'</div>';
  h+='<div class="card">'+R.map(function(r){if(r.sec)return '<div class="pgs">'+esc(r.sec)+'</div>';var c=P[r.k];return '<div class="pgr"><span class="pgd'+(r.done?' on':'')+'" aria-label="'+(r.done?'학생 완료':'학생 기록 없음')+'">'+(r.done?'✓':'·')+'</span><div class="pgt"><b>'+esc(r.t)+'</b>'+(r.det?'<div class="kr">'+r.det+'</div>':'')+'</div><label class="pgc"><input type="checkbox" data-pg="'+esc(r.k)+'"'+(c?' checked':'')+'><span>확인'+(c?'<small>'+esc(c)+'</small>':'')+'</span></label></div>'}).join('')+'</div>'+syncNote();
  $('main').innerHTML=h;
- [].forEach.call(document.querySelectorAll('[data-pw]'),function(b){b.onclick=function(){progWk=b.dataset.pw;render()}});
+ moBind();
  var rtx=$('rmtx');if(rtx){var rmMake=function(){var sel=todoR.filter(function(x,i){var c=document.querySelector('[data-rm="'+i+'"]');return c&&c.checked}),g={},o=[];sel.forEach(function(x){if(!g[x.sec]){g[x.sec]=[];o.push(x.sec)}g[x.sec].push(x.t)});
    rtx.value=sel.length?'Brian, 안녕하세요! 😊\n'+dw(w.date)+' 수업 전에 아직 제출되지 않은 학습이 있어요.\n'+o.map(function(sn){return '\n['+sn+']\n'+g[sn].map(function(t){return '· '+t}).join('\n')}).join('\n')+'\n\n앱에서 진행하고 제출해 주세요. 조금씩이라도 괜찮아요. 화이팅! 💪\nhttps://flyhn33-star.github.io/smalltalkhailey/\n- Hailey':''};
   rmMake();[].forEach.call(document.querySelectorAll('[data-rm]'),function(c){c.onchange=rmMake});
