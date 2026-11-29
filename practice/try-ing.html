@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>try -ing · Pattern Practice (Brian)</title>
+<style>
+:root{--bg:#f6f3ec;--card:#fff;--ink:#1f2a2e;--mute:#6b7680;--teal:#1e7a7a;--teal-d:#165e5e;--teal-l:#e3f1f0;--amber:#c98a1b;--amber-l:#fdf3dc;--red:#b9382c;--red-l:#fbe9e7;--line:#e6e0d4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:18px;line-height:1.5;word-break:keep-all}
+.wrap{max-width:900px;margin:0 auto;padding:18px 18px 110px}
+.eb{font-size:12px;letter-spacing:.18em;color:var(--teal);font-weight:700}
+h1{font-family:Georgia,serif;font-size:36px;margin:4px 0 2px}
+.sub{color:var(--mute);font-size:15px;margin-bottom:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tab{border:2px solid var(--line);background:#fff;border-radius:22px;padding:7px 14px;font:700 14px inherit;color:var(--mute);cursor:pointer}
+.tab.on{border-color:var(--teal);background:var(--teal);color:#fff}
+.pane{display:none}.pane.on{display:block}
+.card{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:14px}
+h2{font-family:Georgia,serif;font-size:23px;color:var(--teal);margin:0 0 10px}
+h2 span{font-family:inherit;font-size:14px;color:var(--mute);font-weight:400;margin-left:6px}
+button{font-family:inherit;cursor:pointer}
+.big{font-family:Georgia,serif;font-size:44px;font-weight:700;line-height:1.15}
+.big u{text-decoration:none;background:linear-gradient(transparent 55%,#fbe08a 55%)}
+.ko{font-size:22px;color:var(--teal-d);font-weight:700;margin-top:6px}
+.dlg{display:grid;gap:8px;margin-top:14px}
+.bq{background:#f1f4f6;border-radius:16px 16px 16px 4px;padding:11px 16px;max-width:86%;font-size:19px}
+.ba{background:var(--amber-l);border-radius:16px 16px 4px 16px;padding:11px 16px;max-width:86%;margin-left:auto;font-size:19px}
+.ba b{color:#8a5c00}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pt{border:2px solid var(--line);border-radius:16px;padding:16px}
+.pt .f{font-weight:700;font-size:20px}
+.pt .f em{font-style:normal;background:var(--teal);color:#fff;border-radius:6px;padding:1px 8px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:18px;padding:5px 12px;font-size:16px;font-weight:700;color:var(--ink)}
+.chip.h{border-style:dashed;color:var(--teal-d);border-color:var(--teal)}
+.no{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);font-size:19px}
+.no:last-child{border:0}
+.no s{color:var(--red)}.no b{color:var(--teal)}
+.kr{color:var(--mute);font-size:15px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.track{flex:1;height:12px;background:#e9e4d8;border-radius:7px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--teal);width:0;transition:width .25s}
+.cnt{font-weight:700;color:var(--mute);font-size:15px}
+.sent{font-family:Georgia,serif;font-size:30px;margin:6px 0 4px;line-height:1.3}
+.sent u{text-decoration:none;border-bottom:3px solid var(--teal);padding:0 16px;color:var(--teal);font-weight:700}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opt{border:2px solid var(--line);border-bottom-width:5px;background:#fff;border-radius:16px;padding:16px 18px;font-size:22px;font-weight:700;color:var(--ink);text-align:left}
+.opt:hover:not(:disabled){border-color:var(--teal);background:var(--teal-l)}
+.opt.ok{border-color:var(--teal);background:var(--teal-l);color:var(--teal-d)}
+.opt.no{border-color:var(--red);background:var(--red-l);color:var(--red);text-decoration:line-through;display:block;border-bottom-width:5px;padding:16px 18px}
+.opt:disabled{cursor:default}
+.fb{display:none;margin-top:14px;border-radius:14px;padding:12px 16px;font-size:17px}
+.fb.ok{display:block;background:var(--teal-l);color:var(--teal-d)}
+.fb.bad{display:block;background:var(--red-l);color:var(--red)}
+.fb small{display:block;color:var(--ink);font-size:15px;margin-top:2px}
+.btn{border:none;border-radius:14px;padding:15px 20px;font-size:18px;font-weight:700;background:var(--teal);color:#fff;box-shadow:0 3px 0 var(--teal-d)}
+.btn.sec{background:#fff;color:var(--teal-d);border:2px solid var(--teal);box-shadow:none}
+.btn.gray{background:#eef1f5;color:var(--ink);box-shadow:none}
+.btn.w{width:100%;margin-top:14px}
+.slot{min-height:66px;border:2px dashed var(--teal);border-radius:16px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;background:#fbfdfc}
+.slot.ok{border-style:solid;background:var(--teal-l)}.slot.bad{border-color:var(--red);background:var(--red-l)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;min-height:54px}
+.pc{border:2px solid var(--line);border-bottom-width:4px;background:#fff;border-radius:12px;padding:9px 14px;font-size:20px;font-weight:700;color:var(--ink)}
+.pc.used{visibility:hidden}
+.wq{padding:16px 0;border-bottom:1px dashed var(--line)}
+.wq:last-child{border:0}
+.wq .q{font-weight:700;font-size:20px}
+.wq .q i{font-style:normal;color:var(--teal);margin-right:6px}
+textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:11px 13px;font-family:inherit;font-size:18px;line-height:1.5;background:#fff;color:var(--ink);min-height:82px;resize:vertical;margin-top:8px}
+textarea:focus{outline:none;border-color:var(--teal)}
+.chk{font-size:14px;margin-top:6px;font-weight:700}
+.chk.ok{color:var(--teal)}.chk.bad{color:var(--amber)}
+.model{display:none;background:var(--amber-l);border-radius:12px;padding:10px 14px;font-size:17px;margin-top:8px}
+.model.on{display:block}
+.lnk{border:none;background:none;color:var(--teal-d);font-weight:700;font-size:15px;text-decoration:underline;padding:0;margin-top:8px}
+.frame{background:var(--amber-l);border-radius:14px;padding:14px 18px;font-size:20px}
+.frame b{color:#8a5c00}
+.score{font-family:Georgia,serif;font-size:64px;font-weight:700;color:var(--teal);text-align:center;line-height:1}
+.subok{display:none;margin-top:10px;padding:11px 14px;border-radius:12px;background:#e3f1f0;color:#165e5e;font-weight:700;font-size:15px;text-align:center;line-height:1.45}
+.msg{text-align:center;font-size:15px;font-weight:700;color:var(--teal);min-height:22px;margin-top:10px}
+pre{display:none;background:#f1f4f6;border-radius:12px;padding:12px;font-size:13px;white-space:pre-wrap;margin:10px 0 0;font-family:ui-monospace,Menlo,monospace}
+pre.on{display:block}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--line);padding:12px 20px;display:flex;justify-content:center;gap:12px}
+.nav .btn{min-width:150px}
+@media(max-width:640px){.two{grid-template-columns:1fr}.big{font-size:34px}.sent{font-size:24px}.opt{font-size:19px}.no{grid-template-columns:1fr;gap:2px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eb">HAILEY ENGLISH LAB · PATTERN PRACTICE</div>
+  <h1>I tried making it</h1>
+  <div class="sub">Brian · The Try-It Economy · 이해 → 고르기 → 순서 맞추기 → 직접 쓰기 · 15분</div>
+  <div class="tabs" id="tabs"></div>
+
+  <div class="pane" data-t="이해">
+    <div class="card">
+      <div class="big">I <u>tried making</u> it.</div>
+      <div class="ko">= 한번 만들어 봤어요</div>
+      <p style="margin:12px 0 0">새로운 걸 <b>"한번 해 봤다"</b>고 말할 때는 try 뒤에 <b>동사-ing</b>를 씁니다. try to는 뜻이 달라요.</p>
+      <div class="dlg">
+        <div class="bq">Did you make this spoon?</div>
+        <div class="ba">Yes, <b>I tried making</b> one for the first time.<br><span class="kr">네, 처음으로 한번 만들어 봤어요.</span></div>
+        <div class="bq">How did it go?</div>
+        <div class="ba"><b>It turned out</b> better than I expected.<br><span class="kr">생각보다 잘 나왔어요.</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>이번 주 구문 세 가지</h2>
+      <div class="two">
+        <div class="pt"><div class="f">try <em>동사-ing</em></div><div class="kr">한번 해 보다</div>
+          <div class="chips"><span class="chip">tried making</span><span class="chip">tried entering</span><span class="chip">try uploading</span></div></div>
+        <div class="pt"><div class="f">end up <em>동사-ing</em></div><div class="kr">결국 ~하게 되다</div>
+          <div class="chips"><span class="chip">ended up learning</span><span class="chip">ended up fixing</span><span class="chip">ended up starting over</span></div></div>
+        <div class="pt"><div class="f">turn out <em>결과</em></div><div class="kr">결국 ~였다</div>
+          <div class="chips"><span class="chip">turned out fine</span><span class="chip">turned out better</span><span class="chip">turned out harder</span></div></div>
+      </div>
+      <p class="kr" style="margin:12px 0 0">try <b style="color:var(--ink)">to</b> + 동사 = 하려고 애쓰다 (됐는지는 모름) · try + <b style="color:var(--ink)">-ing</b> = 실제로 한번 해 봤다</p>
+    </div>
+    <div class="card">
+      <h2>자주 틀리는 5가지</h2>
+      <div class="no"><span>I tried <s>to making</s> a spoon.</span><span>→</span><span>I tried <b>making</b> a spoon.</span></div>
+      <div class="no"><span>I <s>tryed</s> it.</span><span>→</span><span>I <b>tried</b> it.</span></div>
+      <div class="no"><span>I ended up <s>to learn</s> a lot.</span><span>→</span><span>I ended up <b>learning</b> a lot.</span></div>
+      <div class="no"><span>It <s>was turned out</s> well.</span><span>→</span><span>It <b>turned out</b> well.</span></div>
+      <div class="no"><span>I <s>gived up</s>.</span><span>→</span><span>I <b>gave up</b>.</span></div>
+    </div>
+    <div class="card">
+      <h2>길게 말하는 틀 <span>수업에서 3분 말하기에 바로 쓰기</span></h2>
+      <div class="frame">This year I <b>tried</b> ___<b>-ing</b>. At first ___, but it <b>turned out</b> ___.</div>
+      <p style="margin:12px 0 0">This year I tried making a wooden stool. At first I made many mistakes, but it turned out better than I expected.</p>
+    </div>
+  </div>
+
+  <div class="pane" data-t="고르기"><div id="quiz"></div></div>
+  <div class="pane" data-t="순서 맞추기"><div id="build"></div></div>
+
+  <div class="pane" data-t="직접 쓰기">
+    <div class="card">
+      <h2>내 대답 쓰기 <span>try -ing를 넣어서 · 2문장 이상</span></h2>
+      <div class="frame" style="font-size:17px">This year I <b>tried</b> ___<b>-ing</b>. At first ___, but it <b>turned out</b> ___.</div>
+      <div id="write"></div>
+    </div>
+  </div>
+
+  <div class="pane" data-t="결과">
+    <div class="card"><div class="score" id="sc">–</div><div class="kr" style="text-align:center;margin-top:8px" id="scs"></div></div>
+    <div class="card">
+      <div class="kr">다 했으면 "선생님께 제출"을 누르세요. 점수와 쓴 문장이 선생님에게 바로 전달됩니다.</div>
+      <button class="btn w" id="send">선생님께 제출</button>
+      <div class="subok" id="subok"></div><div class="msg" id="msg"></div><pre id="out"></pre>
+      <button class="btn gray w" id="reset">처음부터 다시</button>
+    </div>
+  </div>
+</div>
+<div class="nav"><button class="btn gray" id="prev">← 이전</button><button class="btn" id="next">다음 →</button></div>
+
+<script src="submit.js"></script>
+<script>
+(function(){
+var K='brian-trying-v1';var S={tab:0,qi:0,qa:{},bi:0,ba:{},w:{},m:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function $(id){return document.getElementById(id)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shuf(a,seed){a=a.slice();var s=seed||1;for(var i=a.length-1;i>0;i--){s=(s*9301+49297)%233280;var j=Math.floor(s/233280*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var panes=[].slice.call(document.querySelectorAll('.pane'));
+function tabs(){var el=$('tabs');el.innerHTML='';panes.forEach(function(p,i){var b=document.createElement('button');b.className='tab'+(i===S.tab?' on':'');b.textContent=(i+1)+' · '+p.dataset.t;b.onclick=function(){S.tab=i;save();tabs()};el.appendChild(b);p.classList.toggle('on',i===S.tab)});
+ $('prev').style.visibility=S.tab===0?'hidden':'visible';$('next').style.visibility=S.tab===panes.length-1?'hidden':'visible';if(S.tab===4)result()}
+$('prev').onclick=function(){if(S.tab>0){S.tab--;save();tabs();scrollTo(0,0)}};
+$('next').onclick=function(){if(S.tab<panes.length-1){S.tab++;save();tabs();scrollTo(0,0)}};
+
+var Q=[["This year I tried ___ a wooden spoon.", ["making", "to making", "made"], "한번 해 봤다 = try + 동사-ing"], ["I ___ entering a design contest last month.", ["tried", "tryed", "try"], "try의 과거형은 tried (y → ied)"], ["I failed at first, but I ended up ___ a lot.", ["learning", "to learn", "learned"], "end up + 동사-ing"], ["The poster ___ out better than I expected.", ["turned", "was turned", "turning"], "turn out은 그대로 turned out (was ✕)"], ["I almost ___ up, but I kept going.", ["gave", "gived", "given"], "give up의 과거형은 gave up"], ["He ___ a small studio last year.", ["built", "builded", "build"], "build의 과거형은 built"], ["\"한번 해 봐요.\"", ["Give it a try.", "Give a try it.", "Give it try."], "give it a try = 한번 해 보다"], ["I learned it by trial and ___.", ["error", "mistake", "wrong"], "trial and error = 시행착오"], ["I made everything from ___.", ["scratch", "zero", "start"], "from scratch = 맨 처음부터"], ["It is better to start ___ than to wait.", ["small", "smally", "little by"], "start small = 작게 시작하다"]];
+function drawQ(){var el=$('quiz');var i=S.qi;if(i>=Q.length){var r=Q.filter(function(q,k){return S.qa[k]===q[1][0]}).length;el.innerHTML='<div class="card" style="text-align:center"><div class="score">'+r+' / '+Q.length+'</div><p>'+(r===Q.length?'전부 맞았어요!':'틀린 문제의 팁을 한 번 더 보고 넘어가요.')+'</p><button class="btn sec" id="qre">다시 풀기</button></div>';$('qre').onclick=function(){S.qi=0;S.qa={};save();drawQ()};return}
+ var q=Q[i];var opts=shuf(q[1],i+3);
+ el.innerHTML='<div class="card"><div class="top"><div class="track"><i style="width:'+(i/Q.length*100)+'%"></i></div><div class="cnt">'+(i+1)+' / '+Q.length+'</div></div><div class="sent">'+esc(q[0]).replace('___','<u>?</u>')+'</div><div class="opts">'+opts.map(function(o){return '<button class="opt" data-o="'+esc(o)+'">'+esc(o)+'</button>'}).join('')+'</div><div class="fb" id="qfb"></div><button class="btn w" id="qnx" style="display:none">'+(i===Q.length-1?'점수 보기':'다음 →')+'</button></div>';
+ [].forEach.call(el.querySelectorAll('.opt'),function(b){b.onclick=function(){var ok=b.dataset.o===q[1][0];S.qa[i]=b.dataset.o;save();[].forEach.call(el.querySelectorAll('.opt'),function(x){x.disabled=true;if(x.dataset.o===q[1][0])x.classList.add('ok')});if(!ok)b.classList.add('no');var f=$('qfb');f.className='fb '+(ok?'ok':'bad');f.innerHTML='<b>'+(ok?'맞아요!':'정답: '+esc(q[1][0]))+'</b><small>'+esc(q[2])+'</small>';$('qnx').style.display='block'}});
+ $('qnx').onclick=function(){S.qi++;save();drawQ()}}
+
+var B=[["처음으로 숟가락을 만들어 봤어요.", ["I tried", "making a spoon", "for the first time."]], ["결국 많이 배우게 됐어요.", ["I ended up", "learning", "a lot."]], ["생각보다 잘 나왔어요.", ["It turned out", "better", "than I expected."]], ["포기할 뻔했지만 계속했어요.", ["I almost", "gave up,", "but I", "kept going."]], ["내년에는 공모전에 출품해 보고 싶어요.", ["Next year", "I want to try", "entering", "a contest."]], ["작게 시작하는 게 더 나아요.", ["It is better", "to start small", "than to wait."]]];
+var cur=[];
+function drawB(){var el=$('build');var i=S.bi;if(i>=B.length){var r=B.filter(function(b,k){return S.ba[k]===1}).length;el.innerHTML='<div class="card" style="text-align:center"><div class="score">'+r+' / '+B.length+'</div><p>한 번에 맞힌 문장 수예요.</p><button class="btn sec" id="bre">다시 하기</button></div>';$('bre').onclick=function(){S.bi=0;S.ba={};save();cur=[];drawB()};return}
+ var b=B[i];var order=shuf(b[1].map(function(_,k){return k}),i+7);if(order.join()===b[1].map(function(_,k){return k}).join())order.reverse();
+ el.innerHTML='<div class="card"><div class="top"><div class="track"><i style="width:'+(i/B.length*100)+'%"></i></div><div class="cnt">'+(i+1)+' / '+B.length+'</div></div><div class="kr">조각을 순서대로 눌러 문장을 만드세요.</div><div class="sent" style="font-size:24px;font-family:inherit;font-weight:700">'+esc(b[0])+'</div><div class="slot" id="slot"></div><div class="bank" id="bank"></div><div class="fb" id="bfb"></div><div style="display:flex;gap:10px;margin-top:14px"><button class="btn gray" id="bclr" style="flex:1">지우기</button><button class="btn" id="bchk" style="flex:2">확인</button></div></div>';
+ function paint(){var s=$('slot');s.innerHTML=cur.map(function(k){return '<button class="pc" data-r="'+k+'">'+esc(b[1][k])+'</button>'}).join('')||'<span class="kr">여기에 문장이 만들어져요</span>';
+  $('bank').innerHTML=order.map(function(k){return '<button class="pc'+(cur.indexOf(k)>=0?' used':'')+'" data-k="'+k+'">'+esc(b[1][k])+'</button>'}).join('');
+  [].forEach.call(el.querySelectorAll('[data-k]'),function(x){x.onclick=function(){cur.push(+x.dataset.k);paint()}});
+  [].forEach.call(el.querySelectorAll('[data-r]'),function(x){x.onclick=function(){cur.splice(cur.indexOf(+x.dataset.r),1);paint()}})}
+ paint();var tried=false;
+ $('bclr').onclick=function(){cur=[];$('slot').className='slot';$('bfb').className='fb';paint()};
+ $('bchk').onclick=function(){if(cur.length<b[1].length)return;var ok=cur.join()===b[1].map(function(_,k){return k}).join();var f=$('bfb');
+  if(ok){if(S.ba[i]===undefined)S.ba[i]=tried?0:1;save();$('slot').className='slot ok';f.className='fb ok';f.innerHTML='<b>맞아요!</b><small>'+esc(b[1].join(' '))+'</small>';$('bchk').textContent=(i===B.length-1?'점수 보기':'다음 →');$('bchk').onclick=function(){S.bi++;save();cur=[];drawB()}}
+  else{tried=true;$('slot').className='slot bad';f.className='fb bad';f.innerHTML='<b>순서가 달라요.</b><small>try · end up 뒤에는 동사-ing가 옵니다. turn out 뒤에는 바로 결과(better · fine)가 옵니다.</small>'}}}
+
+var W=[["What is something new you tried this year?", ["tried -ing", "for the first time", "turned out"], "This year I tried making a wooden stool for the first time. It took three weeks, but it turned out better than I expected."], ["Tell me about a time you failed.", ["failed", "ended up -ing", "fixed"], "I failed my first motion graphic project because the file was too heavy. I fixed it, and I ended up learning a new tool."], ["Do you prepare a lot, or do you just start?", ["start small", "because", "give it a try"], "I usually just start small because I learn by doing. If I prepare too much, I never give it a try."], ["What do you want to try next year?", ["want to try -ing", "first step", "because"], "Next year I want to try entering a design contest. My first step is finishing my portfolio because I need three good works."], ["What did you make from scratch?", ["from scratch", "trial and error", "turned out"], "I built a small shelf from scratch. I learned by trial and error, and it turned out a little crooked, but I like it."], ["When did you almost give up?", ["almost gave up", "but", "kept going"], "I almost gave up on woodworking because sanding took too long. But I kept going, and now I enjoy it."]];
+var CK={"need": ["\\b(try|tried|trying|ended up|end up|turned out|turn out|gave up|give up|kept going)\\b", "tried -ing · ended up · turned out 중 하나를 넣어 보세요"], "bad": [["tr(y|ied) to \\w+ing\\b", "tried to making (✕) → tried making"], ["\\btryed\\b", "tryed → tried"], ["ended up to\\b", "ended up to ~ (✕) → ended up + -ing"], ["was turned out", "was turned out (✕) → turned out"], ["\\bgived\\b", "gived → gave"], ["\\bbuilded\\b", "builded → built"]], "more": "\\b(because|but|so|and|when|also|if|first step)\\b", "moremsg": "because 나 but 을 넣으면 더 좋아요", "good": "좋아요! 해 본 일과 결과까지 썼어요."};
+function check(t){t=(t||'').trim();if(!t)return ['',''];var low=t.toLowerCase().replace(/[’‘]/g,"'");var msgs=[];
+ if(!new RegExp(CK.need[0]).test(low))msgs.push(CK.need[1]);else CK.bad.forEach(function(b){if(new RegExp(b[0]).test(low))msgs.push(b[1])});
+ var n=t.split(/\s+/).filter(Boolean).length;if(n<10)msgs.push('조금 더 길게 (because ~ 를 붙여 보세요)');
+ if(!new RegExp(CK.more).test(low)&&n>=10)msgs.push(CK.moremsg);
+ return msgs.length?['bad','확인: '+msgs.join(' · ')]:['ok',CK.good]}
+function drawW(){var el=$('write');el.innerHTML=W.map(function(w,i){var c=check(S.w[i]);return '<div class="wq"><div class="q"><i>'+(i+1)+'</i>'+esc(w[0])+'</div><div class="chips">'+w[1].map(function(h){return '<span class="chip h">'+esc(h)+'</span>'}).join('')+'</div><textarea data-w="'+i+'" placeholder="This year I tried …">'+esc(S.w[i]||'')+'</textarea><div class="chk '+c[0]+'" id="ck'+i+'">'+c[1]+'</div><button class="lnk" data-m="'+i+'">'+(S.m[i]?'예시 답 숨기기':'다 쓴 뒤 예시 답 보기')+'</button><div class="model'+(S.m[i]?' on':'')+'">'+esc(w[2])+'</div></div>'}).join('');
+ [].forEach.call(el.querySelectorAll('textarea'),function(x){x.oninput=function(){var i=+x.dataset.w;S.w[i]=x.value;save();var c=check(x.value);var k=$('ck'+i);k.className='chk '+c[0];k.textContent=c[1]}});
+ [].forEach.call(el.querySelectorAll('[data-m]'),function(x){x.onclick=function(){S.m[+x.dataset.m]=!S.m[+x.dataset.m];save();drawW()}})}
+function counts(){return {q:Q.filter(function(q,k){return S.qa[k]===q[1][0]}).length,b:B.filter(function(b,k){return S.ba[k]===1}).length,w:W.filter(function(w,k){return (S.w[k]||'').trim().split(/\s+/).filter(Boolean).length>=6}).length}}
+function result(){var c=counts();$('sc').textContent=(c.q+c.b)+' / '+(Q.length+B.length);$('scs').textContent='고르기 '+c.q+'/'+Q.length+' · 순서 맞추기 '+c.b+'/'+B.length+' · 직접 쓰기 '+c.w+'/'+W.length+'문장'}
+function mk(){var c=counts();return '[Brian · try -ing practice]\n고르기: '+c.q+' / '+Q.length+'\n순서 맞추기: '+c.b+' / '+B.length+'\n\n— My sentences —\n'+W.map(function(w,i){return (i+1)+'. '+w[0]+'\n   '+((S.w[i]||'').trim()||'-')}).join('\n')}
+if(window.FM)FM.bind($('send'),$('msg'),$('subok'),function(){var c=counts();return [(c.q+c.b)+'/'+(Q.length+B.length)+' · 쓰기 '+c.w+'/'+W.length+'문장',mk()]});else $('send').onclick=function(){$('msg').textContent='제출 기능을 불러오지 못했어요. 새로고침한 뒤 다시 눌러 주세요.'};
+var armed=false;$('reset').onclick=function(){if(!armed){armed=true;$('reset').textContent='정말 지울까요? 한 번 더 누르면 지워져요';setTimeout(function(){armed=false;$('reset').textContent='처음부터 다시'},4000);return}try{localStorage.removeItem(K)}catch(e){}location.reload()};
+tabs();drawQ();drawB();drawW();
+})();
+</script>
+</body>
+</html>
