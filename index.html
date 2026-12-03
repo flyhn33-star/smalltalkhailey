@@ -270,7 +270,7 @@ body:not(.stu) nav button{min-height:42px}.rp{grid-template-columns:86px 1fr 52p
 </div>
 
 <script type="module">
-var APPVER='20261204-1200';
+var APPVER='20261204-1230';
 var USERS={hailey:{pw:'hailey26',role:'teacher',name:'Hailey'},brian:{pw:'brian26',role:'student',name:'Brian'}};
 var STUDENT='brian';
 /* ---------- default data (used until the teacher saves) ---------- */
@@ -408,7 +408,7 @@ function mineVocab(w){var k=vkey(w);return (ST.vocab||[]).some(function(x){retur
 function vocabAdd(w,k){w=String(w||'').trim().slice(0,60);k=String(k||'').trim().slice(0,80);if(!w||inVocab(w))return false;ST.vocab=(ST.vocab||[]).concat([{w:w,k:k,d:today()}]);return true}
 function vocabDel(w){var k=vkey(w);ST.vocab=(ST.vocab||[]).filter(function(x){return vkey(x.w)!==k})}
 var vBlur=false,cOpen={},CSV={};
-var SVB={'Was it worth the money you spent?':['it','Was'],'Is it worth paying more for good quality?':['it','Is'],'Do you prefer spending money on things or on experiences?':['you','Do prefer'],'Compared to last year, I spend less on clothes.':['I','spend']};
+var SVB={'Was it worth the money you spent?':['it','Was'],'Is it worth paying more for good quality?':['it','Is'],'Do you prefer spending money on things or on experiences?':['you','Do prefer'],'Compared to last year, I spend less on clothes.':['I','spend'],"I tried making a wooden spoon for the first time.":["I", "tried"],"I ended up learning more from my mistakes.":["I", "ended"],"Is it better to start small or to wait until you are ready?":["it", "Is"],"It turned out better than I expected.":["It", "turned"],"I saved the video, but I haven't watched it yet.":["I", "saved"],"I keep taking screenshots just in case.":["I", "keep"],"Have you ever used the references you saved?":["you", "Have used"],"Instead of saving everything, I try to use one thing right away.":["I", "try"],"AI can make a rough draft, but it can't choose the best one.":["AI", "can make"],"I let AI check my spelling, but I draw the first idea by hand.":["I", "let"],"What are you good at that AI is not?":["you", "are"],"The final decision is mine because I take responsibility for the result.":["The final decision", "is"],"This year I tried entering a design contest.":["I", "tried"],"I haven't finished my portfolio yet.":["I", "haven't finished"],"Next year I will let AI make the rough draft, but I will choose the final one.":["I", "will let"]};
 function ckSent(c){return String(c[0]).split('/').map(function(x){return x.trim()}).filter(Boolean).join(' ')}
 function ckK(c){return hsh(c[0])}
 function svNorm(t){return String(t||'').toLowerCase().replace(/[^a-z0-9'’-]/g,'')}
@@ -623,7 +623,7 @@ function pHome(){var w=nextWeek();var prev=weeksSorted().filter(function(x){retu
 var schOpen=false;
 /* before-class nudge: when the next class is 2 days away or less, list what is still open, most important first */
 var UGSHOWN=false;
-function ugDue(s){var m=String(s||'').match(/(\d{1,2})\/(\d{1,2})/);if(!m)return null;var t=today(),y=+t.slice(0,4);if(+m[1]<+t.slice(5,7)-6)y++;var d=y+'-'+('0'+m[1]).slice(-2)+'-'+('0'+m[2]).slice(-2);return Math.round((new Date(d+'T00:00:00')-new Date(t+'T00:00:00'))/86400000)}
+function ugDue(s){var m=String(s||'').match(/(\d{1,2})\/(\d{1,2})/);if(!m)return null;var t=today(),y=+t.slice(0,4);if(+m[1]<+t.slice(5,7)-6)y++;else if(+m[1]>+t.slice(5,7)+6)y--;var d=y+'-'+('0'+m[1]).slice(-2)+'-'+('0'+m[2]).slice(-2);return Math.round((new Date(d+'T00:00:00')-new Date(t+'T00:00:00'))/86400000)}
 function ugDays(){var w=nextWeek();if(!w||!w.date||w.id==='none')return 99;return Math.round((new Date(w.date+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000)}
 function ugItems(){var w=nextWeek(),L=[];if(!w||w.id==='none'||!cu||cu.role==='teacher')return L;
  (w.homework||[]).forEach(function(x){var k=hk(w,x);if((ST.hw[k]||{}).done)return;var sp=isSpk(x);L.push({p:sp?1:4,ic:sp?'🎙':'✍️',t:hwT(x),dd:/수업 전/.test(x[2])?null:ugDue(x[2]),due:String(x[2]||''),pt:5,go:'hw',k:k})});
