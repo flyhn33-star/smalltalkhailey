@@ -270,7 +270,7 @@ body:not(.stu) nav button{min-height:42px}.rp{grid-template-columns:86px 1fr 52p
 </div>
 
 <script type="module">
-var APPVER='20261204-1100';
+var APPVER='20261204-1130';
 var USERS={hailey:{pw:'hailey26',role:'teacher',name:'Hailey'},brian:{pw:'brian26',role:'student',name:'Brian'}};
 var STUDENT='brian';
 /* ---------- default data (used until the teacher saves) ---------- */
@@ -629,8 +629,8 @@ function ugItems(){var w=nextWeek(),L=[];if(!w||w.id==='none'||!cu||cu.role==='t
  (w.homework||[]).forEach(function(x){var k=hk(w,x);if((ST.hw[k]||{}).done)return;var sp=isSpk(x);L.push({p:sp?1:4,ic:sp?'🎙':'✍️',t:hwT(x),dd:/수업 전/.test(x[2])?null:ugDue(x[2]),due:String(x[2]||''),pt:5,go:'hw',k:k})});
  (w.todo||[]).filter(isStar).forEach(function(td){var k=tk(w,td);if((ST.tat||{})[k])return;L.push({p:2,ic:'⭐',t:String(td[1]).replace(/^\s*★\s*/,'').split(' — ')[0]+' (Hailey와 약속)',dd:ugDue(td[0]),due:'',pt:7,go:'home',k:k})});
  var R=ST.rec||{},S=recSlots().filter(function(x){return !(R[x.k]||{}).done&&x.date<=w.date&&!wkLocked(x)}),lt=S.filter(function(x){return x.late}),cs=S.filter(function(x){return !x.late});
- if(lt.length)L.push({p:3,ic:'🗣',t:(+lt[0].date.slice(5,7))+'월 스피킹 '+lt.length+'개 아직 안 냈어요',dd:-1,due:'',go:'rec',k:'rec'});
- if(cs.length)L.push({p:3.5,ic:'🗣',t:'이번 수업 스피킹 제출',dd:null,due:'',go:'rec',k:'rec2'});
+ if(lt.length)L.push({p:3,ic:'🗣',t:(+lt[0].date.slice(5,7))+'월 스피킹 아직 안 냈어요: '+lt[0].topic+(lt.length>1?' 외 '+(lt.length-1)+'개':''),dd:-1,due:'',go:'rec',k:'rec'});
+ if(cs.length)L.push({p:3.5,ic:'🗣',t:'이번 수업 스피킹: '+cs[0].topic,dd:null,due:'',go:'rec',k:'rec2'});
  (w.practice||[]).forEach(function(pp){if(prp(pp)||(ST.pr||{})[pk(w,pp)])return;L.push({p:5,ic:'🧩',t:pp[0],dd:null,due:'',go:'week',k:'pr'})});
  return L.sort(function(a,b){return a.p-b.p})}
 function ugChip(it){if(it.dd===null||it.dd===undefined)return '<span class="ugc">수업 전까지</span>';if(it.dd<0)return '<span class="ugc late">마감 지남 · 지금이라도</span>';if(it.dd===0){var tm=it.due.match(/\d{1,2}:\d{2}/);return '<span class="ugc hot">오늘'+(tm?' '+tm[0]:'')+' 마감</span>'}if(it.dd===1)return '<span class="ugc warm">내일 마감</span>';return '<span class="ugc">D-'+it.dd+'</span>'}
