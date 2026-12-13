@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story Movie · 내 이야기 영화 (Brian)</title>
+<style>
+:root{--bg:#14213a;--bg2:#1d3154;--ink:#f7f2e6;--mute:#a9b7cf;--amber:#ffb739;--teal:#3fd0bd;--coral:#ff7d66;--card:#fffaf0;--dark:#1c2740}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,var(--bg),var(--bg2));background-attachment:fixed;color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:18px;line-height:1.5;word-break:keep-all;min-height:100vh;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 110px;position:relative}
+h1{font-size:30px;line-height:1.2;margin:0 0 4px;font-weight:800}
+.sub{color:var(--mute);font-size:15px}
+.tabs{display:flex;gap:6px;margin:14px 0 16px}
+.tab{flex:1;min-width:0;border:0;background:rgba(255,255,255,.1);color:var(--mute);border-radius:12px;padding:9px 4px;font-size:14px;font-weight:700;min-height:44px}
+.tab.on{background:var(--amber);color:var(--dark)}
+.pane{display:none}.pane.on{display:block}
+.lead{font-size:17px;margin:0 0 12px}.lead b{color:var(--amber)}
+.btn{border:0;border-radius:14px;padding:14px 18px;font-size:18px;font-weight:800;background:var(--amber);color:var(--dark);min-height:52px}
+.btn.sec{background:rgba(255,255,255,.14);color:var(--ink)}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:10px;margin-top:12px}.row .btn{flex:1}
+/* movie stage */
+.stage{position:relative;width:100%;aspect-ratio:16/11;border-radius:20px;overflow:hidden;background:#27406d;box-shadow:0 14px 34px rgba(0,0,0,.35);container-type:inline-size}
+.sky{position:absolute;inset:0;background:linear-gradient(180deg,#8fd3ef,#fbe3b0)}
+.night{position:absolute;inset:0;background:linear-gradient(180deg,#14213a,#4a3f75);opacity:0}
+.orb{position:absolute;left:50%;top:78%;width:0;height:0}
+.orb i{position:absolute;font-style:normal;font-size:11cqw;left:-5.5cqw;top:-46cqw}
+.orb i+i{top:34cqw}
+.ground{position:absolute;left:-5%;right:-5%;bottom:-22%;height:44%;border-radius:50% 50% 0 0;background:#2c8c7f}
+.folder{position:absolute;left:50%;bottom:15%;width:36cqw;height:25cqw;margin-left:-18cqw}
+.fback,.ffront{position:absolute;left:0;right:0;bottom:0;border-radius:2cqw}
+.fback{height:25cqw;background:#d98a12}.fback:before{content:"";position:absolute;left:0;top:-3cqw;width:15cqw;height:6cqw;border-radius:2cqw 2cqw 0 0;background:#d98a12}
+.ffront{height:20cqw;background:var(--amber);transform-origin:50% 100%;display:flex;align-items:center;justify-content:center;color:#7a4a00;font-weight:800;font-size:3.6cqw;letter-spacing:.05em}
+.it{position:absolute;left:50%;top:50%;width:16cqw;height:16cqw;margin:-8cqw 0 0 -8cqw;border-radius:3cqw;background:#fff;display:flex;align-items:center;justify-content:center;font-size:10cqw;box-shadow:0 1.2cqw 3cqw rgba(0,0,0,.25);opacity:0}
+.why{position:absolute;left:50%;top:9%;width:22cqw;height:22cqw;margin-left:-11cqw;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:13cqw;opacity:0}
+.why:after{content:"";position:absolute;bottom:-5cqw;left:45%;width:4cqw;height:4cqw;border-radius:50%;background:#fff}
+.out{position:absolute;left:50%;top:44%;font-size:30cqw;line-height:1;transform:translate(-50%,-50%);opacity:0}
+.ring{position:absolute;left:50%;top:44%;width:20cqw;height:20cqw;margin:-10cqw;border-radius:50%;border:2cqw solid #fff;opacity:0}
+.bar{position:absolute;left:0;right:0;height:7%;background:#0b1222;z-index:5}.bar.t{top:0}.bar.b{bottom:0}
+.cap{min-height:92px;margin-top:14px;font-size:27px;font-weight:800;line-height:1.35;text-align:center}
+.cap span{display:inline-block}.cap .k{color:var(--amber)}
+.ko{text-align:center;color:var(--mute);min-height:26px}
+.dots{display:flex;justify-content:center;gap:8px;margin:10px 0}.dots i{width:34px;height:6px;border-radius:3px;background:rgba(255,255,255,.2)}.dots i.on{background:var(--amber)}
+/* sort */
+.arena{position:relative;height:350px;border-radius:20px;background:rgba(255,255,255,.07);overflow:hidden}
+.scard{position:absolute;left:50%;top:26px;width:min(86%,440px);transform:translateX(-50%)}
+.scard>div{background:var(--card);color:var(--dark);border-radius:18px;padding:24px 18px;font-size:25px;font-weight:800;text-align:center;line-height:1.3;box-shadow:0 12px 26px rgba(0,0,0,.35)}
+.bins{position:absolute;left:12px;right:12px;bottom:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bin{border:3px solid;border-radius:18px;background:rgba(0,0,0,.2);color:var(--ink);padding:14px 8px;font-size:20px;font-weight:800;min-height:96px}
+.bin small{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+.bin.h{border-color:var(--teal)}.bin.o{border-color:var(--coral)}
+.hud{display:flex;justify-content:space-between;font-weight:800;margin-bottom:8px}.hud .cb{color:var(--amber)}
+.tip{min-height:58px;margin-top:12px;text-align:center;font-weight:700}.tip.bad{color:#ffc2b6}.tip.ok{color:var(--teal)}
+/* fix */
+.line{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;background:rgba(255,255,255,.07);border-radius:20px;padding:34px 14px;min-height:150px;align-items:center}
+.wd{border:0;background:var(--card);color:var(--dark);border-radius:14px;padding:12px 16px;font-size:25px;font-weight:800;box-shadow:0 5px 0 #d8cdb4}
+.wd.hole{background:transparent;border:3px dashed var(--amber);box-shadow:none;color:var(--amber);min-width:110px}
+.wd.fixed{background:var(--teal)}
+.opts{display:grid;gap:10px;margin-top:14px}.opts .btn{font-size:21px}
+/* make */
+.pick{margin-bottom:16px}.pick h3{margin:0 0 8px;font-size:17px;color:var(--amber)}
+.chs{display:flex;flex-wrap:wrap;gap:8px}
+.ch{border:2px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:var(--ink);border-radius:14px;padding:10px 14px;font-size:18px;font-weight:700;min-height:48px}
+.ch.on{background:var(--amber);border-color:var(--amber);color:var(--dark)}
+textarea{width:100%;min-height:130px;border:0;border-radius:14px;padding:14px;font:inherit;background:var(--card);color:var(--dark);margin-top:8px}
+.box{background:rgba(255,255,255,.08);border-radius:18px;padding:18px;margin-bottom:14px}
+.score{font-size:60px;font-weight:800;color:var(--amber);text-align:center;line-height:1.1}
+.subok{display:none;background:var(--teal);color:var(--dark);border-radius:12px;padding:11px 14px;margin-top:10px;font-weight:700;font-size:15px;text-align:center}
+.msg{text-align:center;min-height:24px;margin-top:8px;font-weight:700;color:var(--teal)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#0f1a30;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px;z-index:30}.nav .btn{flex:1;max-width:240px}
+@media(max-width:480px){h1{font-size:25px}.cap{font-size:23px}.scard>div{font-size:22px}.tab{font-size:12.5px}.tabs{margin:10px 0 12px}.lead{font-size:16px;margin-bottom:8px}.arena{height:290px}.scard{top:20px}.scard>div{padding:18px 14px}.bin{min-height:80px;padding:8px}.line{padding:16px 10px;min-height:120px;gap:8px}.wd{font-size:22px;padding:9px 13px}.tip{margin-top:8px;min-height:50px}.opts{margin-top:6px;gap:8px}.cap{min-height:66px}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <h1>🎬 내 이야기 영화 만들기</h1>
+  <div class="sub">Brian · Saved but Never Opened · 한 번 있었던 일을 네 장면으로 · 10분</div>
+  <div class="tabs" id="tabs"></div>
+
+  <div class="pane" data-t="영화 보기">
+    <p class="lead"><b>네 문장</b>이면 이야기가 돼요. 영화를 보고 따라 말해 보세요.</p>
+    <div id="mv1"></div>
+  </div>
+  <div class="pane" data-t="나누기">
+    <p class="lead"><b>습관</b>일까요, <b>딱 한 번 있었던 일</b>일까요? 천천히 읽고 눌러요.</p>
+    <div id="sort"></div>
+  </div>
+  <div class="pane" data-t="고치기">
+    <p class="lead">어색한 곳을 <b>먼저 눌러서</b> 깨뜨리고, 맞는 말을 골라요.</p>
+    <div id="fix"></div>
+  </div>
+  <div class="pane" data-t="내 영화">
+    <p class="lead">세 가지를 고르면 <b>내 영화</b>가 돼요.</p>
+    <div id="make"></div>
+    <div id="mv2" style="display:none"></div>
+  </div>
+  <div class="pane" data-t="결과">
+    <div class="box"><div class="score" id="sc"></div><div style="text-align:center" id="scs"></div></div>
+    <div class="box"><b>진짜 내 이야기</b><div class="sub">저장했다가 나중에 정말 쓴 것 하나 · 네 문장 · sometimes와 often 없이</div>
+      <textarea id="mine" placeholder="I saved … because … . Later, I … again. I used … to … ."></textarea></div>
+    <button class="btn" id="send" style="width:100%">선생님께 제출</button>
+    <div class="subok" id="subok"></div><div class="msg" id="msg"></div>
+    <button class="btn sec" id="reset" style="width:100%;margin-top:10px">처음부터 다시</button>
+  </div>
+</div>
+<div class="nav"><button class="btn sec" id="prev">← 이전</button><button class="btn" id="next">다음 →</button></div>
+
+<script src="submit.js"></script>
+<script>
+(function(){
+var K='brian-storymovie-v1',S={tab:0,si:0,sa:{},fi:0,fa:{},mv:0,pk:{a:0,b:0,c:0},last:'',mine:''};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var CALM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function an(el,fr,o){o=Object.assign({duration:600,easing:'cubic-bezier(.2,.9,.3,1.2)',fill:'both'},o||{});if(CALM){o.duration=1;o.delay=0;o.iterations=1}return el.animate(fr,o)}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+
+/* confetti and shards */
+var cv=$('fx'),cx=cv.getContext('2d'),P=[],run=false,COL=['#ffb739','#3fd0bd','#ff7d66','#fffaf0','#8fb8ff'];
+function burst(x,y,n,pw){if(CALM)return;for(var i=0;i<n;i++){var a=Math.random()*6.283,v=(0.4+Math.random())*pw;P.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-pw*.5,r:4+Math.random()*7,c:COL[i%COL.length],a:Math.random()*6,s:(Math.random()-.5)*.3,l:1})}if(!run){run=true;cv.width=innerWidth;cv.height=innerHeight;requestAnimationFrame(tick)}}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);P=P.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.28;p.vx*=.985;p.a+=p.s;p.l-=.014;if(p.l<=0)return false;cx.save();cx.globalAlpha=Math.min(1,p.l*2);cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6);cx.restore();return true});if(P.length)requestAnimationFrame(tick);else{run=false;cx.clearRect(0,0,cv.width,cv.height)}}
+function boom(el,n,pw){var r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,n||40,pw||8)}
+
+function see(e){var d=e.getBoundingClientRect().bottom-(innerHeight-96);if(d>0)scrollBy({top:d,behavior:CALM?'auto':'smooth'})}
+
+/* tabs */
+var panes=[].slice.call(document.querySelectorAll('.pane')),films=[];
+function tabs(){films.forEach(function(f){f.stop()});try{speechSynthesis.cancel()}catch(e){}$('tabs').innerHTML='';panes.forEach(function(p,i){var b=document.createElement('button');b.className='tab'+(i===S.tab?' on':'');b.textContent=p.dataset.t;b.onclick=function(){go(i)};$('tabs').appendChild(b);p.classList.toggle('on',i===S.tab)});
+ $('prev').style.visibility=S.tab?'visible':'hidden';$('next').style.visibility=S.tab<panes.length-1?'visible':'hidden';if(S.tab===panes.length-1)result();an(panes[S.tab],[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:350,easing:'ease-out',fill:'none'})}
+function go(i){S.tab=i;save();tabs();scrollTo(0,0)}
+$('prev').onclick=function(){if(S.tab)go(S.tab-1)};$('next').onclick=function(){if(S.tab<panes.length-1)go(S.tab+1)};
+
+/* stories */
+var TH=[{en:'some pictures',ko:'사진 몇 장',e:'🖼️',n:3,v:'opened',u:[['make a video','영상을 만들었어요','🎬'],['design a poster','포스터를 디자인했어요','🎨']]},
+{en:'a study file',ko:'공부 파일 하나',e:'📄',n:1,v:'opened',u:[['review before class','수업 전에 복습했어요','📚'],['write my homework','숙제를 썼어요','✏️']]},
+{en:'some links',ko:'링크 몇 개',e:'🔗',n:3,v:'opened',u:[['find new ideas','새 아이디어를 찾았어요','💡'],['plan a trip','여행 계획을 세웠어요','✈️']]},
+{en:'a video',ko:'영상 하나',e:'📹',n:1,v:'watched',u:[['learn a new tool','새 도구를 배웠어요','🛠️'],['practice English','영어 연습을 했어요','🗣️']]},
+{en:'a playlist',ko:'플레이리스트 하나',e:'🎵',n:1,v:'played',u:[['relax after work','일 끝나고 쉬었어요','🛋️'],['exercise at the gym','헬스장에서 운동했어요','🏃']]}];
+function WH(t){var m=t.n>1;return [['I liked '+(m?'them':'it'),'마음에 들어서','❤️'],[(m?'they':'it')+' looked useful','쓸모 있어 보여서','👍'],["I didn't have time",'시간이 없어서','⏰']]}
+function story(k){var t=TH[k.a]||TH[0],w=WH(t)[k.b]||WH(t)[0],u=t.u[k.c]||t.u[0],p=t.n>1?'them':'it';return {t:t,w:w,u:u,L:[['I *saved* '+t.en,'.',t.k1],['I saved '+p+' *because* '+w[0],'.',w[1]+' 저장했어요'],['*Later,* I *'+t.v+'* '+p+' again','.','나중에 다시 '+(t.v==='opened'?'열었어요':t.v==='watched'?'봤어요':'틀었어요')],['I *used '+p+' to* '+u[0],'.','그걸로 '+u[1]]]}}
+TH.forEach(function(t){t.k1={'some pictures':'사진을 몇 장 저장했어요','a study file':'공부 파일을 하나 저장했어요','some links':'링크를 몇 개 저장했어요','a video':'영상을 하나 저장했어요','a playlist':'플레이리스트를 하나 저장했어요'}[t.en]});
+function plain(l){return l[0].replace(/\*/g,'')+l[1]}
+
+/* the film: four scenes, each waits for "다음 장면" so he can say the line */
+function Film(box,onEnd){
+ var tok=0,st=null,sc=0,as=[];
+ box.innerHTML='<div class="stage"><div class="sky"></div><div class="night"></div><div class="orb"><i>☀️</i><i>🌙</i></div><div class="ground"></div><div class="why"></div><div class="folder"><div class="fback"></div></div><div class="it"></div><div class="it"></div><div class="it"></div><div class="folder"><div class="ffront">SAVED</div></div><div class="ring"></div><div class="out"></div><div class="bar t"></div><div class="bar b"></div></div><div class="dots"><i></i><i></i><i></i><i></i></div><div class="cap" aria-live="polite"></div><div class="ko"></div><div class="row"><button class="btn sec" data-x="say">🔊 듣기</button><button class="btn" data-x="nx">▶ 시작</button></div>';
+ var q=function(s){return box.querySelector(s)},qa=function(s){return [].slice.call(box.querySelectorAll(s))};
+ var its=qa('.it'),fl=qa('.folder'),front=q('.ffront'),why=q('.why'),out=q('.out'),ring=q('.ring'),orb=q('.orb'),night=q('.night'),cap=q('.cap'),ko=q('.ko'),nx=q('[data-x=nx]'),say=q('[data-x=say]');
+ function A(el,f,o){var a=an(el,f,o);as.push(a);return a}
+ function clear(){as.forEach(function(a){try{a.cancel()}catch(e){}});as=[]}
+ function set(s){tok++;clear();st=s;sc=0;its.forEach(function(x){x.textContent=s.t.e});why.textContent=s.w[2];out.textContent=s.u[2];cap.textContent='';ko.textContent='시작을 누르면 영화가 나와요';nx.textContent='▶ 시작';nx.disabled=false;say.disabled=true;dots()}
+ function dots(){qa('.dots i').forEach(function(d,i){d.className=i<sc?'on':''})}
+ function caption(l){cap.innerHTML='';var key=false;l[0].split(/(\*)/).forEach(function(s){if(s==='*'){key=!key;return}s.trim().split(/\s+/).filter(Boolean).forEach(function(w){var e=document.createElement('span');e.textContent=w;if(key)e.className='k';if(cap.lastChild)cap.appendChild(document.createTextNode(' '));cap.appendChild(e)})});cap.lastChild.textContent+=l[1];
+  [].forEach.call(cap.children,function(e,i){A(e,[{opacity:0,transform:'translateY(26px) scale(.6) rotate(-6deg)'},{opacity:1,transform:'none'}],{delay:i*130,duration:480})})}
+ function n(){return st.t.n}
+ function X(i){return n()===1?0:(i-1)*22}
+ var scenes=[function(){its.slice(0,n()).forEach(function(x,i){A(x,[{opacity:0,transform:'translate(70cqw,-40cqw) rotate(50deg)'},{opacity:1,transform:'translate('+X(i)+'cqw,-17cqw) rotate(-5deg)',offset:.45},{opacity:1,transform:'translate('+X(i)+'cqw,-20cqw) rotate(4deg)',offset:.65},{opacity:1,transform:'translate('+X(i)*.35+'cqw,11cqw) scale(.75)'}],{duration:1700,delay:i*260,easing:'ease-in-out'})});
+   fl.forEach(function(f){A(f,[{transform:'none'},{transform:'scale(1.1,.86)'},{transform:'scale(.95,1.08)'},{transform:'none'}],{delay:1550+(n()-1)*260,duration:520,easing:'ease-out',fill:'none'})})},
+  function(){A(why,[{opacity:0,transform:'translateY(16cqw) scale(0)'},{opacity:1,transform:'none'}],{duration:700});A(why,[{transform:'scale(1)'},{transform:'scale(1.14)'},{transform:'scale(1)'}],{delay:750,duration:700,iterations:4,easing:'ease-in-out',fill:'none'})},
+  function(){A(why,[{opacity:1},{opacity:0,transform:'translateY(-12cqw) scale(.4)'}],{duration:350});
+   A(orb,[{transform:'rotate(0)'},{transform:'rotate(720deg)'}],{duration:2300,easing:'ease-in-out'});A(night,[{opacity:0},{opacity:1,offset:.25},{opacity:0,offset:.5},{opacity:1,offset:.75},{opacity:0}],{duration:2300,easing:'linear'});
+   A(front,[{transform:'perspective(90cqw) rotateX(0)'},{transform:'perspective(90cqw) rotateX(-52deg)'}],{delay:2150,duration:600});
+   its.slice(0,n()).forEach(function(x,i){A(x,[{opacity:1,transform:'translate('+X(i)*.35+'cqw,11cqw) scale(.75)'},{opacity:1,transform:'translate('+X(i)*1.15+'cqw,-17cqw) rotate('+(i-1)*9+'deg) scale(1.05)'}],{delay:2350+i*140,duration:750});A(x,[{translate:'0 0'},{translate:'0 -2cqw'},{translate:'0 0'}],{delay:3200+i*140,duration:1500,iterations:30,easing:'ease-in-out',fill:'none'})})},
+  function(){its.slice(0,n()).forEach(function(x,i){A(x,[{opacity:1,transform:'translate('+X(i)*1.15+'cqw,-17cqw) rotate(0) scale(1.05)'},{opacity:1,transform:'translate('+(-X(i)*.8-(n()===1?14:0))+'cqw,-2cqw) rotate(240deg) scale(.9)',offset:.6},{opacity:0,transform:'translate(0,-4cqw) rotate(540deg) scale(.1)'}],{duration:1300,easing:'ease-in'})});
+   A(ring,[{opacity:1,transform:'scale(0)'},{opacity:0,transform:'scale(6)'}],{delay:1250,duration:800,easing:'ease-out'});
+   A(out,[{opacity:0,transform:'translate(-50%,-50%) scale(0) rotate(-40deg)'},{opacity:1,transform:'translate(-50%,-50%) scale(1.25) rotate(8deg)',offset:.6},{opacity:1,transform:'translate(-50%,-50%) scale(1)'}],{delay:1250,duration:750,easing:'ease-out'});
+   var my=tok;wait(CALM?0:1300).then(function(){if(my===tok)boom(q('.stage'),90,11)})}];
+ function next(){if(sc>=4){set(st);next();return}if(sc===0)clear();var my=tok;nx.disabled=true;say.disabled=true;scenes[sc]();var l=st.L[sc];caption(l);ko.textContent=l[2];sc++;dots();
+  wait(CALM?50:[2300,1500,3300,2200][sc-1]).then(function(){if(my!==tok)return;nx.disabled=false;say.disabled=false;nx.textContent=sc<4?'다음 장면 →':'↻ 다시 보기';if(sc===4&&onEnd)onEnd()})}
+ nx.onclick=next;
+ say.onclick=function(){if(!sc||!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(plain(st.L[sc-1]));u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)};
+ if(!window.speechSynthesis)say.style.display='none';
+ return {set:set,start:next,stop:function(){if(st)set(st)}}}
+
+var f1=Film($('mv1'));f1.set(story({a:0,b:0,c:0}));films.push(f1);
+
+/* sort: habit or one time */
+var SQ=[['I sometimes save files.','h','sometimes = 습관'],['I saved a map last week.','o','last week = 한 번 있었던 일'],['I usually save study files.','h','usually = 습관'],['I opened it yesterday.','o','yesterday = 한 번 있었던 일'],['I used the pictures to make a video.','o','used = 과거에 한 일'],['I often look at my pictures.','h','often = 습관'],['I found an old photo on Sunday.','o','found는 find의 과거형'],['I save new recipes every week.','h','every week = 습관'],['I made a book with AI this year.','o','made = 올해 해낸 일'],['I always keep my receipts.','h','always = 습관']],combo=0;
+function drawS(){var el=$('sort'),i=S.si;if(i>=SQ.length){var r=sOk();el.innerHTML='<div class="box"><div class="score">'+r+' / '+SQ.length+'</div><p style="text-align:center">'+(r===SQ.length?'완벽해요! 이제 sometimes가 나오면 바로 느낌이 올 거예요.':'sometimes · often · usually · always · every가 보이면 습관이에요.')+'</p><button class="btn" id="sre" style="width:100%">다시 하기</button></div>';$('sre').onclick=function(){S.si=0;S.sa={};combo=0;save();drawS()};if(r>=8)boom(el,80,10);return}
+ var q=SQ[i];el.innerHTML='<div class="hud"><span>'+(i+1)+' / '+SQ.length+'</span><span class="cb" id="cb">'+(combo>1?'🔥 '+combo+'연속':'')+'</span></div><div class="arena"><div class="scard"><div id="cd">'+esc(q[0])+'</div></div><div class="bins"><button class="bin h" data-b="h">🔁 습관<small>평소에 늘</small></button><button class="bin o" data-b="o">📍 한 번<small>그때 그 일</small></button></div></div><div class="tip" id="tp"></div>';
+ var cd=$('cd');an(cd,[{transform:'translateY(-220px) rotate(-8deg)'},{transform:'translateY(16px) rotate(3deg)',offset:.65},{transform:'none'}],{duration:650,easing:'ease-out',fill:'none'});if(!CALM)an(cd,[{translate:'0 0'},{translate:'0 9px'},{translate:'0 0'}],{delay:650,duration:2400,iterations:Infinity,easing:'ease-in-out',fill:'none'});
+ if(combo>1)an($('cb'),[{transform:'scale(2)'},{transform:'none'}],{duration:400,fill:'none'});
+ [].forEach.call(el.querySelectorAll('.bin'),function(b){b.onclick=function(){var ok=b.dataset.b===q[1],bs=el.querySelectorAll('.bin'),good=el.querySelector('[data-b='+q[1]+']');[].forEach.call(bs,function(x){x.disabled=true});S.sa[i]=ok?1:0;S.si=i+1;save();combo=ok?combo+1:0;var tp=$('tp');tp.className='tip '+(ok?'ok':'bad');tp.textContent=(ok?'맞아요! ':'여기예요 → '+(q[1]==='h'?'습관':'한 번')+' · ')+q[2];
+  var c=cd.getBoundingClientRect(),g=good.getBoundingClientRect(),to='translate('+(g.left+g.width/2-c.left-c.width/2)+'px,'+(g.top+g.height/2-c.top-c.height/2)+'px) scale(.15) rotate('+(q[1]==='h'?-200:200)+'deg)';
+  var fly=function(){an(cd,[{transform:'none',opacity:1},{transform:to,opacity:.2}],{duration:520,easing:'ease-in'}).onfinish=function(){if(!good.isConnected)return;if(ok)boom(good,34,7);an(good,[{transform:'scale(1)'},{transform:'scale(1.1)'},{transform:'scale(1)'}],{duration:300,fill:'none'})}};
+  if(ok){fly();setTimeout(function(){if($('cd')===cd)drawS()},CALM?900:1500)}else{an(cd,[0,-14,14,-10,10,0].map(function(x){return {transform:'translateX('+x+'px)'}}),{duration:450,easing:'linear',fill:'none'}).onfinish=fly;var nb=document.createElement('button');nb.className='btn';nb.style.cssText='width:100%;margin-top:8px';nb.textContent='알겠어요 →';nb.onclick=drawS;el.appendChild(nb);see(nb)}}})}
+function sOk(){return SQ.filter(function(q,i){return S.sa[i]===1}).length}
+
+/* fix: find the odd piece, then choose */
+var FQ=[[['I','saved','picture','yesterday.'],2,['some pictures','a pictures','pictures some'],'하나면 a picture, 여러 장이면 some pictures'],[['Later,','I','have open','it.'],2,['opened','opening','was open'],'끝난 일은 그냥 과거형 opened'],[['I saved','some files','and opened','it.'],3,['them.','they.','its.'],'files처럼 여러 개면 them'],[['I','used to files','make','a video.'],1,['used the files to','used to the files','used files for'],'used + 물건 + to + 동사 = 그것으로 ~했다'],[['I','watched','a file','on my laptop.'],1,['opened','listened','looked'],'파일은 open · watch는 영상에 써요'],[['I','keepping','photos','on my phone.'],1,['keep','keeping','am keep'],'늘 보관하는 건 I keep']];
+function drawF(){var el=$('fix'),i=S.fi;if(i>=FQ.length){el.innerHTML='<div class="box"><div class="score">'+fOk()+' / '+FQ.length+'</div><p style="text-align:center">한 번에 찾아서 고친 문장 수예요.</p><button class="btn" id="fre" style="width:100%">다시 하기</button></div>';$('fre').onclick=function(){S.fi=0;S.fa={};save();drawF()};return}
+ var q=FQ[i],miss=false;el.innerHTML='<div class="hud"><span>'+(i+1)+' / '+FQ.length+'</span></div><div class="line">'+q[0].map(function(w,k){return '<button class="wd" data-k="'+k+'">'+esc(w)+'</button>'}).join('')+'</div><div class="tip" id="ftp">어디가 어색할까요?</div><div class="opts" id="fop"></div>';
+ var ws=[].slice.call(el.querySelectorAll('.wd')),tp=$('ftp');ws.forEach(function(w,k){an(w,[{opacity:0,transform:'translate('+(k%2?60:-60)+'px,40px) rotate('+(k%2?14:-14)+'deg)'},{opacity:1,transform:'none'}],{delay:k*110,duration:500,fill:'backwards'});
+  w.onclick=function(){if(k!==q[1]){miss=true;tp.className='tip bad';tp.textContent='여기는 괜찮아요. 다른 곳을 눌러 보세요.';an(w,[{transform:'none'},{transform:'translateY(-10px)'},{transform:'none'}],{duration:300,fill:'none'});return}
+   boom(w,46,8);ws.forEach(function(x){x.onclick=null});w.className='wd hole';w.textContent='?';an(w,[{transform:'scale(1.5)'},{transform:'none'}],{duration:350,fill:'none'});tp.className='tip';tp.textContent='찾았어요! 맞는 말을 골라요.';
+   var op=q[2].map(function(_,z){return z});op.push(op.shift());if(i%2)op.reverse();$('fop').innerHTML=op.map(function(z){return '<button class="btn sec" data-z="'+z+'">'+esc(q[2][z])+'</button>'}).join('');
+   see($('fop'));[].forEach.call($('fop').children,function(b,z){an(b,[{opacity:0,transform:'translateY(30px)'},{opacity:1,transform:'none'}],{delay:z*90,duration:350,fill:'backwards'});b.onclick=function(){if(+b.dataset.z){miss=true;b.disabled=true;tp.className='tip bad';tp.textContent='아쉬워요 · '+q[3];an(b,[0,-10,10,0].map(function(x){return {transform:'translateX('+x+'px)'}}),{duration:300,fill:'none'});return}
+    var r=b.getBoundingClientRect();w.className='wd fixed';w.textContent=q[2][0];var t=w.getBoundingClientRect();an(w,[{transform:'translate('+(r.left+r.width/2-t.left-t.width/2)+'px,'+(r.top-t.top)+'px) scale(1.2)'},{transform:'scale(1.12)',offset:.8},{transform:'none'}],{duration:600,fill:'none'}).onfinish=function(){if(w.isConnected){boom(w,40,7);ws.forEach(function(x,n){an(x,[{transform:'none'},{transform:'translateY(-14px)'},{transform:'none'}],{delay:n*70,duration:320,fill:'none'})})}};
+    if(S.fa[i]===undefined)S.fa[i]=miss?0:1;S.fi=i+1;save();tp.className='tip ok';tp.textContent=q[3];$('fop').innerHTML='<button class="btn" id="fnx">'+(i===FQ.length-1?'점수 보기':'다음 →')+'</button>';$('fnx').onclick=drawF;see($('fnx'))}})}})}
+function fOk(){return FQ.filter(function(q,i){return S.fa[i]===1}).length}
+
+/* make my own film */
+var f2=Film($('mv2'),function(){S.mv++;S.last=story(S.pk).L.map(plain).join(' ');save()});
+films.push(f2);
+function drawM(){var p=S.pk,t=TH[p.a],g=function(h,k,L){return '<div class="pick"><h3>'+h+'</h3><div class="chs">'+L.map(function(x,i){return '<button class="ch'+(p[k]===i?' on':'')+'" data-g="'+k+'" data-i="'+i+'">'+x+'</button>'}).join('')+'</div></div>'};
+ $('make').innerHTML=g('1. 무엇을 저장했나요?','a',TH.map(function(x){return x.e+' '+x.en}))+g('2. 왜 저장했나요?','b',WH(t).map(function(x){return x[2]+' '+esc(x[0])}))+g('3. 나중에 어떻게 썼나요?','c',t.u.map(function(x){return x[2]+' to '+x[0]}))+'<button class="btn" id="play" style="width:100%;margin-bottom:16px">🎬 내 영화 틀기</button>';
+ [].forEach.call($('make').querySelectorAll('.ch'),function(b){b.onclick=function(){p[b.dataset.g]=+b.dataset.i;if(b.dataset.g==='a')p.c=0;save();$('mv2').style.display='none';drawM();var n=$('make').querySelector('[data-g='+b.dataset.g+'].on');an(n,[{transform:'scale(.85)'},{transform:'scale(1.08)'},{transform:'none'}],{duration:300,fill:'none'})}});
+ $('play').onclick=function(){$('mv2').style.display='block';f2.set(story(p));$('mv2').scrollIntoView({behavior:CALM?'auto':'smooth',block:'center'});setTimeout(f2.start,CALM?0:500)}}
+
+/* result */
+function sc(){return sOk()+fOk()}
+function result(){$('sc').textContent=sc()+' / '+(SQ.length+FQ.length);$('scs').textContent='나누기 '+sOk()+'/'+SQ.length+' · 고치기 '+fOk()+'/'+FQ.length+' · 내 영화 '+S.mv+'편';$('mine').value=S.mine||''}
+$('mine').oninput=function(){S.mine=this.value;save()};
+function mk(){return '[Brian · Story Movie]\n나누기: '+sOk()+' / '+SQ.length+'\n고치기: '+fOk()+' / '+FQ.length+'\n내 영화: '+S.mv+'편'+(S.last?'\n   '+S.last:'')+'\n\n— My real story —\n   '+((S.mine||'').trim()||'-')}
+if(window.FM)FM.bind($('send'),$('msg'),$('subok'),function(){return [sc()+'/'+(SQ.length+FQ.length)+' · 내 영화 '+S.mv+'편 · 쓰기 '+((S.mine||'').trim()?1:0)+'/1',mk()]});else $('send').onclick=function(){$('msg').textContent='제출 기능을 불러오지 못했어요. 새로고침한 뒤 다시 눌러 주세요.'};
+var armed=false;$('reset').onclick=function(){if(!armed){armed=true;$('reset').textContent='정말 지울까요? 한 번 더 누르면 지워져요';setTimeout(function(){armed=false;$('reset').textContent='처음부터 다시'},4000);return}try{localStorage.removeItem(K)}catch(e){}location.reload()};
+tabs();drawS();drawF();drawM();
+})();
+</script>
+</body>
+</html>
