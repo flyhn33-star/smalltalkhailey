@@ -111,6 +111,7 @@ textarea{width:100%;min-height:130px;border:0;border-radius:14px;padding:14px;fo
 <div class="nav"><button class="btn sec" id="prev">← 이전</button><button class="btn" id="next">다음 →</button></div>
 
 <script src="submit.js"></script>
+<script src="film.js"></script>
 <script>
 (function(){
 var K='brian-storymovie-v1',S={tab:0,si:0,sa:{},fi:0,fa:{},mv:0,pk:{a:0,b:0,c:0},last:'',mine:''};
@@ -215,6 +216,7 @@ function fOk(){return FQ.filter(function(q,i){return S.fa[i]===1}).length}
 /* make my own film */
 var f2=Film($('mv2'),function(){S.mv++;S.last=story(S.pk).L.map(plain).join(' ');save()});
 films.push(f2);
+if(window.FILM)FILM.mount($('mv2').parentNode,'story-movie',function(){var s=story(S.pk);return {kind:'saved',title:'One thing I saved',icon:'🎬',bg:'#14213a',e:s.t.e,n:s.t.n,w:s.w[2],u:s.u[2],L:s.L}});
 function drawM(){var p=S.pk,t=TH[p.a],g=function(h,k,L){return '<div class="pick"><h3>'+h+'</h3><div class="chs">'+L.map(function(x,i){return '<button class="ch'+(p[k]===i?' on':'')+'" data-g="'+k+'" data-i="'+i+'">'+x+'</button>'}).join('')+'</div></div>'};
  $('make').innerHTML=g('1. 무엇을 저장했나요?','a',TH.map(function(x){return x.e+' '+x.en}))+g('2. 왜 저장했나요?','b',WH(t).map(function(x){return x[2]+' '+esc(x[0])}))+g('3. 나중에 어떻게 썼나요?','c',t.u.map(function(x){return x[2]+' to '+x[0]}))+'<button class="btn" id="play" style="width:100%;margin-bottom:16px">🎬 내 영화 틀기</button>';
  [].forEach.call($('make').querySelectorAll('.ch'),function(b){b.onclick=function(){p[b.dataset.g]=+b.dataset.i;if(b.dataset.g==='a')p.c=0;save();$('mv2').style.display='none';drawM();var n=$('make').querySelector('[data-g='+b.dataset.g+'].on');an(n,[{transform:'scale(.85)'},{transform:'scale(1.08)'},{transform:'none'}],{duration:300,fill:'none'})}});
