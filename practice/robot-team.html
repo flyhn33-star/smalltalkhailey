@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Me and My Robot · AI 로봇과 한 팀 (Brian)</title>
+<style>
+:root{--bg:#10302b;--bg2:#1c4d43;--ink:#f7f2e6;--mute:#a9ccc1;--amber:#ffc94d;--teal:#7ee0a8;--coral:#ff8a5c;--card:#fffaf0;--dark:#15302a}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,var(--bg),var(--bg2));background-attachment:fixed;color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:18px;line-height:1.5;word-break:keep-all;min-height:100vh;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 110px;position:relative}
+h1{font-size:30px;line-height:1.2;margin:0 0 4px;font-weight:800}
+.sub{color:var(--mute);font-size:15px}
+.tabs{display:flex;gap:6px;margin:14px 0 16px}
+.tab{flex:1;min-width:0;border:0;background:rgba(255,255,255,.1);color:var(--mute);border-radius:12px;padding:9px 4px;font-size:14px;font-weight:700;min-height:44px}
+.tab.on{background:var(--amber);color:var(--dark)}
+.pane{display:none}.pane.on{display:block}
+.lead{font-size:17px;margin:0 0 12px}.lead b{color:var(--amber)}
+.btn{border:0;border-radius:14px;padding:14px 18px;font-size:18px;font-weight:800;background:var(--amber);color:var(--dark);min-height:52px}
+.btn.sec{background:rgba(255,255,255,.14);color:var(--ink)}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:10px;margin-top:12px}.row .btn{flex:1}
+/* movie stage */
+.stage{position:relative;width:100%;aspect-ratio:16/11;border-radius:20px;overflow:hidden;background:#27406d;box-shadow:0 14px 34px rgba(0,0,0,.35);container-type:inline-size}
+
+.wall{position:absolute;inset:0;background:linear-gradient(180deg,#ffe9c2,#f7cf94)}
+.floor{position:absolute;left:0;right:0;bottom:0;height:24%;background:#b9814a}
+.floor:before{content:"";position:absolute;left:0;right:0;top:0;height:1.4cqw;background:#8d5d30}
+.bot{position:relative;width:26cqw;height:34cqw}
+.bot *{position:absolute}
+.bot .hd{left:4cqw;top:3cqw;width:18cqw;height:13cqw;border-radius:3.4cqw;background:#4f8fc9}
+.bot .hd:before{content:"";position:absolute;left:8.2cqw;top:-3cqw;width:1.6cqw;height:3cqw;background:#2f6496}
+.bot .hd:after{content:"";position:absolute;left:7.4cqw;top:-5cqw;width:3.2cqw;height:3.2cqw;border-radius:50%;background:var(--coral)}
+.bot .fc{left:2cqw;top:2.4cqw;width:14cqw;height:8cqw;border-radius:2cqw;background:#12324a}
+.bot .ey{top:2.2cqw;width:2.8cqw;height:3.4cqw;border-radius:50%;background:#8ff0ff}.bot .ey.l{left:2.6cqw}.bot .ey.r{right:2.6cqw}
+.bot .bd{left:6cqw;top:16.5cqw;width:14cqw;height:11cqw;border-radius:2.4cqw;background:#3b78b0}
+.bot .sc{left:2cqw;top:3.6cqw;width:10cqw;height:3.6cqw;border-radius:1.2cqw;background:#12324a;overflow:hidden}
+.bot .pg{left:0;top:0;bottom:0;width:100%;background:var(--teal);transform:scaleX(0);transform-origin:0 50%}
+.bot .am{top:17.5cqw;width:3.4cqw;height:9.5cqw;border-radius:1.7cqw;background:#4f8fc9;transform-origin:50% 1.6cqw}.bot .am.l{left:2cqw}.bot .am.r{right:2cqw}
+.bot .lg{left:8cqw;top:27.5cqw;width:10cqw;height:6cqw}.bot .lg i{top:0;width:3.4cqw;height:6cqw;border-radius:0 0 1.2cqw 1.2cqw;background:#2f6496}.bot .lg i:first-child{left:0}.bot .lg i:last-child{right:0}
+.stage .bot{position:absolute;left:50%;bottom:13%;margin-left:-13cqw}
+.pc{position:absolute;left:50%;top:46%;width:12cqw;height:12cqw;margin:-6cqw;border-radius:2cqw;background:#fff;display:flex;align-items:center;justify-content:center;font-size:7.4cqw;box-shadow:0 1cqw 2.4cqw rgba(0,0,0,.22);opacity:0}
+.hum{position:absolute;left:8%;bottom:15%;font-size:25cqw;line-height:1;opacity:0}
+.why{position:absolute;left:62%;top:9%;width:20cqw;height:20cqw;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:11cqw;opacity:0}
+.nope{position:absolute;left:76%;top:27%;width:11cqw;height:11cqw;display:flex;align-items:center;justify-content:center;font-size:10cqw;opacity:0}
+.out{position:absolute;left:60%;top:42%;font-size:30cqw;line-height:1;transform:translate(-50%,-50%);opacity:0}
+.ring{position:absolute;left:60%;top:42%;width:20cqw;height:20cqw;margin:-10cqw;border-radius:50%;border:2cqw solid #fff;opacity:0}
+.stamp{position:absolute;left:60%;top:69%;transform:translate(-50%,-50%) rotate(-9deg);border:1cqw solid #c8432a;color:#c8432a;background:rgba(255,250,240,.9);border-radius:2cqw;padding:.6cqw 3cqw;font-size:6cqw;font-weight:800;white-space:nowrap;opacity:0}
+.bar{position:absolute;left:0;right:0;height:7%;background:#0b1222;z-index:5}.bar.t{top:0}.bar.b{bottom:0}
+.cap{min-height:92px;margin-top:14px;font-size:27px;font-weight:800;line-height:1.35;text-align:center}
+.cap span{display:inline-block}.cap .k{color:var(--amber)}
+.ko{text-align:center;color:var(--mute);min-height:26px}
+.dots{display:flex;justify-content:center;gap:8px;margin:10px 0}.dots i{width:34px;height:6px;border-radius:3px;background:rgba(255,255,255,.2)}.dots i.on{background:var(--amber)}
+/* inspection belt */
+.arena{position:relative;height:270px;border-radius:20px;background:rgba(255,255,255,.07);overflow:hidden}
+.belt{position:absolute;left:-40px;right:-40px;bottom:34px;height:30px;border-radius:15px;background:repeating-linear-gradient(90deg,#0b231f 0 26px,#2d6558 26px 52px)}
+.whl{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:space-around}.whl i{width:34px;height:34px;border-radius:50%;background:#0b231f;border:6px solid #7aa79a;border-top-color:var(--amber)}
+.scard{position:absolute;left:50%;bottom:64px;width:min(86%,440px);transform:translateX(-50%)}
+.scard>div{background:var(--card);color:var(--dark);border-radius:14px;padding:26px 14px;font-size:25px;font-weight:800;text-align:center;line-height:1.3;box-shadow:0 10px 22px rgba(0,0,0,.3)}
+.lamp{position:absolute;left:50%;top:14px;width:54px;height:54px;margin-left:-27px;border-radius:50%;background:#2d6558;display:flex;align-items:center;justify-content:center;font-size:30px}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.bin{border:3px solid;border-radius:18px;background:rgba(0,0,0,.2);color:var(--ink);padding:12px 8px;font-size:19px;font-weight:800;min-height:70px}
+.bin.g{border-color:var(--teal)}.bin.x{border-color:var(--coral)}
+.hud{display:flex;justify-content:space-between;font-weight:800;margin-bottom:8px}.hud .cb{color:var(--amber)}
+.tip{min-height:58px;margin-top:10px;text-align:center;font-weight:700}.tip.bad{color:#ffd0bd}.tip.ok{color:var(--teal)}
+/* robot build */
+.lab{container-type:inline-size;height:250px;border-radius:20px;background:rgba(255,255,255,.07);display:flex;justify-content:center;align-items:flex-end;padding-bottom:14px;overflow:hidden}
+.lab>div{container-type:inline-size;width:560px;flex:none;display:flex;justify-content:center}
+.lab .pt{opacity:.14;filter:grayscale(1)}.lab .pt.on{opacity:1;filter:none}
+.slot{min-height:64px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:12px;border-bottom:3px dashed rgba(255,255,255,.25);padding-bottom:8px}
+.wd{border:0;background:var(--card);color:var(--dark);border-radius:13px;padding:11px 15px;font-size:22px;font-weight:800;box-shadow:0 5px 0 #d8cdb4;min-height:48px}
+.slot .wd{background:var(--teal);box-shadow:0 5px 0 #56b882}.bank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+/* make */
+.pick{margin-bottom:16px}.pick h3{margin:0 0 8px;font-size:17px;color:var(--amber)}
+.chs{display:flex;flex-wrap:wrap;gap:8px}
+.ch{border:2px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:var(--ink);border-radius:14px;padding:10px 14px;font-size:18px;font-weight:700;min-height:48px}
+.ch.on{background:var(--amber);border-color:var(--amber);color:var(--dark)}
+textarea{width:100%;min-height:130px;border:0;border-radius:14px;padding:14px;font:inherit;background:var(--card);color:var(--dark);margin-top:8px}
+.box{background:rgba(255,255,255,.08);border-radius:18px;padding:18px;margin-bottom:14px}
+.score{font-size:60px;font-weight:800;color:var(--amber);text-align:center;line-height:1.1}
+.subok{display:none;background:var(--teal);color:var(--dark);border-radius:12px;padding:11px 14px;margin-top:10px;font-weight:700;font-size:15px;text-align:center}
+.msg{text-align:center;min-height:24px;margin-top:8px;font-weight:700;color:var(--teal)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#0b231f;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px;z-index:30}.nav .btn{flex:1;max-width:240px}
+@media(max-width:480px){h1{font-size:25px}.cap{font-size:23px;min-height:66px}.scard>div{font-size:22px;padding:20px 12px}.tab{font-size:12.5px}.tabs{margin:10px 0 12px}.lead{font-size:16px;margin-bottom:8px}.arena{height:230px}.lab{height:152px;padding-bottom:8px}.lab>div{width:370px}.slot{min-height:54px;margin-top:6px}.bank{margin-top:10px;gap:8px}#fb .ko{margin-top:8px!important}.wd{font-size:20px;padding:10px 13px}.tip{min-height:50px}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <h1>🤖 AI 로봇과 한 팀</h1>
+  <div class="sub">Brian · The Human Edge · AI가 할 일, 내가 할 일 · 10분</div>
+  <div class="tabs" id="tabs"></div>
+
+  <div class="pane" data-t="영화 보기">
+    <p class="lead"><b>네 문장</b>이면 설명이 돼요. 영화를 보고 따라 말해 보세요.</p>
+    <div id="mv1"></div>
+  </div>
+  <div class="pane" data-t="문장 검사">
+    <p class="lead">벨트 위 문장이 <b>맞으면 통과</b>, 어색하면 <b>수리</b>로 보내요.</p>
+    <div id="sort"></div>
+  </div>
+  <div class="pane" data-t="로봇 조립">
+    <p class="lead">단어를 <b>순서대로</b> 누르면 문장이 되고, 로봇 부품이 하나씩 붙어요.</p>
+    <div id="fix"></div>
+  </div>
+  <div class="pane" data-t="내 팀">
+    <p class="lead">로봇이 할 일과 내가 할 일을 고르면 <b>우리 팀 영화</b>가 돼요.</p>
+    <div id="make"></div>
+    <div id="mv2" style="display:none"></div>
+  </div>
+  <div class="pane" data-t="결과">
+    <div class="box"><div class="score" id="sc"></div><div style="text-align:center" id="scs"></div></div>
+    <div class="box"><b>진짜 내 작업 이야기</b><div class="sub">AI에게 맡기는 일 하나, 내 손으로 하는 일 하나 · 네 문장</div>
+      <textarea id="mine" placeholder="AI can … , but it can't … . I let AI … , but I … by hand."></textarea></div>
+    <button class="btn" id="send" style="width:100%">선생님께 제출</button>
+    <div class="subok" id="subok"></div><div class="msg" id="msg"></div>
+    <button class="btn sec" id="reset" style="width:100%;margin-top:10px">처음부터 다시</button>
+  </div>
+</div>
+<div class="nav"><button class="btn sec" id="prev">← 이전</button><button class="btn" id="next">다음 →</button></div>
+
+<script src="submit.js"></script>
+<script src="film.js"></script>
+<script>
+(function(){
+var K='brian-robotteam-v1',S={tab:0,si:0,sa:{},fi:0,fa:{},mv:0,pk:{a:0,b:0,c:0},last:'',mine:''};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var CALM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function an(el,fr,o){o=Object.assign({duration:600,easing:'cubic-bezier(.2,.9,.3,1.2)',fill:'both'},o||{});if(CALM){o.duration=1;o.delay=0;o.iterations=1}return el.animate(fr,o)}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+
+/* confetti and shards */
+var cv=$('fx'),cx=cv.getContext('2d'),P=[],run=false,COL=['#ffb739','#3fd0bd','#ff7d66','#fffaf0','#9ad8ff'];
+function burst(x,y,n,pw){if(CALM)return;for(var i=0;i<n;i++){var a=Math.random()*6.283,v=(0.4+Math.random())*pw;P.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-pw*.5,r:4+Math.random()*7,c:COL[i%COL.length],a:Math.random()*6,s:(Math.random()-.5)*.3,l:1})}if(!run){run=true;cv.width=innerWidth;cv.height=innerHeight;requestAnimationFrame(tick)}}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);P=P.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.28;p.vx*=.985;p.a+=p.s;p.l-=.014;if(p.l<=0)return false;cx.save();cx.globalAlpha=Math.min(1,p.l*2);cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6);cx.restore();return true});if(P.length)requestAnimationFrame(tick);else{run=false;cx.clearRect(0,0,cv.width,cv.height)}}
+function boom(el,n,pw){var r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,n||40,pw||8)}
+
+function see(e){var d=e.getBoundingClientRect().bottom-(innerHeight-96);if(d>0)scrollBy({top:d,behavior:CALM?'auto':'smooth'})}
+
+/* a clear female announcer voice: best one this device has, never a male or novelty voice by accident */
+var FV=[/\b(Ava|Zoe|Allison|Joelle|Noelle)\b.*(Premium|Enhanced|프리미엄|고품질)/i,/(Aria|Jenny|Michelle|Ana|Emma|Ava).*(Natural|Online)/i,/\b(Ava|Zoe|Allison|Joelle|Noelle)\b/i,/Samantha/i,/Google US English/i,/(Aria|Jenny|Zira|Joanna|Susan|Nicky|Salli)/i,/en-us-x-(tpf|sfg|tpc|iob|iog)/i,/Google UK English Female/i,/(Karen|Moira|Tessa|Serena|Kate|Hazel|Libby|Sonia)/i,/female/i];
+function anchor(){try{var V=speechSynthesis.getVoices().filter(function(v){return /^en/i.test(v.lang)});for(var i=0;i<FV.length;i++){var h=V.filter(function(v){return FV[i].test(v.name+' '+v.voiceURI)&&!/(^|[^e])male\b/i.test(v.name)}),us=h.filter(function(v){return /US/i.test(v.lang)})[0];if(us||h[0])return us||h[0]}}catch(e){}return null}
+function talk(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-US';var vo=anchor();if(vo){u.voice=vo;u.lang=vo.lang}u.rate=.88;u.pitch=1;speechSynthesis.speak(u)}
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){}}catch(e){}
+
+/* tabs */
+var panes=[].slice.call(document.querySelectorAll('.pane')),films=[];
+function tabs(){films.forEach(function(f){f.stop()});try{speechSynthesis.cancel()}catch(e){}$('tabs').innerHTML='';panes.forEach(function(p,i){var b=document.createElement('button');b.className='tab'+(i===S.tab?' on':'');b.textContent=p.dataset.t;b.onclick=function(){go(i)};$('tabs').appendChild(b);p.classList.toggle('on',i===S.tab)});
+ $('prev').style.visibility=S.tab?'visible':'hidden';$('next').style.visibility=S.tab<panes.length-1?'visible':'hidden';if(S.tab===panes.length-1)result();an(panes[S.tab],[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:350,easing:'ease-out',fill:'none'})}
+function go(i){S.tab=i;save();tabs();scrollTo(0,0)}
+$('prev').onclick=function(){if(S.tab)go(S.tab-1)};$('next').onclick=function(){if(S.tab<panes.length-1)go(S.tab+1)};
+
+/* stories */
+var BOT='<div class="bot"><div class="lg pt"><i></i><i></i></div><div class="bd pt"><div class="sc"><div class="pg"></div></div></div><div class="am l pt"></div><div class="am r pt"></div><div class="hd pt"><div class="fc"><div class="ey l"></div><div class="ey r"></div></div></div></div>';
+var AI=[['make ten posters in a minute','make rough drafts','1분에 포스터 열 장을 만들 수 있어요','그래서 초안은 AI에게 맡겨요','🖼️'],['check my spelling in seconds','check my spelling','몇 초 만에 철자를 확인할 수 있어요','그래서 철자 확인은 AI에게 맡겨요','🔤'],['find references quickly','find references','참고 자료를 빨리 찾을 수 있어요','그래서 자료 찾기는 AI에게 맡겨요','🔎'],['write ten titles in a minute','write title ideas','1분에 제목 열 개를 쓸 수 있어요','그래서 제목 아이디어는 AI에게 맡겨요','💬']],
+NO=[['feel the paper','종이를 느끼지는 못해요','📄'],['know my customer','내 고객을 알지는 못해요','🧑'],['tell my story','내 이야기를 들려주지는 못해요','📖']],
+ME=[['draw the final design','하지만 최종 디자인은 손으로 그려요','✍️'],['mix the colors','하지만 색은 손으로 직접 섞어요','🎨'],['make the frame','하지만 액자는 손으로 직접 만들어요','🪵']];
+function story(k){var a=AI[k.a]||AI[0],b=NO[k.b]||NO[0],c=ME[k.c]||ME[0];return {e:a[4],w:b[2],u:c[2],L:[['AI *can* '+a[0],'.',a[2]],['But it *can\'t* '+b[0],'.',b[1]],['So I *let AI* '+a[1],'.',a[3]],['But I '+c[0]+' *by hand*','.',c[1]]]}}
+function plain(l){return l[0].replace(/\*/g,'')+l[1]}
+
+/* the film: four scenes, each waits for "다음 장면" so he can say the line */
+function Film(box,onEnd){
+ var tok=0,st=null,sc=0,as=[];
+ box.innerHTML='<div class="stage"><div class="wall"></div><div class="floor"></div>'+new Array(11).join('<div class="pc"></div>')+BOT+'<div class="hum">🧑‍🎨</div><div class="pc one"></div><div class="why"></div><div class="nope">❌</div><div class="ring"></div><div class="out"></div><div class="stamp">HANDMADE</div><div class="bar t"></div><div class="bar b"></div></div><div class="dots"><i></i><i></i><i></i><i></i></div><div class="cap" aria-live="polite"></div><div class="ko"></div><div class="row"><button class="btn sec" data-x="say">🔊 듣기</button><button class="btn" data-x="nx">▶ 시작</button></div>';
+ var q=function(s){return box.querySelector(s)},qa=function(s){return [].slice.call(box.querySelectorAll(s))};
+ var its=qa('.pc:not(.one)'),one=q('.pc.one'),bot=q('.bot'),hd=q('.hd'),al=q('.am.l'),ar=q('.am.r'),pg=q('.pg'),hum=q('.hum'),nope=q('.nope'),stamp=q('.stamp'),why=q('.why'),out=q('.out'),ring=q('.ring'),cap=q('.cap'),ko=q('.ko'),nx=q('[data-x=nx]'),say=q('[data-x=say]');
+ function A(el,f,o){var a=an(el,f,o);as.push(a);return a}
+ function clear(){as.forEach(function(a){try{a.cancel()}catch(e){}});as=[]}
+ function set(s){tok++;clear();st=s;sc=0;its.concat([one]).forEach(function(x){x.textContent=s.e});why.textContent=s.w;out.textContent=s.u;cap.textContent='';ko.textContent='시작을 누르면 영화가 나와요';nx.textContent='▶ 시작';nx.disabled=false;say.disabled=true;dots()}
+ function dots(){qa('.dots i').forEach(function(d,i){d.className=i<sc?'on':''})}
+ function caption(l){cap.innerHTML='';var key=false;l[0].split(/(\*)/).forEach(function(s){if(s==='*'){key=!key;return}s.trim().split(/\s+/).filter(Boolean).forEach(function(w){var e=document.createElement('span');e.textContent=w;if(key)e.className='k';if(cap.lastChild)cap.appendChild(document.createTextNode(' '));cap.appendChild(e)})});cap.lastChild.textContent+=l[1];
+  [].forEach.call(cap.children,function(e,i){A(e,[{opacity:0,transform:'translateY(26px) scale(.6) rotate(-6deg)'},{opacity:1,transform:'none'}],{delay:i*130,duration:480})})}
+ function fan(i){var a=(-78+i*17.3)*Math.PI/180;return 'translate('+(Math.sin(a)*41).toFixed(1)+'cqw,'+(11-Math.cos(a)*29).toFixed(1)+'cqw) rotate('+Math.round(a*28)+'deg)'}
+ var scenes=[function(){A(bot,[{transform:'translateY(40cqw)'},{transform:'none'}],{duration:600});A(bot,[{translate:'0 0'},{translate:'0 -1.4cqw'},{translate:'0 0'}],{delay:600,duration:260,iterations:7,easing:'ease-in-out',fill:'none'});
+   [al,ar].forEach(function(x,i){A(x,[{transform:'none'},{transform:'rotate('+(i?-150:150)+'deg)'}],{delay:550,duration:400})});
+   its.forEach(function(x,i){A(x,[{opacity:0,transform:'translate(0,14cqw) scale(.1)'},{opacity:1,transform:'translate(0,-8cqw) scale(1.1)',offset:.4},{opacity:1,transform:fan(i)}],{delay:700+i*130,duration:650,easing:'ease-out'})})},
+  function(){[al,ar].forEach(function(x,i){A(x,[{transform:'rotate('+(i?-150:150)+'deg)'},{transform:'rotate('+(i?-20:20)+'deg)'}],{duration:400})});
+   its.forEach(function(x,i){A(x,[{opacity:1,transform:fan(i)},{opacity:0,transform:'translate('+(i*9-41)+'cqw,62cqw) rotate('+(i%2?200:-200)+'deg)'}],{delay:i*45,duration:800,easing:'ease-in'})});
+   A(why,[{opacity:0,transform:'scale(0)'},{opacity:1,transform:'none'}],{delay:750,duration:500});
+   A(hd,[0,-12,12,-12,12,0].map(function(d){return {transform:'rotate('+d+'deg)'}}),{delay:900,duration:1000,easing:'ease-in-out',fill:'none'});
+   A(nope,[{opacity:0,transform:'scale(3.4) rotate(40deg)'},{opacity:1,transform:'none'}],{delay:1500,duration:350,easing:'ease-in'});
+   A(q('.stage'),[0,-7,7,-5,5,0].map(function(d){return {transform:'translateX('+d+'px)'}}),{delay:1840,duration:320,easing:'linear',fill:'none'})},
+  function(){[why,nope].forEach(function(x){A(x,[{opacity:1},{opacity:0,transform:'translateY(-10cqw) scale(.4)'}],{duration:300})});
+   A(bot,[{transform:'none'},{transform:'translateX(22cqw)'}],{duration:600});A(hum,[{opacity:0,transform:'translateX(-40cqw)'},{opacity:1,transform:'none'}],{delay:150,duration:700});
+   A(one,[{opacity:0,transform:'translate(-24cqw,4cqw) scale(.2)'},{opacity:1,transform:'translate(-18cqw,-13cqw) rotate(-160deg)',offset:.35},{opacity:1,transform:'translate(6cqw,-17cqw) rotate(-320deg)',offset:.7},{opacity:0,transform:'translate(22cqw,8cqw) rotate(-400deg) scale(.2)'}],{delay:850,duration:1100,easing:'ease-in-out'});
+   A(pg,[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{delay:1900,duration:900,easing:'linear'});
+   A(hd,[{transform:'none'},{transform:'translateY(-1.6cqw)'},{transform:'none'}],{delay:1900,duration:220,iterations:4,easing:'ease-in-out',fill:'none'})},
+  function(){A(bot,[{transform:'translateX(22cqw)',opacity:1},{transform:'translate(44cqw,0) scale(.6)',opacity:0}],{duration:600,easing:'ease-in'});
+   A(hum,[{opacity:1,transform:'none'},{opacity:1,transform:'translateY(-5cqw)'},{opacity:1,transform:'none'}],{delay:400,duration:350,iterations:3,easing:'ease-in-out'});
+   A(ring,[{opacity:1,transform:'scale(0)'},{opacity:0,transform:'scale(6)'}],{delay:1150,duration:800,easing:'ease-out'});
+   A(out,[{opacity:0,transform:'translate(-50%,-50%) scale(0) rotate(-40deg)'},{opacity:1,transform:'translate(-50%,-50%) scale(1.25) rotate(8deg)',offset:.6},{opacity:1,transform:'translate(-50%,-50%) scale(1)'}],{delay:1150,duration:700,easing:'ease-out'});
+   A(stamp,[{opacity:0,transform:'translate(-50%,-50%) rotate(20deg) scale(4)'},{opacity:1,transform:'translate(-50%,-50%) rotate(-9deg) scale(1)'}],{delay:1950,duration:260,easing:'ease-in'});
+   var my=tok;wait(CALM?0:2200).then(function(){if(my===tok)boom(q('.stage'),90,11)})}];
+ function next(){if(sc>=4){set(st);next();return}if(sc===0)clear();var my=tok;nx.disabled=true;say.disabled=true;scenes[sc]();var l=st.L[sc];caption(l);ko.textContent=l[2];sc++;dots();
+  wait(CALM?50:[2700,2200,3000,2500][sc-1]).then(function(){if(my!==tok)return;nx.disabled=false;say.disabled=false;nx.textContent=sc<4?'다음 장면 →':'↻ 다시 보기';if(sc===4&&onEnd)onEnd()})}
+ nx.onclick=next;
+ say.onclick=function(){if(sc)talk(plain(st.L[sc-1]))};
+ if(!window.speechSynthesis)say.style.display='none';
+ return {set:set,start:next,stop:function(){if(st)set(st)}}}
+
+var f1=Film($('mv1'));f1.set(story({a:0,b:0,c:0}));films.push(f1);
+
+/* inspection: right sentence or needs repair */
+var SQ=[['AI can write a title.',1,'can + 동사원형 write'],['AI can draws a cat.',0,'can 뒤에는 동사원형 → AI can draw a cat.'],["It can't feels the wood.",0,"can't 뒤에도 동사원형 → It can't feel the wood."],['I let AI find references.',1,'let AI + 동사원형 find'],['I let AI to edit photos.',0,'let 뒤에는 to가 없어요 → I let AI edit photos.'],['I am good at mixing colors.',1,'good at + 동사-ing'],['I am good at make frames.',0,'good at + -ing → I am good at making frames.'],["AI can't explain my idea.",1,"can't + 동사원형 explain"],['I made it by my hand.',0,'"손으로 직접"은 my 없이 → I made it by hand.'],['The final decision is mine.',1,'mine = 내 것, 내 몫']],combo=0;
+function drawS(){var el=$('sort'),i=S.si;if(i>=SQ.length){var r=sOk();el.innerHTML='<div class="box"><div class="score">'+r+' / '+SQ.length+'</div><p style="text-align:center">'+(r===SQ.length?'완벽한 검사관이에요!':'can · can\'t · let AI 뒤에는 동사원형, good at 뒤에는 -ing!')+'</p><button class="btn" id="sre" style="width:100%">다시 하기</button></div>';$('sre').onclick=function(){S.si=0;S.sa={};combo=0;save();drawS()};if(r>=8)boom(el,80,10);return}
+ var q=SQ[i];el.innerHTML='<div class="hud"><span>'+(i+1)+' / '+SQ.length+'</span><span class="cb" id="cb">'+(combo>1?'🔥 '+combo+'연속':'')+'</span></div><div class="arena"><div class="lamp" id="lp">🔍</div><div class="belt" id="bt"></div><div class="whl"><i></i><i></i><i></i><i></i></div><div class="scard"><div id="cd">'+esc(q[0])+'</div></div></div><div class="bins"><button class="bin g" data-b="1">✅ 통과</button><button class="bin x" data-b="0">🔧 수리</button></div><div class="tip" id="tp"></div>';
+ var cd=$('cd'),bt=$('bt');function roll(ms){an(bt,[{backgroundPositionX:'0px'},{backgroundPositionX:'208px'}],{duration:ms,easing:'ease-out',fill:'none'});[].forEach.call(el.querySelectorAll('.whl i'),function(w){an(w,[{transform:'rotate(0)'},{transform:'rotate(540deg)'}],{duration:ms,easing:'ease-out',fill:'none'})})}
+ roll(900);an(cd,[{transform:'translateX(-120%)'},{transform:'translateX(6%) rotate(2deg)',offset:.8},{transform:'none'}],{duration:900,easing:'ease-out',fill:'none'});if(combo>1)an($('cb'),[{transform:'scale(2)'},{transform:'none'}],{duration:400,fill:'none'});
+ [].forEach.call(el.querySelectorAll('.bin'),function(b){b.onclick=function(){var ok=+b.dataset.b===q[1];[].forEach.call(el.querySelectorAll('.bin'),function(x){x.disabled=true});S.sa[i]=ok?1:0;S.si=i+1;save();combo=ok?combo+1:0;var tp=$('tp'),lp=$('lp');tp.className='tip '+(ok?'ok':'bad');tp.textContent=(ok?'맞아요! ':(q[1]?'이 문장은 맞아요 · ':'수리가 필요해요 · '))+q[2];lp.textContent=q[1]?'✅':'🔧';lp.style.background=q[1]?'var(--teal)':'var(--coral)';an(lp,[{transform:'scale(1.8)'},{transform:'none'}],{duration:350,fill:'none'});
+  var leave=function(){if(q[1]){roll(800);an(cd,[{transform:'none'},{transform:'translateX(140%)'}],{duration:750,easing:'ease-in'})}else{an(cd,[{transform:'none',opacity:1},{transform:'translateY(-30px) rotate(-8deg)',opacity:1,offset:.3},{transform:'translateY(260px) rotate(50deg)',opacity:0}],{duration:800,easing:'ease-in'})}if(ok)boom(lp,34,7)};
+  if(ok&&q[1]){leave();setTimeout(function(){if($('cd')===cd)drawS()},CALM?900:1600)}else{if(ok)leave();else an(cd,[0,-14,14,-10,10,0].map(function(x){return {transform:'translateX('+x+'px)'}}),{duration:450,easing:'linear',fill:'none'}).onfinish=leave;var nb=document.createElement('button');nb.className='btn';nb.style.cssText='width:100%;margin-top:8px';nb.textContent='알겠어요 →';nb.onclick=drawS;el.appendChild(nb);see(nb)}}})}
+function sOk(){return SQ.filter(function(q,i){return S.sa[i]===1}).length}
+
+/* robot: every finished sentence adds one part */
+var FQ=[['AI는 1분에 제목 열 개를 쓸 수 있어요.',['AI','can write','ten titles','in a minute.']],['하지만 나무를 느끼지는 못해요.',['But it',"can't",'feel','the wood.']],['자료 찾기는 AI에게 맡겨요.',['I let AI','find','references','for me.']],['하지만 액자는 손으로 만들어요.',['But I','make','the frame','by hand.']],['나는 색을 잘 섞어요.',['I am','good at','mixing','colors.']]],PN=['다리','몸통','왼팔','오른팔','머리'],PS=['.lg','.bd','.am.l','.am.r','.hd'];
+function drawF(fresh){var el=$('fix'),i=S.fi,end=i>=FQ.length;el.innerHTML='<div class="hud"><span>'+(end?'완성!':(i+1)+' / '+FQ.length)+'</span><span class="cb">부품 '+Math.min(i,5)+' / 5</span></div><div class="lab"><div>'+BOT+'</div></div><div id="fb"></div>';
+ PS.forEach(function(p,n){if(n<i)el.querySelector('.bot '+p).classList.add('on')});var bot=el.querySelector('.bot');
+ if(fresh===1&&i>0&&i<=5){var np=el.querySelector('.bot '+PS[i-1]);an(np,[{opacity:0,transform:'translate('+(i%2?-240:240)+'px,-160px) rotate(300deg) scale(1.8)'},{opacity:1,transform:'translateY(8px) scale(1.08)',offset:.8},{opacity:1,transform:'none'}],{duration:800,easing:'ease-in',fill:'none'}).onfinish=function(){if(np.isConnected)boom(np,40,8)}}
+ var fb=$('fb');if(end){fb.innerHTML='<div class="box" style="margin-top:12px"><div class="score">'+fOk()+' / '+FQ.length+'</div><p style="text-align:center">한 번에 맞힌 문장 수예요. 로봇이 완성됐어요!</p><button class="btn" id="fre" style="width:100%">다시 조립하기</button></div>';$('fre').onclick=function(){S.fi=0;S.fa={};save();drawF()};
+  if(!CALM)setTimeout(function(){if(!bot.isConnected)return;an(bot,[{transform:'none'},{transform:'translateY(-26px) rotate(-9deg)'},{transform:'none'},{transform:'translateY(-26px) rotate(9deg)'},{transform:'none'}],{duration:900,iterations:4,easing:'ease-in-out',fill:'none'});an(bot.querySelector('.am.l'),[{transform:'none'},{transform:'rotate(150deg)'},{transform:'none'}],{duration:450,iterations:8,fill:'none'});an(bot.querySelector('.am.r'),[{transform:'rotate(-150deg)'},{transform:'none'},{transform:'rotate(-150deg)'}],{duration:450,iterations:8,fill:'none'});boom(bot,90,11)},fresh===1?900:200);return}
+ var q=FQ[i],at=0,miss=false,od=q[1].map(function(_,z){return z});od=i%2?[2,0,3,1]:[3,1,0,2];
+ fb.innerHTML='<div class="ko" style="margin-top:12px;color:var(--ink);font-weight:700">'+q[0]+'</div><div class="slot" id="sl"></div><div class="bank" id="bk">'+od.map(function(z){return '<button class="wd" data-z="'+z+'">'+esc(q[1][z])+'</button>'}).join('')+'</div><div class="tip" id="ftp">다음 부품: '+PN[i]+'</div>';
+ [].forEach.call($('bk').children,function(b,n){an(b,[{opacity:0,transform:'translateY(40px) rotate('+(n%2?12:-12)+'deg)'},{opacity:1,transform:'none'}],{delay:(fresh===1?500:0)+n*80,duration:400,fill:'backwards'});
+  b.onclick=function(){var tp=$('ftp');if(+b.dataset.z!==at){miss=true;an(b,[0,-10,10,-6,6,0].map(function(x){return {transform:'translateX('+x+'px)'}}),{duration:320,easing:'linear',fill:'none'});tp.className='tip bad';tp.textContent=at?'"'+q[1][at-1]+'" 다음에 올 말을 찾아요.':'누가 하는지부터 시작해요.';return}
+   var r=b.getBoundingClientRect(),w=document.createElement('span');w.className='wd';w.textContent=q[1][at];$('sl').appendChild(w);b.style.visibility='hidden';b.disabled=true;at++;tp.className='tip';tp.textContent='다음 부품: '+PN[i];var t=w.getBoundingClientRect();an(w,[{transform:'translate('+(r.left-t.left)+'px,'+(r.top-t.top)+'px)'},{transform:'scale(1.12)',offset:.8},{transform:'none'}],{duration:420,fill:'none'});
+   if(at===q[1].length){if(S.fa[i]===undefined)S.fa[i]=miss?0:1;S.fi=i+1;save();boom($('sl'),30,7);tp.className='tip ok';tp.textContent='좋아요! '+PN[i]+'을 얻었어요.'.replace('을',/리$/.test(PN[i])?'를':'을');$('bk').innerHTML='<button class="btn sec" id="fsy">🔊 듣기</button><button class="btn" id="fnx">'+PN[i]+' 붙이기 →</button>';$('fsy').onclick=function(){talk(q[1].join(' '))};$('fnx').onclick=function(){drawF(1);scrollTo({top:0,behavior:CALM?'auto':'smooth'})};see($('fnx'))}}})}
+function fOk(){return FQ.filter(function(q,i){return S.fa[i]===1}).length}
+
+/* make my own film */
+var f2=Film($('mv2'),function(){S.mv++;S.last=story(S.pk).L.map(plain).join(' ');save()});
+films.push(f2);
+if(window.FILM)FILM.mount($('mv2').parentNode,'robot-team',function(){var s=story(S.pk);return {kind:'robot',title:'Me and My Robot',icon:'🤖',bg:'#10302b',e:s.e,w:s.w,u:s.u,L:s.L}});
+function drawM(){var p=S.pk,g=function(h,k,L){return '<div class="pick"><h3>'+h+'</h3><div class="chs">'+L.map(function(x,i){return '<button class="ch'+(p[k]===i?' on':'')+'" data-g="'+k+'" data-i="'+i+'">'+x+'</button>'}).join('')+'</div></div>'};
+ $('make').innerHTML=g('1. 로봇이 잘하는 일 · AI can …','a',AI.map(function(x){return x[4]+' '+x[0]}))+g('2. 로봇이 못하는 일 · But it can\'t …','b',NO.map(function(x){return x[2]+' '+x[0]}))+g('3. 내 손으로 하는 일 · I … by hand','c',ME.map(function(x){return x[2]+' '+x[0]}))+'<button class="btn" id="play" style="width:100%;margin-bottom:16px">🎬 우리 팀 영화 틀기</button>';
+ [].forEach.call($('make').querySelectorAll('.ch'),function(b){b.onclick=function(){p[b.dataset.g]=+b.dataset.i;save();$('mv2').style.display='none';drawM();var n=$('make').querySelector('[data-g='+b.dataset.g+'].on');an(n,[{transform:'scale(.85)'},{transform:'scale(1.08)'},{transform:'none'}],{duration:300,fill:'none'})}});
+ $('play').onclick=function(){$('mv2').style.display='block';f2.set(story(p));$('mv2').scrollIntoView({behavior:CALM?'auto':'smooth',block:'center'});setTimeout(f2.start,CALM?0:500)}}
+
+/* result */
+function sc(){return sOk()+fOk()}
+function result(){$('sc').textContent=sc()+' / '+(SQ.length+FQ.length);$('scs').textContent='문장 검사 '+sOk()+'/'+SQ.length+' · 로봇 조립 '+fOk()+'/'+FQ.length+' · 팀 영화 '+S.mv+'편';$('mine').value=S.mine||''}
+$('mine').oninput=function(){S.mine=this.value;save()};
+function mk(){return '[Brian · Me and My Robot]\n문장 검사: '+sOk()+' / '+SQ.length+'\n로봇 조립: '+fOk()+' / '+FQ.length+'\n팀 영화: '+S.mv+'편'+(S.last?'\n   '+S.last:'')+'\n\n— My real work —\n   '+((S.mine||'').trim()||'-')}
+if(window.FM)FM.bind($('send'),$('msg'),$('subok'),function(){return [sc()+'/'+(SQ.length+FQ.length)+' · 팀 영화 '+S.mv+'편 · 쓰기 '+((S.mine||'').trim()?1:0)+'/1',mk()]});else $('send').onclick=function(){$('msg').textContent='제출 기능을 불러오지 못했어요. 새로고침한 뒤 다시 눌러 주세요.'};
+var armed=false;$('reset').onclick=function(){if(!armed){armed=true;$('reset').textContent='정말 지울까요? 한 번 더 누르면 지워져요';setTimeout(function(){armed=false;$('reset').textContent='처음부터 다시'},4000);return}try{localStorage.removeItem(K)}catch(e){}location.reload()};
+tabs();drawS();drawF();drawM();
+})();
+</script>
+</body>
+</html>
