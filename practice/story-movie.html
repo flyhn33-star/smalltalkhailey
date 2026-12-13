@@ -130,6 +130,11 @@ function boom(el,n,pw){var r=el.getBoundingClientRect();burst(r.left+r.width/2,r
 
 function see(e){var d=e.getBoundingClientRect().bottom-(innerHeight-96);if(d>0)scrollBy({top:d,behavior:CALM?'auto':'smooth'})}
 
+/* a clear female announcer voice: best one this device has, never a male or novelty voice by accident */
+var FV=[/\b(Ava|Zoe|Allison|Joelle|Noelle)\b.*(Premium|Enhanced|프리미엄|고품질)/i,/(Aria|Jenny|Michelle|Ana|Emma|Ava).*(Natural|Online)/i,/\b(Ava|Zoe|Allison|Joelle|Noelle)\b/i,/Samantha/i,/Google US English/i,/(Aria|Jenny|Zira|Joanna|Susan|Nicky|Salli)/i,/en-us-x-(tpf|sfg|tpc|iob|iog)/i,/Google UK English Female/i,/(Karen|Moira|Tessa|Serena|Kate|Hazel|Libby|Sonia)/i,/female/i];
+function anchor(){try{var V=speechSynthesis.getVoices().filter(function(v){return /^en/i.test(v.lang)});for(var i=0;i<FV.length;i++){var h=V.filter(function(v){return FV[i].test(v.name+' '+v.voiceURI)&&!/(^|[^e])male\b/i.test(v.name)}),us=h.filter(function(v){return /US/i.test(v.lang)})[0];if(us||h[0])return us||h[0]}}catch(e){}return null}
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){}}catch(e){}
+
 /* tabs */
 var panes=[].slice.call(document.querySelectorAll('.pane')),films=[];
 function tabs(){films.forEach(function(f){f.stop()});try{speechSynthesis.cancel()}catch(e){}$('tabs').innerHTML='';panes.forEach(function(p,i){var b=document.createElement('button');b.className='tab'+(i===S.tab?' on':'');b.textContent=p.dataset.t;b.onclick=function(){go(i)};$('tabs').appendChild(b);p.classList.toggle('on',i===S.tab)});
@@ -176,7 +181,7 @@ function Film(box,onEnd){
  function next(){if(sc>=4){set(st);next();return}if(sc===0)clear();var my=tok;nx.disabled=true;say.disabled=true;scenes[sc]();var l=st.L[sc];caption(l);ko.textContent=l[2];sc++;dots();
   wait(CALM?50:[2300,1500,3300,2200][sc-1]).then(function(){if(my!==tok)return;nx.disabled=false;say.disabled=false;nx.textContent=sc<4?'다음 장면 →':'↻ 다시 보기';if(sc===4&&onEnd)onEnd()})}
  nx.onclick=next;
- say.onclick=function(){if(!sc||!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(plain(st.L[sc-1]));u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)};
+ say.onclick=function(){if(!sc||!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(plain(st.L[sc-1]));u.lang='en-US';var vo=anchor();if(vo){u.voice=vo;u.lang=vo.lang}u.rate=.88;u.pitch=1;speechSynthesis.speak(u)};
  if(!window.speechSynthesis)say.style.display='none';
  return {set:set,start:next,stop:function(){if(st)set(st)}}}
 
