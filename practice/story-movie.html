@@ -15,7 +15,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outli
 h1{font-size:30px;line-height:1.2;margin:0 0 4px;font-weight:800}
 .sub{color:var(--mute);font-size:15px}
 .tabs{display:flex;gap:6px;margin:14px 0 16px}
-.tab{flex:1;min-width:0;border:0;background:rgba(255,255,255,.1);color:var(--mute);border-radius:12px;padding:9px 4px;font-size:14px;font-weight:700;min-height:44px}
+.tab{word-break:keep-all;flex:1;min-width:0;border:0;background:rgba(255,255,255,.1);color:var(--mute);border-radius:12px;padding:9px 4px;font-size:14px;font-weight:700;min-height:44px}
 .tab.on{background:var(--amber);color:var(--dark)}
 .pane{display:none}.pane.on{display:block}
 .lead{font-size:17px;margin:0 0 12px}.lead b{color:var(--amber)}
@@ -99,6 +99,10 @@ textarea{width:100%;min-height:130px;border:0;border-radius:14px;padding:14px;fo
     <div id="make"></div>
     <div id="mv2" style="display:none"></div>
   </div>
+  <div class="pane" data-t="오답 노트">
+    <p class="lead">틀린 유형이 <b>새 문장</b>으로 다시 나와요. <b>세 번 연속</b> 맞히면 졸업!</p>
+    <div id="note"></div>
+  </div>
   <div class="pane" data-t="결과">
     <div class="box"><div class="score" id="sc"></div><div style="text-align:center" id="scs"></div></div>
     <div class="box"><b>진짜 내 이야기</b><div class="sub">저장했다가 나중에 정말 쓴 것 하나 · 네 문장 · sometimes와 often 없이</div>
@@ -106,12 +110,14 @@ textarea{width:100%;min-height:130px;border:0;border-radius:14px;padding:14px;fo
     <button class="btn" id="send" style="width:100%">선생님께 제출</button>
     <div class="subok" id="subok"></div><div class="msg" id="msg"></div>
     <button class="btn sec" id="reset" style="width:100%;margin-top:10px">처음부터 다시</button>
+    <div style="text-align:center;font-size:14px;color:var(--mute);margin-top:6px">오답 노트와 반복 기록은 지워지지 않아요</div>
   </div>
 </div>
 <div class="nav"><button class="btn sec" id="prev">← 이전</button><button class="btn" id="next">다음 →</button></div>
 
 <script src="submit.js"></script>
 <script src="film.js"></script>
+<script src="review.js"></script>
 <script>
 (function(){
 var K='brian-storymovie-v1',S={tab:0,si:0,sa:{},fi:0,fa:{},mv:0,pk:{a:0,b:0,c:0},last:'',mine:''};
@@ -189,12 +195,13 @@ function Film(box,onEnd){
 var f1=Film($('mv1'));f1.set(story({a:0,b:0,c:0}));films.push(f1);
 
 /* sort: habit or one time */
+var SM=[6,6,6,6,6,6,6,6,6,6],FM_=[0,1,2,3,4,5];
 var SQ=[['I sometimes save files.','h','sometimes = 습관'],['I saved a map last week.','o','last week = 한 번 있었던 일'],['I usually save study files.','h','usually = 습관'],['I opened it yesterday.','o','yesterday = 한 번 있었던 일'],['I used the pictures to make a video.','o','used = 과거에 한 일'],['I often look at my pictures.','h','often = 습관'],['I found an old photo on Sunday.','o','found는 find의 과거형'],['I save new recipes every week.','h','every week = 습관'],['I made a book with AI this year.','o','made = 올해 해낸 일'],['I always keep my receipts.','h','always = 습관']],combo=0;
 function drawS(){var el=$('sort'),i=S.si;if(i>=SQ.length){var r=sOk();el.innerHTML='<div class="box"><div class="score">'+r+' / '+SQ.length+'</div><p style="text-align:center">'+(r===SQ.length?'완벽해요! 이제 sometimes가 나오면 바로 느낌이 올 거예요.':'sometimes · often · usually · always · every가 보이면 습관이에요.')+'</p><button class="btn" id="sre" style="width:100%">다시 하기</button></div>';$('sre').onclick=function(){S.si=0;S.sa={};combo=0;save();drawS()};if(r>=8)boom(el,80,10);return}
  var q=SQ[i];el.innerHTML='<div class="hud"><span>'+(i+1)+' / '+SQ.length+'</span><span class="cb" id="cb">'+(combo>1?'🔥 '+combo+'연속':'')+'</span></div><div class="arena"><div class="scard"><div id="cd">'+esc(q[0])+'</div></div><div class="bins"><button class="bin h" data-b="h">🔁 습관<small>평소에 늘</small></button><button class="bin o" data-b="o">📍 한 번<small>그때 그 일</small></button></div></div><div class="tip" id="tp"></div>';
  var cd=$('cd');an(cd,[{transform:'translateY(-220px) rotate(-8deg)'},{transform:'translateY(16px) rotate(3deg)',offset:.65},{transform:'none'}],{duration:650,easing:'ease-out',fill:'none'});if(!CALM)an(cd,[{translate:'0 0'},{translate:'0 9px'},{translate:'0 0'}],{delay:650,duration:2400,iterations:Infinity,easing:'ease-in-out',fill:'none'});
  if(combo>1)an($('cb'),[{transform:'scale(2)'},{transform:'none'}],{duration:400,fill:'none'});
- [].forEach.call(el.querySelectorAll('.bin'),function(b){b.onclick=function(){var ok=b.dataset.b===q[1],bs=el.querySelectorAll('.bin'),good=el.querySelector('[data-b='+q[1]+']');[].forEach.call(bs,function(x){x.disabled=true});S.sa[i]=ok?1:0;S.si=i+1;save();combo=ok?combo+1:0;var tp=$('tp');tp.className='tip '+(ok?'ok':'bad');tp.textContent=(ok?'맞아요! ':'여기예요 → '+(q[1]==='h'?'습관':'한 번')+' · ')+q[2];
+ [].forEach.call(el.querySelectorAll('.bin'),function(b){b.onclick=function(){var ok=b.dataset.b===q[1],bs=el.querySelectorAll('.bin'),good=el.querySelector('[data-b='+q[1]+']');[].forEach.call(bs,function(x){x.disabled=true});S.sa[i]=ok?1:0;if(!ok&&RV)RV.miss(SM[i]);S.si=i+1;save();combo=ok?combo+1:0;var tp=$('tp');tp.className='tip '+(ok?'ok':'bad');tp.textContent=(ok?'맞아요! ':'여기예요 → '+(q[1]==='h'?'습관':'한 번')+' · ')+q[2];
   var c=cd.getBoundingClientRect(),g=good.getBoundingClientRect(),to='translate('+(g.left+g.width/2-c.left-c.width/2)+'px,'+(g.top+g.height/2-c.top-c.height/2)+'px) scale(.15) rotate('+(q[1]==='h'?-200:200)+'deg)';
   var fly=function(){an(cd,[{transform:'none',opacity:1},{transform:to,opacity:.2}],{duration:520,easing:'ease-in'}).onfinish=function(){if(!good.isConnected)return;if(ok)boom(good,34,7);an(good,[{transform:'scale(1)'},{transform:'scale(1.1)'},{transform:'scale(1)'}],{duration:300,fill:'none'})}};
   if(ok){fly();setTimeout(function(){if($('cd')===cd)drawS()},CALM?900:1500)}else{an(cd,[0,-14,14,-10,10,0].map(function(x){return {transform:'translateX('+x+'px)'}}),{duration:450,easing:'linear',fill:'none'}).onfinish=fly;var nb=document.createElement('button');nb.className='btn';nb.style.cssText='width:100%;margin-top:8px';nb.textContent='알겠어요 →';nb.onclick=drawS;el.appendChild(nb);see(nb)}}})}
@@ -210,7 +217,7 @@ function drawF(){var el=$('fix'),i=S.fi;if(i>=FQ.length){el.innerHTML='<div clas
    var op=q[2].map(function(_,z){return z});op.push(op.shift());if(i%2)op.reverse();$('fop').innerHTML=op.map(function(z){return '<button class="btn sec" data-z="'+z+'">'+esc(q[2][z])+'</button>'}).join('');
    see($('fop'));[].forEach.call($('fop').children,function(b,z){an(b,[{opacity:0,transform:'translateY(30px)'},{opacity:1,transform:'none'}],{delay:z*90,duration:350,fill:'backwards'});b.onclick=function(){if(+b.dataset.z){miss=true;b.disabled=true;tp.className='tip bad';tp.textContent='아쉬워요 · '+q[3];an(b,[0,-10,10,0].map(function(x){return {transform:'translateX('+x+'px)'}}),{duration:300,fill:'none'});return}
     var r=b.getBoundingClientRect();w.className='wd fixed';w.textContent=q[2][0];var t=w.getBoundingClientRect();an(w,[{transform:'translate('+(r.left+r.width/2-t.left-t.width/2)+'px,'+(r.top-t.top)+'px) scale(1.2)'},{transform:'scale(1.12)',offset:.8},{transform:'none'}],{duration:600,fill:'none'}).onfinish=function(){if(w.isConnected){boom(w,40,7);ws.forEach(function(x,n){an(x,[{transform:'none'},{transform:'translateY(-14px)'},{transform:'none'}],{delay:n*70,duration:320,fill:'none'})})}};
-    if(S.fa[i]===undefined)S.fa[i]=miss?0:1;S.fi=i+1;save();tp.className='tip ok';tp.textContent=q[3];$('fop').innerHTML='<button class="btn" id="fnx">'+(i===FQ.length-1?'점수 보기':'다음 →')+'</button>';$('fnx').onclick=drawF;see($('fnx'))}})}})}
+    if(S.fa[i]===undefined)S.fa[i]=miss?0:1;if(miss&&RV)RV.miss(FM_[i]);S.fi=i+1;save();tp.className='tip ok';tp.textContent=q[3];$('fop').innerHTML='<button class="btn" id="fnx">'+(i===FQ.length-1?'점수 보기':'다음 →')+'</button>';$('fnx').onclick=drawF;see($('fnx'))}})}})}
 function fOk(){return FQ.filter(function(q,i){return S.fa[i]===1}).length}
 
 /* make my own film */
@@ -226,9 +233,11 @@ function drawM(){var p=S.pk,t=TH[p.a],g=function(h,k,L){return '<div class="pick
 function sc(){return sOk()+fOk()}
 function result(){$('sc').textContent=sc()+' / '+(SQ.length+FQ.length);$('scs').textContent='나누기 '+sOk()+'/'+SQ.length+' · 고치기 '+fOk()+'/'+FQ.length+' · 내 영화 '+S.mv+'편';$('mine').value=S.mine||''}
 $('mine').oninput=function(){S.mine=this.value;save()};
-function mk(){return '[Brian · Story Movie]\n나누기: '+sOk()+' / '+SQ.length+'\n고치기: '+fOk()+' / '+FQ.length+'\n내 영화: '+S.mv+'편'+(S.last?'\n   '+S.last:'')+'\n\n— My real story —\n   '+((S.mine||'').trim()||'-')}
+function mk(){return '[Brian · Story Movie]\n나누기: '+sOk()+' / '+SQ.length+'\n고치기: '+fOk()+' / '+FQ.length+'\n내 영화: '+S.mv+'편'+(S.last?'\n   '+S.last:'')+''+(RV&&RV.text()?'\n'+RV.text():'')+'\n\n— My real story —\n   '+((S.mine||'').trim()||'-')}
 if(window.FM)FM.bind($('send'),$('msg'),$('subok'),function(){return [sc()+'/'+(SQ.length+FQ.length)+' · 내 영화 '+S.mv+'편 · 쓰기 '+((S.mine||'').trim()?1:0)+'/1',mk()]});else $('send').onclick=function(){$('msg').textContent='제출 기능을 불러오지 못했어요. 새로고침한 뒤 다시 눌러 주세요.'};
 var armed=false;$('reset').onclick=function(){if(!armed){armed=true;$('reset').textContent='정말 지울까요? 한 번 더 누르면 지워져요';setTimeout(function(){armed=false;$('reset').textContent='처음부터 다시'},4000);return}try{localStorage.removeItem(K)}catch(e){}location.reload()};
+var RV=window.REVIEW?REVIEW.mount({el:$('note'),key:K,pats:[{"n":"하나 · 여러 개","r":"하나면 a/an, 여러 개면 some + -s","q":[[["I saved","a photos","on my phone."],1,["a photo","photo","photos a"]],[["I found","recipe","yesterday."],1,["a recipe","an recipe","recipes a"]],[["I saved","some link","for class."],1,["some links","a links","link"]],[["I opened","old file","last night."],1,["an old file","a old file","old a file"]]]},{"n":"끝난 일은 과거형","r":"끝난 일은 have · was 없이 과거형 하나만","q":[[["Later,","I","have watched","it again."],2,["watched","watching","was watch"]],[["Yesterday,","I","have used","the photo."],2,["used","using","use"]],[["I","was saved","this song","last week."],1,["saved","saving","am saved"]],[["I","did opened","the file","on Monday."],1,["opened","opening","was open"]]]},{"n":"it · them","r":"하나는 it, 여러 개는 them","q":[[["I saved","three links","and used","it."],3,["them.","they.","that."]],[["I took","a photo","and sent","them."],3,["it.","its.","they."]],[["I found","some songs","and played","it."],3,["them.","they.","their."]],[["I bought","a book","and read","them."],3,["it.","its.","they."]]]},{"n":"used ~ to ~","r":"used + 물건 + to + 동사 = 그것으로 ~했다","q":[[["I","used to the photo","make","a poster."],1,["used the photo to","used to photo","used the photo"]],[["I","used to links","plan","a trip."],1,["used the links to","used to the links","used links for"]],[["I","used it for","find","an idea."],1,["used it to","used to it","use it for"]],[["I","used them","learn","a new tool."],1,["used them to","used to them","used them for"]]]},{"n":"open · watch · play","r":"영상은 watch, 파일은 open, 노래는 play","q":[[["I","opened","a movie","last night."],1,["watched","listened","looked"]],[["I","watched","a song","in the car."],1,["played","looked","opened"]],[["I","looked","a video","yesterday."],1,["watched","listened","looked to"]],[["I","watched","the document","before class."],1,["opened","listened","played"]]]},{"n":"평소 습관은 동사 그대로","r":"늘 하는 일은 I + 동사 그대로","q":[[["I","am keep","old photos","on my computer."],1,["keep","keeps","keepping"]],[["I","savving","files","every day."],1,["save","am save","saves"]],[["I","am use","this app","every day."],1,["use","using","uses"]],[["I","looking","at my pictures","every night."],1,["look","am look","looks"]]]},{"n":"시간 말과 동사","r":"yesterday · last는 과거형, every는 그대로 (시간 말은 맞아요)","q":[[["I","save","a map","last week."],1,["saved","saves","saving"]],[["Yesterday,","I","find","an old photo."],2,["found","finded","finding"]],[["I","make","a book","last month."],1,["made","maked","making"]],[["I","opened","my files","every morning these days."],1,["open","opening","am open"]]]}],an:an,boom:boom,see:see,send:function(){go(panes.length-1)}}):null;
+if(RV&&RV.fresh()){SQ.forEach(function(q,i){if(S.sa[i]===0)RV.miss(SM[i])});FQ.forEach(function(q,i){if(S.fa[i]===0)RV.miss(FM_[i])})}
 tabs();drawS();drawF();drawM();
 })();
 </script>
