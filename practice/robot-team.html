@@ -15,7 +15,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outli
 h1{font-size:30px;line-height:1.2;margin:0 0 4px;font-weight:800}
 .sub{color:var(--mute);font-size:15px}
 .tabs{display:flex;gap:6px;margin:14px 0 16px}
-.tab{flex:1;min-width:0;border:0;background:rgba(255,255,255,.1);color:var(--mute);border-radius:12px;padding:9px 4px;font-size:14px;font-weight:700;min-height:44px}
+.tab{word-break:keep-all;flex:1;min-width:0;border:0;background:rgba(255,255,255,.1);color:var(--mute);border-radius:12px;padding:9px 4px;font-size:14px;font-weight:700;min-height:44px}
 .tab.on{background:var(--amber);color:var(--dark)}
 .pane{display:none}.pane.on{display:block}
 .lead{font-size:17px;margin:0 0 12px}.lead b{color:var(--amber)}
@@ -111,6 +111,10 @@ textarea{width:100%;min-height:130px;border:0;border-radius:14px;padding:14px;fo
     <div id="make"></div>
     <div id="mv2" style="display:none"></div>
   </div>
+  <div class="pane" data-t="오답 노트">
+    <p class="lead">틀린 유형이 <b>새 문장</b>으로 다시 나와요. <b>세 번 연속</b> 맞히면 졸업!</p>
+    <div id="note"></div>
+  </div>
   <div class="pane" data-t="결과">
     <div class="box"><div class="score" id="sc"></div><div style="text-align:center" id="scs"></div></div>
     <div class="box"><b>진짜 내 작업 이야기</b><div class="sub">AI에게 맡기는 일 하나, 내 손으로 하는 일 하나 · 네 문장</div>
@@ -118,12 +122,14 @@ textarea{width:100%;min-height:130px;border:0;border-radius:14px;padding:14px;fo
     <button class="btn" id="send" style="width:100%">선생님께 제출</button>
     <div class="subok" id="subok"></div><div class="msg" id="msg"></div>
     <button class="btn sec" id="reset" style="width:100%;margin-top:10px">처음부터 다시</button>
+    <div style="text-align:center;font-size:14px;color:var(--mute);margin-top:6px">오답 노트와 반복 기록은 지워지지 않아요</div>
   </div>
 </div>
 <div class="nav"><button class="btn sec" id="prev">← 이전</button><button class="btn" id="next">다음 →</button></div>
 
 <script src="submit.js"></script>
 <script src="film.js"></script>
+<script src="review.js"></script>
 <script>
 (function(){
 var K='brian-robotteam-v1',S={tab:0,si:0,sa:{},fi:0,fa:{},mv:0,pk:{a:0,b:0,c:0},last:'',mine:''};
@@ -207,12 +213,13 @@ function Film(box,onEnd){
 var f1=Film($('mv1'));f1.set(story({a:0,b:0,c:0}));films.push(f1);
 
 /* inspection: right sentence or needs repair */
+var SM=[0,0,1,2,2,3,3,1,4,4],FM_=[0,1,2,4,3];
 var SQ=[['AI can write a title.',1,'can + 동사원형 write'],['AI can draws a cat.',0,'can 뒤에는 동사원형 → AI can draw a cat.'],["It can't feels the wood.",0,"can't 뒤에도 동사원형 → It can't feel the wood."],['I let AI find references.',1,'let AI + 동사원형 find'],['I let AI to edit photos.',0,'let 뒤에는 to가 없어요 → I let AI edit photos.'],['I am good at mixing colors.',1,'good at + 동사-ing'],['I am good at make frames.',0,'good at + -ing → I am good at making frames.'],["AI can't explain my idea.",1,"can't + 동사원형 explain"],['I made it by my hand.',0,'"손으로 직접"은 my 없이 → I made it by hand.'],['The final decision is mine.',1,'mine = 내 것, 내 몫']],combo=0;
 function drawS(){var el=$('sort'),i=S.si;if(i>=SQ.length){var r=sOk();el.innerHTML='<div class="box"><div class="score">'+r+' / '+SQ.length+'</div><p style="text-align:center">'+(r===SQ.length?'완벽한 검사관이에요!':'can · can\'t · let AI 뒤에는 동사원형, good at 뒤에는 -ing!')+'</p><button class="btn" id="sre" style="width:100%">다시 하기</button></div>';$('sre').onclick=function(){S.si=0;S.sa={};combo=0;save();drawS()};if(r>=8)boom(el,80,10);return}
  var q=SQ[i];el.innerHTML='<div class="hud"><span>'+(i+1)+' / '+SQ.length+'</span><span class="cb" id="cb">'+(combo>1?'🔥 '+combo+'연속':'')+'</span></div><div class="arena"><div class="lamp" id="lp">🔍</div><div class="belt" id="bt"></div><div class="whl"><i></i><i></i><i></i><i></i></div><div class="scard"><div id="cd">'+esc(q[0])+'</div></div></div><div class="bins"><button class="bin g" data-b="1">✅ 통과</button><button class="bin x" data-b="0">🔧 수리</button></div><div class="tip" id="tp"></div>';
  var cd=$('cd'),bt=$('bt');function roll(ms){an(bt,[{backgroundPositionX:'0px'},{backgroundPositionX:'208px'}],{duration:ms,easing:'ease-out',fill:'none'});[].forEach.call(el.querySelectorAll('.whl i'),function(w){an(w,[{transform:'rotate(0)'},{transform:'rotate(540deg)'}],{duration:ms,easing:'ease-out',fill:'none'})})}
  roll(900);an(cd,[{transform:'translateX(-120%)'},{transform:'translateX(6%) rotate(2deg)',offset:.8},{transform:'none'}],{duration:900,easing:'ease-out',fill:'none'});if(combo>1)an($('cb'),[{transform:'scale(2)'},{transform:'none'}],{duration:400,fill:'none'});
- [].forEach.call(el.querySelectorAll('.bin'),function(b){b.onclick=function(){var ok=+b.dataset.b===q[1];[].forEach.call(el.querySelectorAll('.bin'),function(x){x.disabled=true});S.sa[i]=ok?1:0;S.si=i+1;save();combo=ok?combo+1:0;var tp=$('tp'),lp=$('lp');tp.className='tip '+(ok?'ok':'bad');tp.textContent=(ok?'맞아요! ':(q[1]?'이 문장은 맞아요 · ':'수리가 필요해요 · '))+q[2];lp.textContent=q[1]?'✅':'🔧';lp.style.background=q[1]?'var(--teal)':'var(--coral)';an(lp,[{transform:'scale(1.8)'},{transform:'none'}],{duration:350,fill:'none'});
+ [].forEach.call(el.querySelectorAll('.bin'),function(b){b.onclick=function(){var ok=+b.dataset.b===q[1];[].forEach.call(el.querySelectorAll('.bin'),function(x){x.disabled=true});S.sa[i]=ok?1:0;if(!ok&&RV)RV.miss(SM[i]);S.si=i+1;save();combo=ok?combo+1:0;var tp=$('tp'),lp=$('lp');tp.className='tip '+(ok?'ok':'bad');tp.textContent=(ok?'맞아요! ':(q[1]?'이 문장은 맞아요 · ':'수리가 필요해요 · '))+q[2];lp.textContent=q[1]?'✅':'🔧';lp.style.background=q[1]?'var(--teal)':'var(--coral)';an(lp,[{transform:'scale(1.8)'},{transform:'none'}],{duration:350,fill:'none'});
   var leave=function(){if(q[1]){roll(800);an(cd,[{transform:'none'},{transform:'translateX(140%)'}],{duration:750,easing:'ease-in'})}else{an(cd,[{transform:'none',opacity:1},{transform:'translateY(-30px) rotate(-8deg)',opacity:1,offset:.3},{transform:'translateY(260px) rotate(50deg)',opacity:0}],{duration:800,easing:'ease-in'})}if(ok)boom(lp,34,7)};
   if(ok&&q[1]){leave();setTimeout(function(){if($('cd')===cd)drawS()},CALM?900:1600)}else{if(ok)leave();else an(cd,[0,-14,14,-10,10,0].map(function(x){return {transform:'translateX('+x+'px)'}}),{duration:450,easing:'linear',fill:'none'}).onfinish=leave;var nb=document.createElement('button');nb.className='btn';nb.style.cssText='width:100%;margin-top:8px';nb.textContent='알겠어요 →';nb.onclick=drawS;el.appendChild(nb);see(nb)}}})}
 function sOk(){return SQ.filter(function(q,i){return S.sa[i]===1}).length}
@@ -229,7 +236,7 @@ function drawF(fresh){var el=$('fix'),i=S.fi,end=i>=FQ.length;el.innerHTML='<div
  [].forEach.call($('bk').children,function(b,n){an(b,[{opacity:0,transform:'translateY(40px) rotate('+(n%2?12:-12)+'deg)'},{opacity:1,transform:'none'}],{delay:(fresh===1?500:0)+n*80,duration:400,fill:'backwards'});
   b.onclick=function(){var tp=$('ftp');if(+b.dataset.z!==at){miss=true;an(b,[0,-10,10,-6,6,0].map(function(x){return {transform:'translateX('+x+'px)'}}),{duration:320,easing:'linear',fill:'none'});tp.className='tip bad';tp.textContent=at?'"'+q[1][at-1]+'" 다음에 올 말을 찾아요.':'누가 하는지부터 시작해요.';return}
    var r=b.getBoundingClientRect(),w=document.createElement('span');w.className='wd';w.textContent=q[1][at];$('sl').appendChild(w);b.style.visibility='hidden';b.disabled=true;at++;tp.className='tip';tp.textContent='다음 부품: '+PN[i];var t=w.getBoundingClientRect();an(w,[{transform:'translate('+(r.left-t.left)+'px,'+(r.top-t.top)+'px)'},{transform:'scale(1.12)',offset:.8},{transform:'none'}],{duration:420,fill:'none'});
-   if(at===q[1].length){if(S.fa[i]===undefined)S.fa[i]=miss?0:1;S.fi=i+1;save();boom($('sl'),30,7);tp.className='tip ok';tp.textContent='좋아요! '+PN[i]+'을 얻었어요.'.replace('을',/리$/.test(PN[i])?'를':'을');$('bk').innerHTML='<button class="btn sec" id="fsy">🔊 듣기</button><button class="btn" id="fnx">'+PN[i]+' 붙이기 →</button>';$('fsy').onclick=function(){talk(q[1].join(' '))};$('fnx').onclick=function(){drawF(1);scrollTo({top:0,behavior:CALM?'auto':'smooth'})};see($('fnx'))}}})}
+   if(at===q[1].length){if(S.fa[i]===undefined)S.fa[i]=miss?0:1;if(miss&&RV)RV.miss(FM_[i]);S.fi=i+1;save();boom($('sl'),30,7);tp.className='tip ok';tp.textContent='좋아요! '+PN[i]+'을 얻었어요.'.replace('을',/리$/.test(PN[i])?'를':'을');$('bk').innerHTML='<button class="btn sec" id="fsy">🔊 듣기</button><button class="btn" id="fnx">'+PN[i]+' 붙이기 →</button>';$('fsy').onclick=function(){talk(q[1].join(' '))};$('fnx').onclick=function(){drawF(1);scrollTo({top:0,behavior:CALM?'auto':'smooth'})};see($('fnx'))}}})}
 function fOk(){return FQ.filter(function(q,i){return S.fa[i]===1}).length}
 
 /* make my own film */
@@ -245,9 +252,11 @@ function drawM(){var p=S.pk,g=function(h,k,L){return '<div class="pick"><h3>'+h+
 function sc(){return sOk()+fOk()}
 function result(){$('sc').textContent=sc()+' / '+(SQ.length+FQ.length);$('scs').textContent='문장 검사 '+sOk()+'/'+SQ.length+' · 로봇 조립 '+fOk()+'/'+FQ.length+' · 팀 영화 '+S.mv+'편';$('mine').value=S.mine||''}
 $('mine').oninput=function(){S.mine=this.value;save()};
-function mk(){return '[Brian · Me and My Robot]\n문장 검사: '+sOk()+' / '+SQ.length+'\n로봇 조립: '+fOk()+' / '+FQ.length+'\n팀 영화: '+S.mv+'편'+(S.last?'\n   '+S.last:'')+'\n\n— My real work —\n   '+((S.mine||'').trim()||'-')}
+function mk(){return '[Brian · Me and My Robot]\n문장 검사: '+sOk()+' / '+SQ.length+'\n로봇 조립: '+fOk()+' / '+FQ.length+'\n팀 영화: '+S.mv+'편'+(S.last?'\n   '+S.last:'')+''+(RV&&RV.text()?'\n'+RV.text():'')+'\n\n— My real work —\n   '+((S.mine||'').trim()||'-')}
 if(window.FM)FM.bind($('send'),$('msg'),$('subok'),function(){return [sc()+'/'+(SQ.length+FQ.length)+' · 팀 영화 '+S.mv+'편 · 쓰기 '+((S.mine||'').trim()?1:0)+'/1',mk()]});else $('send').onclick=function(){$('msg').textContent='제출 기능을 불러오지 못했어요. 새로고침한 뒤 다시 눌러 주세요.'};
 var armed=false;$('reset').onclick=function(){if(!armed){armed=true;$('reset').textContent='정말 지울까요? 한 번 더 누르면 지워져요';setTimeout(function(){armed=false;$('reset').textContent='처음부터 다시'},4000);return}try{localStorage.removeItem(K)}catch(e){}location.reload()};
+var RV=window.REVIEW?REVIEW.mount({el:$('note'),key:K,pats:[{"n":"can + 동사","r":"can 뒤에는 동사 그대로","q":[[["AI","can makes","a logo","in a minute."],1,["can make","can making","can to make"]],[["AI","can to find","photos","quickly."],1,["can find","can finds","can finding"]],[["AI","can checking","my English","for me."],1,["can check","can checks","can to check"]],[["A robot","can moves","heavy wood","for me."],1,["can move","can moving","can to move"]]]},{"n":"can't + 동사","r":"can't 뒤에도 동사 그대로","q":[[["But it","can't tastes","the coffee."],1,["can't taste","can't tasting","can't to taste"]],[["But it","can't to smell","the wood."],1,["can't smell","can't smells","can't smelling"]],[["But it","can't understands","my feelings."],1,["can't understand","can't understanding","can't to understand"]],[["But it","doesn't can","feel","the paper."],1,["can't","don't can","can't to"]]]},{"n":"let AI + 동사","r":"let AI 뒤에는 to 없이 동사 그대로","q":[[["I let AI","to write","the title."],1,["write","writes","writing"]],[["I let AI","finding","photos","for me."],1,["find","finds","to find"]],[["I let AI","checks","my spelling."],1,["check","checking","to check"]],[["I","let to AI","make","a draft."],1,["let AI","let AI to","lets AI"]]]},{"n":"good at + -ing","r":"good at 뒤에는 동사-ing","q":[[["I am","good at draw","simple logos."],1,["good at drawing","good at to draw","good drawing"]],[["I am","good at choose","colors."],1,["good at choosing","good at chose","good choosing"]],[["I am","good to","cutting","wood."],1,["good at","good for","well at"]],[["AI is","good at find","photos."],1,["good at finding","good at finds","good finding"]]]},{"n":"by hand · mine","r":"손으로 직접 = by hand, 내 것 = mine","q":[[["I cut","the wood","by my hand."],2,["by hand.","with hand.","by hands."]],[["The last choice","is","my."],2,["mine.","me.","to mine."]],[["I drew","this logo","with hand."],2,["by hand.","by my hand.","by the hand."]],[["This idea","is","my."],2,["mine.","me.","to me."]]]}],an:an,boom:boom,see:see,send:function(){go(panes.length-1)}}):null;
+if(RV&&RV.fresh()){SQ.forEach(function(q,i){if(S.sa[i]===0)RV.miss(SM[i])});FQ.forEach(function(q,i){if(S.fa[i]===0)RV.miss(FM_[i])})}
 tabs();drawS();drawF();drawM();
 })();
 </script>
