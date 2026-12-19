@@ -11,9 +11,15 @@ function isTeacher(){try{return localStorage.getItem('fm2_last')==='hailey'||loc
 function last(){return (lget(SK,{})||{})[pid()]||null}
 /* time on this page: only while it is on screen, saved so it survives a reload, reset after each submit */
 var TK='fm2_prtime',cur=+((lget(TK,{})||{})[pid()]||0),mark=Date.now(),vis=!document.hidden;
-function tick(){var n=Date.now();if(vis){cur+=Math.min(30,(n-mark)/1000);var m=lget(TK,{});m[pid()]=Math.round(cur);lset(TK,m)}mark=n}
+/* count only while he is really working: touch, key, scroll or a playing video/sound in the last 3 minutes */
+var act=Date.now(),IDLE=180000;['pointerdown','pointermove','touchstart','keydown','input','wheel','scroll'].forEach(function(e){window.addEventListener(e,function(){act=Date.now()},{passive:true,capture:true})});
+function playing(){return [].some.call(document.querySelectorAll('audio,video'),function(m){return !m.paused&&!m.ended})}
+function tick(){var n=Date.now();if(vis&&playing())act=n;if(vis&&n-act<IDLE){cur+=Math.min(30,(n-mark)/1000);var m=lget(TK,{});m[pid()]=Math.round(cur);lset(TK,m)}mark=n}
 document.addEventListener('visibilitychange',function(){if(document.hidden){tick();vis=false}else{vis=true;mark=Date.now()}});window.addEventListener('pagehide',tick);setInterval(tick,5000);
 function mins(s){s=Math.round(+s||0);return s<60?s+'초':Math.round(s/60)+'분'}
+/* which device (teacher page only); same shape as dvMark in index.html */
+function dvMark(st){try{var u=navigator.userAgent||'',tc=navigator.maxTouchPoints||0,k='pc',o='PC';if(/iPad/.test(u)||(/Macintosh/.test(u)&&tc>1)){k='tab';o='iPad'}else if(/iPhone|iPod/.test(u)){k='mo';o='iPhone'}else if(/Android/.test(u)){k=/Mobile/.test(u)?'mo':'tab';o=/SamsungBrowser|SM-/.test(u)?'갤럭시':'안드로이드'}else if(/Windows/.test(u))o='Windows';else if(/Macintosh/.test(u))o='Mac';
+ if(Date.now()-(+localStorage.getItem('fm2_hdev')||0)<14*864e5)k+='_h';var n=new Date(),z=function(x){return ('0'+x).slice(-2)},d=n.getFullYear()+'-'+z(n.getMonth()+1)+'-'+z(n.getDate()),t=z(n.getHours())+':'+z(n.getMinutes());st.dv=st.dv||{};var D=st.dv[d]=st.dv[d]||{},x=D[k]=D[k]||{n:0,a:t,w:{}};x.o=o;x.n++;x.z=t;x.w['연습 페이지']=(x.w['연습 페이지']||0)+1}catch(e){}}
 async function submit(score,text){
  if(isTeacher())return {ok:false,why:'teacher'};
  var at=stamp();
@@ -23,7 +29,7 @@ async function submit(score,text){
   var db=fs.getFirestore(app),ref=fs.doc(db,'hwSubmissions',LK);
   var snap=await fs.getDoc(ref),st;
   if(snap.exists()&&snap.data().json)st=JSON.parse(snap.data().json);else st=lget(LK,null)||{todo:{},hw:{},pr:{},srs:{},days:{}};
-  tick();var sec=Math.round(cur);st.prp=st.prp||{};var pv=st.prp[pid()]||{},cnt=(pv.n||(pv.at?1:0))+1,tot=(pv.tot||0)+sec,log=(pv.log||[]).concat([{at:at,s:String(score).slice(0,80),sec:sec}]).slice(-10);st.prp[pid()]={s:String(score).slice(0,80),x:String(text).slice(0,3000),at:at,n:cnt,sec:sec,tot:tot,log:log};st.t=Date.now();
+  tick();var sec=Math.round(cur);st.prp=st.prp||{};var pv=st.prp[pid()]||{},cnt=(pv.n||(pv.at?1:0))+1,tot=(pv.tot||0)+sec,log=(pv.log||[]).concat([{at:at,s:String(score).slice(0,80),sec:sec}]).slice(-10);st.prp[pid()]={s:String(score).slice(0,80),x:String(text).slice(0,3000),at:at,n:cnt,sec:sec,tot:tot,act:1,log:log};dvMark(st);st.t=Date.now();
   var body={json:JSON.stringify(st),student:STUDENT,updatedAt:Date.now()},cd=snap.exists()?snap.data():{},bak={};if(cd.bak&&typeof cd.bak==='object')Object.keys(cd.bak).forEach(function(k){bak[k]=cd.bak[k]});var n=new Date(),day=n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2);if(!bak[day]&&cd.json)bak[day]=cd.json;var ks=Object.keys(bak).sort();while(ks.length>7)delete bak[ks.shift()];
   try{await fs.setDoc(ref,Object.assign({bak:bak},body))}catch(e){await fs.setDoc(ref,body)}
   var back=await fs.getDoc(ref),ok=false;try{ok=JSON.parse(back.data().json).prp[pid()].at===at}catch(e){}
@@ -34,7 +40,7 @@ async function submit(score,text){
 }
 /* shared button wiring: btn = submit button, msg = status line, box = "submitted" line, get() returns [score,text] */
 function bind(btn,msg,box,get){
- function show(){var l=last();if(box){box.textContent=l?'제출됨 ✓ '+l.at+' · '+l.s+(l.n?' · '+l.n+'번째 · 이번 '+mins(l.sec)+' · 누적 '+mins(l.tot):'')+' · 선생님이 "제출 확인"에서 볼 수 있어요':'';box.style.display=l?'block':'none'}if(l)btn.textContent='다시 제출'}
+ function show(){var l=last();if(box){box.textContent=l?'제출됨 ✓ '+l.at+' · '+l.s+(l.n>1?' · '+l.n+'번 제출 · 마지막에 '+mins(l.sec)+' · 모두 합쳐 '+mins(l.tot):l.n?' · 공부한 시간 '+mins(l.sec):'')+' · 선생님이 "제출 확인"에서 볼 수 있어요':'';box.style.display=l?'block':'none'}if(l)btn.textContent='다시 제출'}
  show();
  btn.onclick=function(){var g=get();btn.disabled=true;msg.textContent='제출하는 중…';
   submit(g[0],g[1]).then(function(r){btn.disabled=false;
