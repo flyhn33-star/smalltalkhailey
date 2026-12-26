@@ -5,7 +5,7 @@ excerpt and the feed's own image link (shown with credit, linked to the source).
 Also picks ~10 English keywords from today's stories (glossary.py) for the quiz.
 Writes news/feed.json. Standard library only.
 """
-import json, os, re, sys, html, hashlib, datetime, urllib.request
+import json, os, re, sys, html, hashlib, datetime, time, urllib.request, urllib.parse
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -143,6 +143,34 @@ def pick(items, recent):
     return out
 
 
+def tr(s):
+    # free MyMemory API (no key, about 5000 characters a day): English -> Korean
+    q = urllib.parse.urlencode({'q': s[:480], 'langpair': 'en|ko'})
+    d = json.loads(get('https://api.mymemory.translated.net/get?' + q))
+    t = (d.get('responseData') or {}).get('translatedText') or ''
+    if str(d.get('responseStatus')) != '200' or d.get('quotaFinished') or 'MYMEMORY WARNING' in t.upper():
+        raise RuntimeError('translate quota')
+    return html.unescape(t).strip()
+
+
+def korean(items):
+    # Korean title + summary for the story picks: the newest 8 design and 6 3D items
+    want = [i for i in items if i['c'] == 'design'][:8] + [i for i in items if i['c'] != 'design'][:6]
+    n = 0
+    for i in want:
+        if i.get('kt'):
+            continue
+        try:
+            i['kt'] = tr(i['t'])
+            i['kx'] = tr(i['x']) if i.get('x') else ''
+            n += 1
+            time.sleep(1)
+        except Exception as e:
+            print('korean stopped:', str(e)[:80])
+            break
+    print(n, 'translated')
+
+
 def main():
     old = {}
     if os.path.exists(OUT):
@@ -158,8 +186,12 @@ def main():
             errs.append(src + ': ' + str(e)[:80])
     byid = {i['id']: i for i in old.get('items', [])}
     for i in fresh:
+        o = byid.get(i['id'])
+        if o and o.get('kt'):
+            i['kt'], i['kx'] = o['kt'], o.get('kx', '')
         byid[i['id']] = i
     items = sorted(byid.values(), key=lambda i: i['d'], reverse=True)[:MAX_ITEMS]
+    korean(items)
     today = datetime.datetime.now(KST).strftime('%Y-%m-%d')
     days = {k: v for k, v in (old.get('days') or {}).items() if k != today}
     recent = {w['w'] for k in sorted(days)[-5:] for w in days[k]['words']}
