@@ -278,7 +278,7 @@ body:not(.stu) nav button{min-height:42px}.rp{grid-template-columns:86px 1fr 52p
 
 <script src="selftest.js?v=20261220-2200"></script>
 <script type="module">
-var APPVER='20261226-2300';
+var APPVER='20261226-2330';
 var USERS={hailey:{pw:'hailey26',role:'teacher',name:'Hailey'},brian:{pw:'brian26',role:'student',name:'Brian'}};
 var STUDENT='brian';
 /* ---------- default data (used until the teacher saves) ---------- */
@@ -539,6 +539,7 @@ function stGesture(o){var sx=0,sy=0,t=0,down=false,hold=null,img=o.querySelector
  o.onpointerup=o.onpointercancel=function(e){if(!down)return;down=false;clearTimeout(hold);if(img)img.style.transform='';var z=INSST;if(!z)return;var dx=e.clientX-sx,dy=e.clientY-sy,dt=Date.now()-t;if(z.pause&&dt>=300&&Math.abs(dx)<40){z.pause=false;return}
   if(dx>70&&Math.abs(dy)<90){var ix=z.i;z.pause=true;stHint('📌',false);stSave($('stsave'));setTimeout(function(){if(INSST===z&&z.i===ix)stGo(1)},450);return}if(dx<-70&&Math.abs(dy)<90){stHint('👉',true);stGo(1);return}if(dy>110){stClose();return}
   if(dt<300&&Math.abs(dx)<12){if(e.clientX<innerWidth*.3)stGo(-1);else stGo(1)}}}
+if(!window.__stK){window.__stK=1;document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&INSST&&!document.querySelector('#insst .stbub'))INSST.pause=false});document.addEventListener('keydown',function(e){if(!INSST||document.querySelector('#insst .stend'))return;if(e.key==='Escape')stClose();else if(e.key==='ArrowRight')stGo(1);else if(e.key==='ArrowLeft')stGo(-1)})}
 /* quiz */
 function iqBuild(W){var Q=[],L=W.slice(),rnd=function(a){return a.map(function(x){return [Math.random(),x]}).sort(function(a,b){return a[0]-b[0]}).map(function(x){return x[1]})};
  L.forEach(function(w,i){var others=rnd(L.filter(function(o){return o.w!==w.w})).slice(0,3),rx=null;try{rx=new RegExp('\\b'+rxe(w.f)+'\\b','i')}catch(e){}
