@@ -48,5 +48,6 @@ function bind(btn,msg,box,get){
   submit(g[0],g[1],g[2]).then(function(r){btn.disabled=false;
    if(r.ok){msg.textContent=r.ad&&r.ad.length?'📒 틀린 단어 '+r.ad.length+'개를 내 단어장에 담았어요: '+r.ad.join(', '):'';show()}
    else msg.textContent=r.why==='teacher'?'선생님 기기에서는 제출되지 않습니다.':'온라인 저장에 실패했어요. 인터넷을 확인하고 다시 눌러 주세요.'})}}
-window.FM={submit:submit,last:last,isTeacher:isTeacher,bind:bind};
+window.FM={submit:submit,last:last,isTeacher:isTeacher,bind:bind,cfg:CFG};
+var pj=document.createElement('script');pj.src='progress.js?v=1240';document.head.appendChild(pj);
 })();
