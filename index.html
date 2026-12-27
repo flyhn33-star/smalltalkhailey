@@ -319,6 +319,11 @@ label.f small,label small,.card small{font-size:12.5px}
 #main details.fqo,#main details.fqst{border:0;box-shadow:none;background:none;padding:0;margin:8px 0 0}#main details.fqo>summary,#main details.fqst>summary{min-height:44px;padding:10px 0;font-size:15px;font-weight:700;color:var(--teal);cursor:pointer}
 #fqtoast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9500;background:#24484f;color:#fff;border-radius:16px;padding:12px 18px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);white-space:nowrap}
 </style>
+<style id="udcss">
+#udn{position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:60;display:flex;flex-direction:column;gap:6px}#udn[hidden]{display:none}
+body.stu #udn{bottom:calc(146px + env(safe-area-inset-bottom))}
+#udn button{width:44px;height:44px;border-radius:50%;border:1.5px solid #9fd0d4;background:rgba(255,255,255,.92);color:#24484f;font-size:15px;line-height:1;cursor:pointer;box-shadow:0 4px 12px rgba(20,70,78,.18);transition:opacity .2s}#udn button:disabled{opacity:0;pointer-events:none}#udn button:active{background:#d9f0f1}#udn.idle button:not(:disabled){opacity:.45}#udn.idle button:not(:disabled):hover,#udn.idle button:not(:disabled):focus-visible{opacity:1}@media(min-width:721px){body.stu #udn{bottom:calc(158px + env(safe-area-inset-bottom))}#udn.idle button:not(:disabled){opacity:.8}}
+</style>
 </head>
 <body>
 <div id="login"><div class="lg">
@@ -340,9 +345,9 @@ label.f small,label small,.card small{font-size:12.5px}
   <main id="main"></main>
 </div>
 
-<script src="selftest.js?v=20261228-0100"></script>
+<script src="selftest.js?v=20261228-0130"></script>
 <script type="module">
-var APPVER='20261228-0100';
+var APPVER='20261228-0130';
 var USERS={hailey:{pw:'hailey26',role:'teacher',name:'Hailey'},brian:{pw:'brian26',role:'student',name:'Brian'}};
 var STUDENT='brian';
 /* ---------- default data (used until the teacher saves) ---------- */
@@ -1832,6 +1837,13 @@ function fqMount(){var n=fqBadge(),m=$('main'),L=fqList(),u=L.filter(function(x)
  if(tab==='t-inbox'){var c=$('fq');if(c){m.insertBefore(c,m.firstChild);fqBind()}}
  else if(n){m.insertAdjacentHTML('afterbegin','<div class="card qaban" id="qaban"><div><b>'+(u?'🚨 긴급 '+u+'개 · ':'')+'답해야 할 것 '+n+'개</b><div class="kr">'+esc(FQK[L[0].kind][1]+' · '+(L[0].kind==='qa'?L[0].txt:L[0].title).slice(0,40))+'</div></div><button class="btn sm" data-go="t-inbox" id="qabango">답하기 →</button></div>');$('qabango').onclick=function(){fqGo(L[0].k)}}
  if(FQLAST!==null&&n>FQLAST){var o=document.createElement('div');o.id='fqtoast';o.setAttribute('role','status');o.textContent='🔔 Brian이 새로 보낸 것이 있어요';document.body.appendChild(o);setTimeout(function(){o.remove()},5000)}FQLAST=n}
+/* jump to the top / bottom of the page: phone and PC, student and teacher */
+(function(){var o=document.createElement('div');o.id='udn';o.hidden=true;o.innerHTML='<button type="button" data-ud="0" aria-label="맨 위로">▲</button><button type="button" data-ud="1" aria-label="맨 아래로">▼</button>';document.body.appendChild(o);var B=o.children,q=0;
+function end(){return document.documentElement.scrollHeight-innerHeight}
+function upd(){q=0;var m=end(),y=scrollY,on=!!cu&&m>500;if(o.hidden===on)o.hidden=!on;B[0].disabled=y<80;B[1].disabled=y>m-80}
+function ask(){if(!q)q=requestAnimationFrame(upd)}
+o.onclick=function(e){var b=e.target.closest('[data-ud]');if(!b)return;var t=document.activeElement;if(t&&/^(INPUT|TEXTAREA)$/.test(t.tagName))t.blur();var far=matchMedia('(prefers-reduced-motion:reduce)').matches;scrollTo({top:b.dataset.ud==='1'?end():0,behavior:far?'auto':'smooth'})};
+var idle;addEventListener('scroll',function(){ask();o.classList.remove('idle');clearTimeout(idle);idle=setTimeout(function(){o.classList.add('idle')},1500)},{passive:true});addEventListener('resize',ask);if(window.ResizeObserver)new ResizeObserver(ask).observe(document.body);ask()})();
 function thBanner(){if(!cu||cu.role!=='teacher'||tab==='t-inbox'||$('thban'))return;var n=thWaits().length,m=$('main');if(!n||!m)return;m.insertAdjacentHTML('afterbegin','<div class="card qaban" id="thban"><div><b>💬 Brian이 답글을 달았어요 ('+n+'개)</b><div class="kr">이어서 답글을 달 수 있어요</div></div><button class="btn sm" id="thbango">보러 가기 →</button></div>');$('thbango').onclick=function(){tab='t-inbox';INBC='todo';render();var c=$('tth');if(c)c.scrollIntoView()}}
 function fbNew(k){var t=thMax(k,'h');return t>0&&((ST.fbsn||{})[k]||0)<t}
 function fbSeen(ks){if(!cu||cu.role==='teacher'||tdev()||hDev())return;var ch=false;ks.forEach(function(k){if(fbNew(k)){ST.fbsn=ST.fbsn||{};ST.fbsn[k]=thMax(k,'h');ch=true}});if(ch)saveState()}
