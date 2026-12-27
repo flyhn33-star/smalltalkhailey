@@ -345,9 +345,9 @@ body.stu #udn{bottom:calc(146px + env(safe-area-inset-bottom))}
   <main id="main"></main>
 </div>
 
-<script src="practice/audio/list.js?v=20261228-0400"></script><script src="practice/voice.js?v=20261228-0400"></script><script src="selftest.js?v=20261228-0400"></script>
+<script src="practice/audio/list.js?v=20261228-0430"></script><script src="practice/voice.js?v=20261228-0430"></script><script src="selftest.js?v=20261228-0430"></script>
 <script type="module">
-var APPVER='20261228-0400';
+var APPVER='20261228-0430';
 var USERS={hailey:{pw:'hailey26',role:'teacher',name:'Hailey'},brian:{pw:'brian26',role:'student',name:'Brian'}};
 var STUDENT='brian';
 /* ---------- default data (used until the teacher saves) ---------- */
@@ -674,7 +674,7 @@ function rpBind(){if(!$('rpcard'))return;var on=function(i,f){if($(i))$(i).oncli
 /* how-to guides for update items: tap an item in 업데이트 소식 → full-screen animated steps (auto-advance, prev/next, "바로 해 보기") */
 var GUIDES={
  plan:{t:'바뀐 학습 방법',go:'rp',steps:[
-  {s:'flow',a:[['🧠','떠올리기'],['🗣','말하기'],['✍️','내 문장 쓰기']],t:'보는 공부에서 꺼내 쓰는 공부로',d:'정답을 먼저 보지 않고, 떠올려서 말한 다음 내 이야기로 바꿔요'},
+  {s:'flow',a:[['💡','떠올리기'],['🗣','말하기'],['✍️','내 문장 쓰기']],t:'보는 공부에서 꺼내 쓰는 공부로',d:'정답을 먼저 보지 않고, 떠올려서 말한 다음 내 이야기로 바꿔요'},
   {s:'flip',w:'afford',m:'~할 여유가 있다',t:'떠올리기 · 단어 5개',d:'자료 → 내 단어장에서 오늘의 단어를 풀어요. 약 1분'},
   {s:'speak',t:'말하기 · 수업 문장 3개',d:'Weekly의 수업 문장 말하기에서 한국어만 보고 영어로 말해요. 약 2분'},
   {s:'plank',a:['I tried','making','a pencil holder.'],t:'만들기 · 작업실',d:'공부해서 나무가 모이면 영어 문장을 조립해 작품을 만들어요. 약 3분'},
@@ -739,7 +739,7 @@ function gdCss(){insCss();if($('gdcss'))return;var c=document.createElement('sty
  '.gdmemo{background:#fff;border-radius:10px;padding:10px 12px;font-size:14px;width:240px;border:2px solid #a9dcde;min-height:42px}.gdmemo span{display:inline-block;opacity:0;animation:gdtype .01s both}@keyframes gdtype{to{opacity:1}}'+
  '.gdq{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:240px}.gdq div{background:#fff;border-radius:10px;padding:10px;text-align:center;font-weight:700;animation:modrop .4s both}.gdq .ok{animation:modrop .4s both,gdok .4s 1.6s both}@keyframes gdok{to{background:#2e7d32;color:#fff;transform:scale(1.06)}}.gdq .no{animation:modrop .4s both,insshake .45s 1.2s both}'+
  '.gdstar{font-size:44px;letter-spacing:8px}.gdstar span{display:inline-block;animation:inspop .5s both}.gdfire{font-size:22px;font-weight:800;color:#d9442f;text-align:center;animation:inspop .5s 1.2s both}'+
- '.gdfl{display:flex;align-items:center;gap:5px;width:100%;padding:0 8px;box-sizing:border-box}.gdfl div{flex:1 1 0;min-width:0;padding:12px 4px;border-radius:14px;background:#fff;border:2px solid #85ced1;text-align:center;font-weight:800;font-size:13px;word-break:keep-all;animation:modrop .5s both}.gdfl em{display:block;font-style:normal;font-size:32px;animation:mobounce 1.8s 2s infinite}.gdfl i{font-style:normal;font-weight:800;color:#d9442f;animation:inspop .4s both}.gdpk{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:290px;position:relative;padding:0 10px}.gdpk span{background:linear-gradient(180deg,#e6c490,#d2a56a);color:#3a2412;border-radius:9px;padding:10px 13px;font-weight:800;font-size:16px;box-shadow:0 3px 0 #a87a45;animation:gdpk .5s cubic-bezier(.3,1.5,.5,1) both}@keyframes gdpk{from{opacity:0;transform:translateY(-90px) rotate(-14deg)}}.gdpk i{position:absolute;right:-6px;top:-52px;font-size:42px;font-style:normal;transform-origin:80% 90%;animation:gdhm .7s .5s 3 both}@keyframes gdhm{0%,100%{transform:rotate(18deg)}45%{transform:rotate(-40deg)}}'+
+ '.gdfl{display:flex;align-items:center;gap:5px;width:100%;padding:0 8px;box-sizing:border-box}.gdfl div{flex:1 1 0;min-width:0;padding:12px 4px;border-radius:14px;background:#fff;border:2px solid #85ced1;text-align:center;font-weight:800;font-size:13px;word-break:keep-all;animation:modrop .5s both}.gdfl em{display:block;font-style:normal;font-size:32px;animation:mobounce 1.8s 2s infinite}.gdfl div:first-child em{animation:gdbulb 1.6s .6s ease-in-out infinite}@keyframes gdbulb{0%,100%{filter:grayscale(.7) brightness(.95);transform:none}45%,70%{filter:drop-shadow(0 0 10px #ffc93c) drop-shadow(0 0 18px #ffe28a);transform:scale(1.18)}}.gdfl i{font-style:normal;font-weight:800;color:#d9442f;animation:inspop .4s both}.gdpk{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:290px;position:relative;padding:0 10px}.gdpk span{background:linear-gradient(180deg,#e6c490,#d2a56a);color:#3a2412;border-radius:9px;padding:10px 13px;font-weight:800;font-size:16px;box-shadow:0 3px 0 #a87a45;animation:gdpk .5s cubic-bezier(.3,1.5,.5,1) both}@keyframes gdpk{from{opacity:0;transform:translateY(-90px) rotate(-14deg)}}.gdpk i{position:absolute;right:-6px;top:-52px;font-size:42px;font-style:normal;transform-origin:80% 90%;animation:gdhm .7s .5s 3 both}@keyframes gdhm{0%,100%{transform:rotate(18deg)}45%{transform:rotate(-40deg)}}'+
  '.gdkob{background:#fff8ef;border-left:4px solid #d9442f;border-radius:10px;padding:12px;font-weight:700;max-width:260px;animation:moflin .5s .3s both}'+
  '.gdglow{width:240px;background:#fff;border:2px solid #d9442f;border-radius:14px;padding:12px;animation:moglow 1.6s infinite}.gdglow b{display:inline-block;animation:mobounce 1.6s infinite}'+
  '@media (prefers-reduced-motion:reduce){#gd *{animation-duration:.01s!important;animation-iteration-count:1!important}}';document.head.appendChild(c)}
