@@ -83,7 +83,7 @@ if(CALM)addEventListener('resize',function(){var f=fit($('sky'));f.g.fillStyle='
 
 /* ---- pages ---- */
 function home(first){stopMic();var d=done();
- $('app').innerHTML=(first?'<div class="hero"><div class="yr">'+'2026'.split('').map(function(c){return '<span>'+c+'</span>'}).join('')+'</div><h1>My Year-End Show</h1><div class="sub">수업 때 한 연말 이야기를 영어로 남기면<br>나만의 영상으로 만들어져요</div></div>':'')
+ $('app').innerHTML=(first?'<div class="hero"><div class="yr">'+'2026'.split('').map(function(c){return '<span>'+c+'</span>'}).join('')+'</div><h1>My Year-End Show</h1><div class="sub">수업 때 한 연말 이야기를 영어로 남기면<br>나만의 영상으로 만들어져요</div>'+(function(){var t=new Date(),n=Math.round((new Date(2026,11,31)-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);return '<div style="display:inline-block;margin-top:12px;padding:7px 15px;border-radius:99px;background:#ffd666;color:#143c44;font-weight:800;font-size:15px">'+(n>0?'⏰ D-'+n+' · 12/31(목) 밤 12시까지':n===0?'⏰ 오늘 밤 12시 마감!':'⏰ 마감이 지났어요 · 지금 내도 돼요')+'</div>'})()+'</div>':'')
  +'<div class="box"><h2>이야기 '+NEED+'개를 고르세요</h2><div class="sub">수업 때 말한 것부터 골라요. <b style="color:var(--amber)">써도 되고, 말해도 돼요.</b> 한 장면에 두세 문장이면 충분해요.</div></div><div class="grid">'
  +T.map(function(t){var a=(S.a[t.id]||'').trim();return '<button class="tp" data-t="'+t.id+'" style="background:linear-gradient(140deg,'+t.c[0]+','+t.c[1]+')"><i>'+t.e+'</i>'+t.ko+'<small>'+esc(t.en)+'</small>'+(a?'<em>✓ 완성</em>':'')+'</button>'}).join('')
  +'</div><button class="btn w" id="play" style="margin-top:18px"'+(d.length<NEED?' disabled':'')+'>'+(d.length<NEED?'🎬 '+(NEED-d.length)+'개 더 하면 쇼가 열려요':'🎬 내 연말 결산 쇼 보기')+'</button>'+(d.length>=NEED&&S.seen?'<button class="btn sec w" id="end" style="margin-top:10px">선생님께 제출하러 가기 →</button>':'');
