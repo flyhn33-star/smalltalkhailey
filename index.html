@@ -322,7 +322,7 @@ label.f small,label small,.card small{font-size:12.5px}
 <style id="udcss">
 #udn{position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:60;display:flex;flex-direction:column;gap:6px}#udn[hidden]{display:none}@media(max-width:760px){#calcard .cwb{padding-right:52px!important}}
 body.stu #udn{bottom:calc(146px + env(safe-area-inset-bottom))}
-#udn button{width:44px;height:44px;border-radius:50%;border:1.5px solid #9fd0d4;background:rgba(255,255,255,.92);color:#24484f;font-size:15px;line-height:1;cursor:pointer;box-shadow:0 4px 12px rgba(20,70,78,.18);transition:opacity .2s}#udn button:disabled{opacity:0;pointer-events:none}#udn button:active{background:#d9f0f1}#udn.idle button:not(:disabled){opacity:.45}#udn.idle button:not(:disabled):hover,#udn.idle button:not(:disabled):focus-visible{opacity:1}@media(min-width:721px){body.stu #udn{bottom:calc(158px + env(safe-area-inset-bottom))}#udn.idle button:not(:disabled){opacity:.8}}
+#udn button{width:44px;height:44px;border-radius:50%;border:1.5px solid #9fd0d4;background:rgba(255,255,255,.92);color:#24484f;font-size:15px;line-height:1;cursor:pointer;box-shadow:0 4px 12px rgba(20,70,78,.18);transition:opacity .2s}#udn button:disabled{opacity:0;pointer-events:none}#udn button:active{background:#d9f0f1}#udn.idle button:not(:disabled){opacity:.45}#udn.idle button:not(:disabled):hover,#udn.idle button:not(:disabled):focus-visible{opacity:1}#udn.one{transition:opacity .25s,transform .25s,visibility .25s}#udn.one button{width:48px;height:48px;opacity:1!important;background:#17393f;color:#fff;border-color:#17393f}#udn.one button:disabled{display:none}#udn.one.idle{opacity:0;visibility:hidden;transform:translateX(30px)}#qafab{transition:transform .3s cubic-bezier(.3,1.2,.5,1),opacity .3s}#qafab.tuck{transform:translateX(46px);opacity:.9}@media(min-width:721px){body.stu #udn{bottom:calc(158px + env(safe-area-inset-bottom))}#udn.idle button:not(:disabled){opacity:.8}}
 </style>
 </head>
 <body>
@@ -345,9 +345,9 @@ body.stu #udn{bottom:calc(146px + env(safe-area-inset-bottom))}
   <main id="main"></main>
 </div>
 
-<script src="practice/audio/list.js?v=20261228-0530"></script><script src="practice/voice.js?v=20261228-0530"></script><script src="selftest.js?v=20261228-0530"></script>
+<script src="practice/audio/list.js?v=20261228-0600"></script><script src="practice/voice.js?v=20261228-0600"></script><script src="selftest.js?v=20261228-0600"></script>
 <script type="module">
-var APPVER='20261228-0530';
+var APPVER='20261228-0600';
 var USERS={hailey:{pw:'hailey26',role:'teacher',name:'Hailey'},brian:{pw:'brian26',role:'student',name:'Brian'}};
 var STUDENT='brian';
 /* ---------- default data (used until the teacher saves) ---------- */
@@ -1958,12 +1958,15 @@ function fqMount(){var n=fqBadge(),m=$('main'),L=fqList(),u=L.filter(function(x)
  else if(n){m.insertAdjacentHTML('afterbegin','<div class="card qaban" id="qaban"><div><b>'+(u?'🚨 긴급 '+u+'개 · ':'')+'답해야 할 것 '+n+'개</b><div class="kr">'+esc(FQK[L[0].kind][1]+' · '+(L[0].kind==='qa'?L[0].txt:L[0].title).slice(0,40))+'</div></div><button class="btn sm" data-go="t-inbox" id="qabango">답하기 →</button></div>');$('qabango').onclick=function(){fqGo(L[0].k)}}
  if(FQLAST!==null&&n>FQLAST){var o=document.createElement('div');o.id='fqtoast';o.setAttribute('role','status');o.textContent='🔔 Brian이 새로 보낸 것이 있어요';document.body.appendChild(o);setTimeout(function(){o.remove()},5000)}FQLAST=n}
 /* jump to the top / bottom of the page: phone and PC, student and teacher */
-(function(){var o=document.createElement('div');o.id='udn';o.hidden=true;o.innerHTML='<button type="button" data-ud="0" aria-label="맨 위로">▲</button><button type="button" data-ud="1" aria-label="맨 아래로">▼</button>';document.body.appendChild(o);var B=o.children,q=0;
+(function(){var o=document.createElement('div');o.id='udn';o.hidden=true;o.innerHTML='<button type="button" data-ud="0" aria-label="맨 위로">▲</button><button type="button" data-ud="1" aria-label="맨 아래로">▼</button>';document.body.appendChild(o);var B=o.children,q=0,py=0,dir=1,go=null,MQ=matchMedia('(max-width:900px),(hover:none)');
 function end(){return document.documentElement.scrollHeight-innerHeight}
-function upd(){q=0;var m=end(),y=scrollY,on=!!cu&&m>500;if(o.hidden===on)o.hidden=!on;B[0].disabled=y<80;B[1].disabled=y>m-80}
+function upd(){q=0;var m=end(),y=scrollY,on=!!cu&&m>500;if(o.hidden===on)o.hidden=!on;var one=MQ.matches;o.classList.toggle('one',one);if(Math.abs(y-py)>4){dir=y>py?1:0;py=y}if(go!==null&&(go?y>m-80:y<80))go=null;
+ var up=y>=80,dn=y<=m-80;if(one){var w=!dn?0:!up?1:go!==null?go:dir;up=w===0;dn=w===1}B[0].disabled=!up;B[1].disabled=!dn}
+/* phone: when scrolling stops, slide the question button to the edge if it covers something tappable */
+function tuck(on){var f=$('qafab');if(!f)return;f.classList.remove('tuck');if(!on||!MQ.matches)return;var r={l:innerWidth-14-f.offsetWidth,r:innerWidth-14,t:f.offsetTop-4,b:f.offsetTop+f.offsetHeight+4};f.classList.toggle('tuck',[].some.call(document.querySelectorAll('#main button,#main a[href],#main input,#main textarea,#main select,#main summary,#main [role=button]'),function(e){var q=e.getBoundingClientRect();return q.width>0&&q.right>r.l&&q.left<r.r&&q.bottom>r.t&&q.top<r.b}))}
 function ask(){if(!q)q=requestAnimationFrame(upd)}
-o.onclick=function(e){var b=e.target.closest('[data-ud]');if(!b)return;var t=document.activeElement;if(t&&/^(INPUT|TEXTAREA)$/.test(t.tagName))t.blur();var far=matchMedia('(prefers-reduced-motion:reduce)').matches;scrollTo({top:b.dataset.ud==='1'?end():0,behavior:far?'auto':'smooth'})};
-var idle;addEventListener('scroll',function(){ask();o.classList.remove('idle');clearTimeout(idle);idle=setTimeout(function(){o.classList.add('idle')},1500)},{passive:true});addEventListener('resize',ask);if(window.ResizeObserver)new ResizeObserver(ask).observe(document.body);ask()})();
+o.onclick=function(e){var b=e.target.closest('[data-ud]');if(!b)return;var t=document.activeElement;if(t&&/^(INPUT|TEXTAREA)$/.test(t.tagName))t.blur();go=+b.dataset.ud;var far=matchMedia('(prefers-reduced-motion:reduce)').matches;scrollTo({top:b.dataset.ud==='1'?end():0,behavior:far?'auto':'smooth'})};
+var idle;addEventListener('scroll',function(){ask();o.classList.remove('idle');clearTimeout(idle);clearTimeout(tk1);tk1=setTimeout(function(){tuck(true)},350);idle=setTimeout(function(){go=null;o.classList.add('idle')},1600)},{passive:true});var tk1;['touchstart','wheel'].forEach(function(t){addEventListener(t,function(e){if(!e.target.closest||!e.target.closest('#udn'))go=null},{passive:true})});document.addEventListener('click',function(){clearTimeout(tk1);tk1=setTimeout(function(){tuck(true)},400)});addEventListener('resize',ask);if(window.ResizeObserver)new ResizeObserver(ask).observe(document.body);ask()})();
 function thBanner(){if(!cu||cu.role!=='teacher'||tab==='t-inbox'||$('thban'))return;var n=thWaits().length,m=$('main');if(!n||!m)return;m.insertAdjacentHTML('afterbegin','<div class="card qaban" id="thban"><div><b>💬 Brian이 답글을 달았어요 ('+n+'개)</b><div class="kr">이어서 답글을 달 수 있어요</div></div><button class="btn sm" id="thbango">보러 가기 →</button></div>');$('thbango').onclick=function(){tab='t-inbox';INBC='todo';render();var c=$('tth');if(c)c.scrollIntoView()}}
 function fbNew(k){var t=thMax(k,'h');return t>0&&((ST.fbsn||{})[k]||0)<t}
 function fbSeen(ks){if(!cu||cu.role==='teacher'||tdev()||hDev())return;var ch=false;ks.forEach(function(k){if(fbNew(k)){ST.fbsn=ST.fbsn||{};ST.fbsn[k]=thMax(k,'h');ch=true}});if(ch)saveState()}
