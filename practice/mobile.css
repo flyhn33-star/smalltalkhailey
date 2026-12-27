@@ -1,0 +1,10 @@
+/* shared phone tweaks for practice pages */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,select,summary{touch-action:manipulation}
+@media (max-width:720px){
+.tab{min-height:44px}
+.lnk{min-height:44px}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),textarea,select{font-size:16px!important}
+.eb,.eyebrow,.tag{font-size:12px!important}
+#showAll,#hideAll,#start,#reset,#tbtn{min-height:44px;font-size:14px}
+}

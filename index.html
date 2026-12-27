@@ -271,6 +271,21 @@ nav button.on{background:var(--aq)!important;color:var(--ink)!important}
 .insnew{background:#c23b29!important;color:#fff!important}
 @media (prefers-reduced-motion:reduce){.hero::before,.hero::after{animation:none}}
 </style>
+<style id="mob">
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,a,select,summary{touch-action:manipulation}
+@media (max-width:720px){
+header button,#ntbtn,#pwbtn,#logout{min-height:44px;min-width:44px}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),textarea,select{font-size:16px!important}
+select{min-height:44px}
+label.f small,label small,.card small{font-size:12.5px}
+.qask{min-height:40px!important;padding:6px 12px!important}.gc{min-height:40px}
+body:not(.stu) nav{display:flex;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;gap:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+body:not(.stu) nav::-webkit-scrollbar{display:none}
+body:not(.stu) nav button{flex:0 0 auto!important;width:auto!important;min-height:44px;padding:8px 14px!important;font-size:14px!important;white-space:nowrap!important}
+#qafab{width:54px;height:54px;padding:0;justify-content:center;font-size:0;bottom:calc(76px + env(safe-area-inset-bottom))}#qafab .qe{font-size:25px}
+}
+@media (max-width:380px){header b{font-size:19px}main{padding-left:10px;padding-right:10px}}
+</style>
 </head>
 <body>
 <div id="login"><div class="lg">
@@ -292,9 +307,9 @@ nav button.on{background:var(--aq)!important;color:var(--ink)!important}
   <main id="main"></main>
 </div>
 
-<script src="selftest.js?v=20261227-1530"></script>
+<script src="selftest.js?v=20261227-1700"></script>
 <script type="module">
-var APPVER='20261227-1530';
+var APPVER='20261227-1700';
 var USERS={hailey:{pw:'hailey26',role:'teacher',name:'Hailey'},brian:{pw:'brian26',role:'student',name:'Brian'}};
 var STUDENT='brian';
 /* ---------- default data (used until the teacher saves) ---------- */
@@ -2066,5 +2081,6 @@ async function verCheck(){try{if(location.protocol==='file:')return;var r=await 
 verCheck();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){verCheck();if(db&&!typing())fbInit()}});
 </script>
+<script>(function(){var n=document.getElementById('nav');if(!n||!window.MutationObserver)return;function go(){var b=n.querySelector('button.on');if(b&&n.scrollWidth>n.clientWidth+2)n.scrollLeft+=b.getBoundingClientRect().left-n.getBoundingClientRect().left-(n.clientWidth-b.offsetWidth)/2}new MutationObserver(go).observe(n,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})})()</script>
 </body>
 </html>
