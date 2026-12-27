@@ -345,9 +345,9 @@ body.stu #udn{bottom:calc(146px + env(safe-area-inset-bottom))}
   <main id="main"></main>
 </div>
 
-<script src="practice/audio/list.js?v=20261228-1340"></script><script src="practice/voice.js?v=20261228-1340"></script><script src="practice/progress.js?v=20261228-1340"></script><script src="selftest.js?v=20261228-1340"></script>
+<script src="practice/audio/list.js?v=20261228-1350"></script><script src="practice/voice.js?v=20261228-1350"></script><script src="practice/progress.js?v=20261228-1350"></script><script src="selftest.js?v=20261228-1350"></script>
 <script type="module">
-var APPVER='20261228-1340';
+var APPVER='20261228-1350';
 var USERS={hailey:{pw:'hailey26',role:'teacher',name:'Hailey'},brian:{pw:'brian26',role:'student',name:'Brian'}};
 var STUDENT='brian';
 /* ---------- default data (used until the teacher saves) ---------- */
@@ -1001,7 +1001,7 @@ var SAY0=1798376400000,SAYO={};
 function sayTxt0(k){return /^(rec_|mk_)/.test(k)}
 function sayGet(k){var x=(ST.said||{})[k],a=(ST.aud||{})[k];return x&&x.t&&a&&x.v===a.v?x:null}
 function sayAsk(k){return +(((D.records||{}).sayq||{})[k]||0)}
-function sayNeed(k){var a=(ST.aud||{})[k],x=sayGet(k),q=sayAsk(k);if(!a||!recIsAud(k,a))return false;if(q>(x?x.ts||0:a.v||0))return true;return !x&&!sayTxt0(k)&&(a.v||0)>=SAY0}
+function sayNeed(k){var a=(ST.aud||{})[k],x=sayGet(k),q=sayAsk(k);if(!a||!recIsAud(k,a))return false;if(q>(x?x.ts||0:a.v||0))return true;return !x&&!String(sayMine(k)).trim()&&(a.v||0)>=SAY0}
 function sayWait(k){var x=sayGet(k),a=(ST.aud||{})[k];return !!a&&sayAsk(k)>(x?x.ts||0:a.v||0)}
 function sayMine(k){var x=sayGet(k);if(x)return x.t;if(/^rec_/.test(k))return ((ST.rec||{})[k]||{}).txt||'';if(/^mk_/.test(k))return ((ST.mkw||{})[k.slice(3)]||{}).t||'';return ''}
 function sayForm(k){var x=sayGet(k),e=esc(k);if(x&&!SAYO[k]&&!sayWait(k))return '<div class="say ok"><b>✅ 내가 말한 문장</b><div class="sayl" lang="en">'+esc(x.t)+'</div><button type="button" class="btn sm gray" data-sayo="'+e+'">고치기</button></div>';
@@ -1009,7 +1009,8 @@ function sayForm(k){var x=sayGet(k),e=esc(k);if(x&&!SAYO[k]&&!sayWait(k))return 
 async function saySave(k,b){var bx=b.closest('.say'),t=bx.querySelector('textarea').value.trim(),m=bx.querySelector('[data-saym]'),a=(ST.aud||{})[k];if(!a)return;if((t.match(/[a-z']+/gi)||[]).length<3){m.textContent='녹음에서 말한 문장을 영어로 적어 주세요.';return}if(/[?？]/.test(t)&&spkCount(t).q>1){m.textContent='스픽 질문은 빼고, 녹음에서 내가 말한 문장만 적어 주세요.';return}if(tdev()){m.textContent='연습 모드(선생님 기기)라서 저장되지 않아요.';return}
  ST.said=ST.said||{};ST.said[k]={t:t.slice(0,1500),at:ckNow(),ts:Date.now(),v:a.v};delete DRF['say:'+k];delete SAYO[k];markDay();var y=scrollY,p=saveState();render();scrollTo(0,y);var ok=await p,o=document.querySelector('[data-audmsg="'+k+'"]');if(o)audMsg(k,ok?'적은 문장이 Hailey에게 전달됐어요 ✓':'이 기기에 저장됐어요. 인터넷이 연결되면 앱을 다시 열어 주세요.')}
 function sayBar(){var o=$('saybar');if(o)o.remove();if(!cu||cu.role==='teacher'||tab!=='home')return;var k=Object.keys(ST.aud||{}).filter(sayNeed).sort(function(a,b){return ST.aud[b].v-ST.aud[a].v})[0];if(!k)return;
- var h='<div class="card" id="saybar"><h2>🎧 내 녹음, 한 번 더 체크해 주세요</h2><div class="kr">'+esc(recLabel(k))+' · '+esc(ST.aud[k].at||'')+'</div><button type="button" class="btn sm gray" data-audplay="'+esc(k)+'" style="margin-top:8px">▶ 녹음 듣기</button><div class="msg" data-audmsg="'+esc(k)+'"></div><div data-audout="'+esc(k)+'"></div>'+sayForm(k)+'</div>',c=$('nowcard')||$('main').firstChild;if(c)c.insertAdjacentHTML('beforebegin',h);else $('main').innerHTML=h;audBind()}
+ var in0=[].filter.call(document.querySelectorAll('#main [data-sayt]'),function(t){return t.dataset.sayt===k&&t.offsetParent})[0];
+ var h='<div class="card" id="saybar"><h2>🎧 내 녹음, 한 번 더 체크해 주세요</h2><div class="kr">'+esc(recLabel(k))+' · '+esc(ST.aud[k].at||'')+'</div>'+(in0?'<div style="margin-top:4px">녹음을 다시 듣고, 내가 말한 문장을 영어로 적어 주세요.</div><button type="button" class="btn sm" id="saygo" style="margin-top:8px">적으러 가기 ↓</button></div>':'<button type="button" class="btn sm gray" data-audplay="'+esc(k)+'" style="margin-top:8px">▶ 녹음 듣기</button><div class="msg" data-audmsg="'+esc(k)+'"></div><div data-audout="'+esc(k)+'"></div>'+sayForm(k)+'</div>'),c=$('nowcard')||$('main').firstChild;if(c)c.insertAdjacentHTML('beforebegin',h);else $('main').innerHTML=h;if(in0)$('saygo').onclick=function(){in0.closest('.aud').scrollIntoView({block:'start',behavior:'smooth'});in0.focus({preventScroll:true})};else audBind()}
 /* teacher: what Brian confirmed, or ask him to */
 function sayT(k){if(!(ST.aud||{})[k])return '';var x=sayGet(k),w=sayWait(k),e=esc(k),m=sayMine(k);return '<div class="say'+(x&&!w?' ok':'')+'">'+(x?'<b>✅ Brian이 듣고 적은 문장</b> <span class="kr">'+esc(x.at)+'</span><div class="sayl" lang="en">'+esc(x.t)+'</div>':m?'<b>📝 Brian이 적은 문장</b><div class="sayl" lang="en">'+esc(m)+'</div>':'<b>녹음에서 말한 문장을 아직 안 적었어요</b>')+(w?'<div class="kr"><b>🔁 확인 부탁함</b> · Brian이 적으면 여기에 보여요</div>':'<button type="button" class="btn sm gray" data-sayq="'+e+'">🔁 '+(m?'다시 듣고 적어 달라고 하기':'Brian에게 적어 달라고 하기')+'</button>')+'</div>'}
 document.addEventListener('input',function(e){var t=e.target;if(t&&t.dataset&&t.dataset.sayt)DRF['say:'+t.dataset.sayt]=t.value});
@@ -2323,7 +2324,7 @@ function vbBind(again){var ms=$('vbmsa');if(ms)ms.onclick=function(){vbMiss().fo
  [].forEach.call(document.querySelectorAll('[data-vday]'),function(b){b.onclick=function(){if(cu.role==='teacher')return;var T=vbToday();if(!T.length)return;vq=vqNew();vq.day=1;vq.q=T;vq.total=T.length;tab='vquiz';render();scrollTo(0,0)}})}
 function vbClose(){try{FMV.stop()}catch(e){}var o=$('vbpop');if(o)o.remove();document.removeEventListener('keydown',vbEsc);var c=VBC;VBC=null;if(c&&c.ch)c.again(c.msg)}
 function vbEsc(e){if(e.key==='Escape')vbClose()}
-function vbOpen(L,i,again){if(!L.length)return;VBC={L:L,i:i,f:false,again:again};var o=document.createElement('div');o.id='vbpop';o.onclick=function(e){if(e.target===o)vbClose()};document.body.appendChild(o);document.addEventListener('keydown',vbEsc);vbDraw()}
+function vbOpen(L,i,again){if(!L.length)return;if($('vbpop')){VBC=null;vbClose()}VBC={L:L,i:i,f:false,again:again};var o=document.createElement('div');o.id='vbpop';o.onclick=function(e){if(e.target===o)vbClose()};document.body.appendChild(o);document.addEventListener('keydown',vbEsc);vbDraw()}
 function vbDraw(){var g=VBC,o=$('vbpop'),v=g.L[g.i],x=vbEx(v.w),b=vbBox(v.w),me=v.src==='S'&&cu.role!=='teacher';
  o.innerHTML='<div class="vbw" role="dialog" aria-modal="true" aria-label="단어 카드"><div class="vbt"><span>'+(g.i+1)+' / '+g.L.length+'</span><button type="button" id="vbx" aria-label="닫기">✕</button></div><div class="vbcd" id="vbcd" role="button" tabindex="0" aria-label="카드 뒤집기"><div class="vbf"><span class="vbg">'+VBOX[b][0]+' '+VBOX[b][1]+'</span><b lang="en">'+esc(v.w)+'</b><small>눌러서 뜻 보기</small></div><div class="vbf bk"><b>'+esc(v.k||'아직 뜻이 없어요')+'</b>'+(x?'<p lang="en">'+x+'</p>':'')+'<small>'+vbNext(v.w)+(v.src==='T'?' · Hailey가 담은 단어':'')+'</small></div></div><div class="vbb"><button type="button" class="btn gray" id="vbp"'+(g.i?'':' disabled')+' aria-label="이전 단어">←</button>'+(vtCan()?'<button type="button" class="btn sec" id="vbs">🔊 듣기</button>':'')+'<button type="button" class="btn" id="vbn"'+(g.i<g.L.length-1?'':' disabled')+' aria-label="다음 단어">→</button></div>'+(me?'<button type="button" class="vbdl" id="vbd">단어장에서 빼기</button>':'')+'</div>';
  var c=$('vbcd'),fl=function(){g.f=!g.f;c.classList.toggle('fl',g.f)};c.onclick=fl;c.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();fl()}};$('vbx').onclick=vbClose;
