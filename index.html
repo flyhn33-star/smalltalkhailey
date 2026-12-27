@@ -330,9 +330,9 @@ label.f small,label small,.card small{font-size:12.5px}
   <main id="main"></main>
 </div>
 
-<script src="selftest.js?v=20261227-2330"></script>
+<script src="selftest.js?v=20261228-0000"></script>
 <script type="module">
-var APPVER='20261227-2330';
+var APPVER='20261228-0000';
 var USERS={hailey:{pw:'hailey26',role:'teacher',name:'Hailey'},brian:{pw:'brian26',role:'student',name:'Brian'}};
 var STUDENT='brian';
 /* ---------- default data (used until the teacher saves) ---------- */
@@ -1029,19 +1029,24 @@ var schOpen=false;
 /* before-class nudge: when the next class is 2 days away or less, list what is still open, most important first */
 var UGSHOWN=false;
 function ugDue(s){var m=String(s||'').match(/(\d{1,2})\/(\d{1,2})/);if(!m)return null;var t=today(),y=+t.slice(0,4);if(+m[1]<+t.slice(5,7)-6)y++;else if(+m[1]>+t.slice(5,7)+6)y--;var d=y+'-'+('0'+m[1]).slice(-2)+'-'+('0'+m[2]).slice(-2);return Math.round((new Date(d+'T00:00:00')-new Date(t+'T00:00:00'))/86400000)}
-function ugDays(){var w=nextWeek();if(!w||!w.date||w.id==='none')return 99;return Math.round((new Date(w.date+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000)}
-function ugItems(){var w=nextWeek(),L=[];if(!w||w.id==='none'||!cu||cu.role==='teacher')return L;
- (w.homework||[]).forEach(function(x){var k=hk(w,x);if((ST.hw[k]||{}).done)return;var sp=isSpk(x);L.push({p:sp?1:4,ic:sp?'🎙':'✍️',t:hwT(x),dd:/수업 전/.test(x[2])?null:ugDue(x[2]),due:String(x[2]||''),pt:5,go:'hw',k:k})});
+/* 12/27 to 12/31, 2026: the nudge runs on the last lesson's list until the year ends */
+var YE_END='2026-12-31';
+function ugYe(){var t=today();return t>='2026-12-27'&&t<=YE_END}
+function ugWeek(){return (ugYe()&&D.weeks.filter(function(x){return x.date==='2026-12-27'})[0])||nextWeek()}
+function ugLeft(){return Math.round((new Date(YE_END+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000)}
+function ugDays(){if(ugYe())return 0;var w=nextWeek();if(!w||!w.date||w.id==='none')return 99;return Math.round((new Date(w.date+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000)}
+function ugItems(){var w=ugWeek(),L=[];if(!w||w.id==='none'||!cu||cu.role==='teacher')return L;
+ (w.homework||[]).forEach(function(x){var k=hk(w,x);if((ST.hw[k]||{}).done)return;var sp=isSpk(x);L.push({p:sp?1:4,ic:sp?'🎙':'✍️',t:hwT(x),dd:/수업 전/.test(x[2])?null:ugDue(x[2]),due:String(x[2]||''),pt:today()>'2026-12-27'?3:5,go:'hw',k:k})});
  (w.todo||[]).filter(isStar).forEach(function(td){var k=tk(w,td);if((ST.tat||{})[k])return;L.push({p:2,ic:'⭐',t:String(td[1]).replace(/^\s*★\s*/,'').split(' — ')[0]+' (Hailey와 약속)',dd:ugDue(td[0]),due:'',pt:ptNew(today())?3:7,go:'home',k:k})});
  var R=ST.rec||{},S=recSlots().filter(function(x){return !(R[x.k]||{}).done&&x.date<=w.date&&!wkLocked(x)}),lt=S.filter(function(x){return x.late}),cs=S.filter(function(x){return !x.late});
  if(lt.length)L.push({p:3,ic:'🗣',t:(+lt[0].date.slice(5,7))+'월 스피킹 아직 안 냈어요: '+lt[0].topic+(lt.length>1?' 외 '+(lt.length-1)+'개':''),dd:-1,due:'',go:'rec',k:'rec'});
  if(cs.length)L.push({p:3.5,ic:'🗣',t:'이번 수업 스피킹: '+cs[0].topic,dd:null,due:'',go:'rec',k:'rec2'});
  (w.practice||[]).forEach(function(pp){if(prp(pp)||(ST.pr||{})[pk(w,pp)])return;L.push({p:5,ic:'🧩',t:pp[0],dd:null,due:'',go:'week',k:'pr'})});
  return L.sort(function(a,b){return a.p-b.p})}
-function ugChip(it){if(it.dd===null||it.dd===undefined)return '<span class="ugc">수업 전까지</span>';if(it.dd<0)return '<span class="ugc late">마감 지남 · 지금이라도</span>';if(it.dd===0){var tm=it.due.match(/\d{1,2}:\d{2}/);return '<span class="ugc hot">오늘'+(tm?' '+tm[0]:'')+' 마감</span>'}if(it.dd===1)return '<span class="ugc warm">내일 마감</span>';return '<span class="ugc">D-'+it.dd+'</span>'}
-function ugOpen(mode){var L=ugItems();if(!L.length)return;var w=nextWeek(),d=ugDays(),P=points(),gap=r1(P.cost-P.left),o=$('ugpop');if(!o){o=document.createElement('div');o.id='ugpop';document.body.appendChild(o)}
+function ugChip(it){if(it.dd===null||it.dd===undefined)return '<span class="ugc">'+(ugYe()?'12/31까지':'수업 전까지')+'</span>';if(it.dd<0)return '<span class="ugc late">'+(ugYe()?'밀린 것 · 12/31까지':'마감 지남 · 지금이라도')+'</span>';if(it.dd===0){var tm=it.due.match(/\d{1,2}:\d{2}/);return '<span class="ugc hot">오늘'+(tm?' '+tm[0]:'')+' 마감</span>'}if(it.dd===1)return '<span class="ugc warm">내일 마감</span>';return '<span class="ugc">D-'+it.dd+'</span>'}
+function ugOpen(mode){var L=ugItems();if(!L.length)return;var w=ugWeek(),d=ugDays(),ye=ugYe(),yl=ugLeft(),P=points(),gap=r1(P.cost-P.left),o=$('ugpop');if(!o){o=document.createElement('div');o.id='ugpop';document.body.appendChild(o)}
  var mx=0;L.forEach(function(x){if((x.pt||0)>mx)mx=x.pt});
- o.innerHTML='<div class="ugcard" role="dialog" aria-modal="true" aria-label="수업 전 꼭 할 것"><div class="ughd"><span class="ugd">'+(d<=0?'오늘 수업':'D-'+d)+'</span><b>'+(mode==='done'?'✅ 하나 끝!<br>아직 '+L.length+'개 남았어요!':(d===1?'내일 수업 전에<br>이것만 해요!':'수업 전에 이것만 해요!'))+'</b><div class="kr">'+dw(w.date)+' '+esc(w.time||'')+' 수업 · 위에서부터 중요한 순서예요</div></div>'+
+ o.innerHTML='<div class="ugcard" role="dialog" aria-modal="true" aria-label="'+(ye?'올해 연말까지 할 것':'수업 전 꼭 할 것')+'"><div class="ughd"><span class="ugd">'+(ye?(yl?'D-'+yl:'오늘까지'):d<=0?'오늘 수업':'D-'+d)+'</span><b>'+(mode==='done'?'✅ 하나 끝!<br>아직 '+L.length+'개 남았어요!':(ye?'2026년 올해 연말까지!':d===1?'내일 수업 전에<br>이것만 해요!':'수업 전에 이것만 해요!'))+'</b><div class="kr">'+(ye?dw(YE_END)+'까지 마무리해요':dw(w.date)+' '+esc(w.time||'')+' 수업')+' · 위에서부터 중요한 순서예요</div></div>'+
   L.slice(0,5).map(function(it,i){return '<button type="button" class="ugit'+(i===0?' first':'')+'" data-ug="'+i+'"><span class="ugic">'+it.ic+'</span><span class="ugtx"><b>'+esc(it.t)+'</b>'+ugChip(it)+'</span>'+(it.pt?'<span class="ugpt">+'+it.pt+'pt</span>':'<span class="ugpt go">›</span>')+'</button>'}).join('')+
   (gap>0&&mx>=gap?'<div class="ugcp">🎁 이 중 하나만 해도 <b>'+P.cost+'pt</b> 달성 → '+esc(P.name)+'!</div>':'')+
   '<button type="button" class="btn dvgo" id="uggo">'+(mode==='done'?'다음 것 바로 하기 →':'가장 우선순위부터 하기! →')+'</button><button type="button" class="btn gray w" id="uglater" style="margin-top:8px">나중에</button></div>';
@@ -1050,9 +1055,9 @@ function ugOpen(mode){var L=ugItems();if(!L.length)return;var w=nextWeek(),d=ugD
 function wkStrip(){var w=nextWeek();if(!w||!w.date||w.id==='none')return '';var t=today(),prev=weeksSorted().filter(function(x){return x.date&&x.date<w.date})[0],a=prev?addDays(prev.date,1):addDays(w.date,-6);if(w.date<t)return '';var L=[],d=a,g=0;while(d<=w.date&&g<14){L.push(d);d=addDays(d,1);g++}var past=L.filter(function(x){return x<=t}),n=past.filter(function(x){return (ST.days||{})[x]}).length;
  var G=buildGoals(w),sd=0,sn=0;G.forEach(function(x){x.steps.forEach(function(y){sn++;if(y.done)sd++})});
  return '<div class="card wks" id="wkstrip"><div class="wkst"><b>📅 이번 주 학습</b><span>'+md(a)+' ~ '+md(w.date)+' 수업</span></div><div class="wkd">'+L.map(function(x){var on=(ST.days||{})[x],cl=x===w.date;return '<div class="'+(on?'on ':'')+(x===t?'td ':'')+(cl?'cls':'')+'"><i>'+(on?'🔥':(cl?'🎓':''))+'</i>'+DOW[new Date(x+'T00:00:00').getDay()]+'</div>'}).join('')+'</div><div class="wkbar"><span>공부한 날 <b style="color:#d9442f">'+n+'</b>/'+past.length+'일</span><div class="bar"><i style="width:'+pc(sd,sn)+'%"></i></div><span>STEP <b>'+sd+'</b>/'+sn+'</span></div></div>'}
-function ugAfter(){var d=ugDays();if(d>2||d<0||!cu||cu.role==='teacher')return;var n=0;(function tryIt(){if(PQZ||$('rwpop')||$('ugpop')||$('pqme')||$('qame')){if(++n<40)setTimeout(tryIt,1000);return}var L=ugItems();if(L.length){ugOpen('done');return}var t=document.createElement('div');t.id='spktoast';t.setAttribute('role','status');t.innerHTML='<b style="font-size:17px">🎉 수업 준비 완료!</b><div style="margin-top:3px;font-size:15px">이번 수업 전에 할 것을 모두 끝냈어요. 정말 잘했어요!</div>';var o=$('spktoast');if(o)o.remove();document.body.appendChild(t);setTimeout(function(){if(t.parentNode)t.remove()},6000)})()}
+function ugAfter(){var d=ugDays();if(d>2||d<0||!cu||cu.role==='teacher')return;var n=0;(function tryIt(){if(PQZ||$('rwpop')||$('ugpop')||$('pqme')||$('qame')){if(++n<40)setTimeout(tryIt,1000);return}var L=ugItems();if(L.length){ugOpen('done');return}var t=document.createElement('div');t.id='spktoast';t.setAttribute('role','status');t.innerHTML='<b style="font-size:17px">🎉 '+(ugYe()?'2026년 마무리 완료!':'수업 준비 완료!')+'</b><div style="margin-top:3px;font-size:15px">'+(ugYe()?'올해 할 것을':'이번 수업 전에 할 것을')+' 모두 끝냈어요. 정말 잘했어요!</div>';var o=$('spktoast');if(o)o.remove();document.body.appendChild(t);setTimeout(function(){if(t.parentNode)t.remove()},6000)})()}
 function ugCheck(){var d=ugDays();if(d>2||d<0)return;var L=ugItems();if(!L.length)return;
- if(tab==='home'&&!$('ugbar')){var m=$('main');if(m){m.insertAdjacentHTML('afterbegin','<div class="card ugbar" id="ugbar"><div><b>📌 수업 전 꼭 할 것 '+L.length+'개</b><div class="kr">'+esc(L[0].t)+(L.length>1?' 외 '+(L.length-1)+'개':'')+'</div></div><button class="btn sm" id="uggo2">보기</button></div>');var b=$('uggo2');if(b)b.onclick=function(){if(!PQZ&&!$('ugpop'))ugOpen()}}}
+ if(tab==='home'&&!$('ugbar')){var m=$('main');if(m){m.insertAdjacentHTML('afterbegin','<div class="card ugbar" id="ugbar"><div><b>📌 '+(ugYe()?'올해 연말까지 할 것 ':'수업 전 꼭 할 것 ')+L.length+'개</b><div class="kr">'+esc(L[0].t)+(L.length>1?' 외 '+(L.length-1)+'개':'')+'</div></div><button class="btn sm" id="uggo2">보기</button></div>');var b=$('uggo2');if(b)b.onclick=function(){if(!PQZ&&!$('ugpop'))ugOpen()}}}
  if(!UGSHOWN&&!PQZ&&!$('qanote')&&!$('pqme')&&!$('qame')&&!$('rwpop')&&!$('ugpop')&&!tdev()){UGSHOWN=true;setTimeout(function(){if(!PQZ&&!$('qanote')&&!$('rwpop')&&!$('ugpop')&&!$('pqme')&&!$('qame'))ugOpen()},450)}}
 var ngArm=false;
 function ngKey(){return 'fm2_ng_'+(cu?cu.id:'')}
