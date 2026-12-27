@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My 2026 Year-End Show · 연말 결산 쇼 (Brian)</title>
+<style>
+:root{--ink:#fff8ec;--mute:#c3c9e6;--amber:#ffc94d;--teal:#54e3cb;--coral:#ff8a72;--card:#fffaf0;--dark:#171a3a}
+*{box-sizing:border-box}
+body{margin:0;background:#0c1030;color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:18px;line-height:1.5;word-break:keep-all;min-height:100vh;overflow-x:hidden}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+button{font-family:inherit;cursor:pointer}button:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px 60px}
+.btn{border:0;border-radius:14px;padding:14px 18px;font-size:18px;font-weight:800;background:var(--amber);color:var(--dark);min-height:52px}
+.btn.sec{background:rgba(255,255,255,.16);color:var(--ink)}.btn:disabled{opacity:.4}.w{width:100%}
+.row{display:flex;gap:10px;margin-top:14px}.row .btn{flex:1}
+.hero{text-align:center;padding:8vh 0 10px}.yr{font-size:clamp(84px,27vw,170px);font-weight:900;line-height:1;letter-spacing:-.04em;color:var(--amber);text-shadow:0 0 44px rgba(255,190,70,.5)}.yr span{display:inline-block}
+h1{font-size:31px;margin:8px 0;font-weight:900;line-height:1.2}h2{font-size:25px;margin:0 0 4px;font-weight:900;line-height:1.3}
+.sub{color:var(--mute);font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.tp{border:0;border-radius:20px;padding:16px 12px;color:#fff;text-align:left;min-height:138px;position:relative;font-size:17px;font-weight:800;line-height:1.3}
+.tp i{font-style:normal;display:block;font-size:42px;line-height:1.15}.tp small{display:block;font-weight:600;font-size:14px;margin-top:2px}
+.tp em{position:absolute;right:10px;top:10px;font-style:normal;background:#fff;color:#12312b;border-radius:20px;font-size:13px;padding:2px 10px}
+.box{background:rgba(12,16,48,.72);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:18px;margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.ch{border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:var(--ink);border-radius:14px;padding:9px 13px;font-size:17px;font-weight:700;min-height:46px;text-align:left}
+textarea{width:100%;min-height:130px;border:0;border-radius:14px;padding:14px;font:inherit;background:var(--card);color:var(--dark);margin-top:12px}
+.tip{min-height:26px;margin-top:8px;font-weight:700;font-size:16px;color:var(--teal)}.tip.bad{color:#ffc0b0}
+.mic.on{background:var(--coral);animation:pulse 1s infinite}@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(255,138,114,.25)}}
+#show{position:fixed;inset:0;z-index:50;background:#000;display:none}#show.on{display:block}#cv{width:100%;height:100%;display:block}
+.sb{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;display:flex;gap:8px}.sb .btn{min-height:44px;padding:8px 14px;font-size:15px;background:rgba(0,0,0,.5);color:#fff}
+.line{border-bottom:1px solid rgba(255,255,255,.15);padding:10px 0}
+.subok{display:none;background:var(--teal);color:#12312b;border-radius:12px;padding:11px 14px;margin-top:10px;font-weight:700;font-size:15px;text-align:center}
+.msg{text-align:center;min-height:24px;margin-top:8px;font-weight:700;color:var(--teal)}
+@media (prefers-reduced-motion:reduce){.mic.on{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="wrap" id="app"></div>
+<div id="show" role="dialog" aria-label="연말 결산 쇼"><canvas id="cv"></canvas><div class="sb"><button class="btn" id="snd">🔊 소리 켜짐</button><button class="btn" id="cls">닫기</button></div></div>
+<script src="submit.js"></script>
+<script>
+(function(){
+var K='brian-yearend-v1',S={a:{},v:{},seen:0,mute:0};try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var CALM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function an(el,fr,o){if(el&&!CALM)el.animate(fr,Object.assign({duration:550,easing:'cubic-bezier(.2,.9,.3,1.2)',fill:'backwards'},o||{}))}
+var NEED=3;
+/* id, emoji, korean, english title, question, colors, particle, starters */
+var T=[
+{id:'hi',e:'🌟',ko:'올해 최고의 순간',en:'MY HIGHLIGHT',q:'What was the highlight of your year?',c:['#e0671f','#8a1f5c'],p:'star',s:['The highlight of my year was ','It was special because ','I felt ']},
+{id:'new',e:'🚀',ko:'처음 해 본 것',en:'FIRST TIME',q:'What did you try for the first time this year?',c:['#1b7f9c','#1f2a7a'],p:'up',s:['This year I tried -ing ','It turned out better than ','At first it was hard, but ']},
+{id:'pr',e:'🏆',ko:'가장 자랑스러운 것',en:'MY BIGGEST WIN',q:'What are you most proud of?',c:['#a87410','#7c2f1b'],p:'gold',s:['I am proud of -ing ','My biggest win was ','I almost gave up, but ']},
+{id:'hd',e:'⛰️',ko:'힘들었지만 배운 것',en:'WHAT I LEARNED',q:'What was hard, and what did you learn?',c:['#2f6b5a','#1c2f5c'],p:'rain',s:['The hardest thing was ','I learned that ','I ended up -ing ']},
+{id:'th',e:'💌',ko:'고마운 사람',en:'THANK YOU',q:'Who do you want to thank this year?',c:['#c23a63','#5b2380'],p:'heart',s:['I want to thank ','They helped me ','Because of them, I ']},
+{id:'pt',e:'🎄',ko:'연말에 할 것',en:'YEAR-END PLANS',q:'What are you doing at the end of the year?',c:['#1f7a48','#14365a'],p:'snow',s:['At the end of the year, I am going to ','I will spend time with ','I want to eat ']},
+{id:'ny',e:'🎯',ko:'새해 다짐',en:"NEW YEAR'S RESOLUTION",q:'What is your goal for 2027? What is the first step?',c:['#4a3bc4','#a32a7a'],p:'star',s:['My goal for 2027 is to ','My first step is ','I am looking forward to ']}];
+function done(){return T.filter(function(t){return (S.a[t.id]||'').trim()})}
+var BAD=[[/tr(y|ied) to \w+ing\b/i,'tried to making (✕) → tried making'],[/\btryed\b/i,'tryed → tried'],[/didn'?t \w+ed\b/i,"didn't worked (✕) → didn't work"],[/ended up to\b/i,'ended up to (✕) → ended up + -ing'],[/\bwent (busan|seoul|jeju|japan|suwon|korea|italy)\b/i,'went Busan (✕) → went to Busan'],[/forward to (go|see|meet|start|make|travel|learn|do|be)\b/i,'look forward to 뒤에는 -ing: looking forward to going'],[/proud of (finish|make|learn|do|get|win)\b/i,'proud of 뒤에는 -ing: proud of finishing'],[/-ing\b/,'-ing 자리에 동사를 넣어 주세요: tried making'],[/\bi am go(ing)? \w+ing\b/i,'I am going to + 동사원형']];
+
+/* ---- particles shared by the page background and the show ---- */
+function mk(n){var a=[];for(var i=0;i<n;i++)a.push({x:Math.random(),y:Math.random(),z:.3+Math.random()*.7,r:Math.random()*6.28});return a}
+function amb(g,w,h,ps,kind,t){ps.forEach(function(p){var x=p.x*w,y,s=p.z;g.globalAlpha=.25+.6*p.z;
+ if(kind==='snow'){y=(p.y*h+t*50*s)%h;g.fillStyle='#fff';g.beginPath();g.arc((x+Math.sin(t+p.r)*20+w)%w,y,1.5+4*s,0,6.29);g.fill()}
+ else if(kind==='rain'){y=(p.y*h+t*420*s)%h;g.strokeStyle='#bfe6ff';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x-3,y+22*s);g.stroke()}
+ else if(kind==='up'){y=h-(p.y*h+t*300*s)%h;g.fillStyle='#bff3ff';g.fillRect(x,y,3,26*s)}
+ else if(kind==='heart'){y=h-(p.y*h+t*70*s)%h;g.fillStyle='#ffc2d4';g.font=Math.round(14+24*s)+'px sans-serif';g.fillText('♥',x+Math.sin(t*1.5+p.r)*16,y)}
+ else if(kind==='gold'){y=(p.y*h+t*90*s)%h;g.save();g.translate(x,y);g.rotate(t*2+p.r);g.fillStyle=p.z>.6?'#ffd978':'#fff2c4';g.fillRect(-5*s,-3*s,10*s,6*s*Math.abs(Math.cos(t*3+p.r))+1);g.restore()}
+ else{g.globalAlpha=(.3+.7*Math.abs(Math.sin(t*1.4+p.r)))*p.z;g.fillStyle='#fff7d6';g.beginPath();g.arc(x,p.y*h,1+2.4*s,0,6.29);g.fill()}});g.globalAlpha=1}
+var FW=['#ffc94d','#54e3cb','#ff8a72','#fffaf0','#a99bff','#ff7fb8'];
+function boomer(){var P=[];return {add:function(x,y,n,v){var c=FW[Math.floor(Math.random()*6)];for(var i=0;i<n;i++){var a=i/n*6.283,q=v*(.55+Math.random()*.5);P.push({x:x,y:y,vx:Math.cos(a)*q,vy:Math.sin(a)*q,l:1,c:Math.random()<.2?'#fff':c})}},
+ draw:function(g,dt){P=P.filter(function(p){p.vx*=.975;p.vy=p.vy*.975+70*dt;var ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt*.62;if(p.l<=0)return false;g.globalAlpha=Math.min(1,p.l*1.6);g.strokeStyle=p.c;g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(ox-p.vx*.035,oy-p.vy*.035);g.lineTo(p.x,p.y);g.stroke();return true});g.globalAlpha=1}}}
+function fit(c){var d=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}var g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return {g:g,w:w,h:h}}
+
+/* page background: night sky, snow and slow fireworks */
+var PS=mk(70),SN=mk(34),bf=boomer(),bl=0,nf=.6,playing=false;
+(function bg(ms){var t=ms/1000,f=fit($('sky')),g=f.g,G=g.createLinearGradient(0,0,0,f.h);G.addColorStop(0,'#0c1030');G.addColorStop(1,'#3b2166');g.fillStyle=G;g.fillRect(0,0,f.w,f.h);amb(g,f.w,f.h,PS,'star',CALM?1:t);if(CALM)return;
+ if(!playing&&!document.hidden){amb(g,f.w,f.h,SN,'snow',t);var dt=Math.min(.05,t-bl);if(t>nf){bf.add(f.w*(.12+.76*Math.random()),f.h*(.08+.3*Math.random()),40,190);nf=t+1.7+Math.random()*1.6}bf.draw(g,dt)}bl=t;requestAnimationFrame(bg)})(0);
+if(CALM)addEventListener('resize',function(){var f=fit($('sky'));f.g.fillStyle='#1b1746';f.g.fillRect(0,0,f.w,f.h)});
+
+/* ---- pages ---- */
+function home(first){stopMic();var d=done();
+ $('app').innerHTML=(first?'<div class="hero"><div class="yr">'+'2026'.split('').map(function(c){return '<span>'+c+'</span>'}).join('')+'</div><h1>My Year-End Show</h1><div class="sub">수업 때 한 연말 이야기를 영어로 남기면<br>나만의 영상으로 만들어져요</div></div>':'')
+ +'<div class="box"><h2>이야기 '+NEED+'개를 고르세요</h2><div class="sub">수업 때 말한 것부터 골라요. <b style="color:var(--amber)">써도 되고, 말해도 돼요.</b> 한 장면에 두세 문장이면 충분해요.</div></div><div class="grid">'
+ +T.map(function(t){var a=(S.a[t.id]||'').trim();return '<button class="tp" data-t="'+t.id+'" style="background:linear-gradient(140deg,'+t.c[0]+','+t.c[1]+')"><i>'+t.e+'</i>'+t.ko+'<small>'+esc(t.en)+'</small>'+(a?'<em>✓ 완성</em>':'')+'</button>'}).join('')
+ +'</div><button class="btn w" id="play" style="margin-top:18px"'+(d.length<NEED?' disabled':'')+'>'+(d.length<NEED?'🎬 '+(NEED-d.length)+'개 더 하면 쇼가 열려요':'🎬 내 연말 결산 쇼 보기')+'</button>'+(d.length>=NEED&&S.seen?'<button class="btn sec w" id="end" style="margin-top:10px">선생님께 제출하러 가기 →</button>':'');
+ [].forEach.call(document.querySelectorAll('.yr span'),function(e,i){an(e,[{transform:'translateY(-60vh) rotate('+(i%2?50:-50)+'deg)',opacity:0},{transform:'translateY(12px) scale(1.15,.8)',opacity:1,offset:.7},{transform:'none',opacity:1}],{delay:i*170,duration:900,easing:'ease-in'})});
+ [].forEach.call(document.querySelectorAll('.tp'),function(e,i){an(e,[{transform:'translateY(60px) rotate('+(i%2?6:-6)+'deg) scale(.8)',opacity:0},{transform:'none',opacity:1}],{delay:(first?700:0)+i*80});an(e.querySelector('i'),[{transform:'none'},{transform:'translateY(-7px) rotate(-8deg)'},{transform:'none'}],{delay:1400+i*230,duration:1800,iterations:Infinity,easing:'ease-in-out',fill:'none'});e.onclick=function(){edit(e.dataset.t)}});
+ $('play').onclick=show;var n=$('end');if(n)n.onclick=finish;if(!first)scrollTo(0,0)}
+
+var rec=null;function stopMic(){if(rec){try{rec.onend=null;rec.stop()}catch(e){}rec=null}}
+function edit(id){var t=T.filter(function(x){return x.id===id})[0],SR=window.SpeechRecognition||window.webkitSpeechRecognition;stopMic();
+ $('app').innerHTML='<div class="box" id="ed" style="background:linear-gradient(140deg,'+t.c[0]+','+t.c[1]+')"><div style="font-size:64px;line-height:1.1" id="em">'+t.e+'</div><div class="sub" style="color:#fff">'+t.ko+'</div><h2>'+esc(t.q)+'</h2><button class="btn sec" id="ask" style="margin-top:8px;min-height:44px;padding:8px 14px;font-size:16px">🔊 질문 듣기</button></div><div class="box"><b>막히면 눌러서 시작해요</b><div class="chips">'+t.s.map(function(s){return '<button class="ch" data-s="'+esc(s)+'">'+esc(s)+'…</button>'}).join('')+'</div><textarea id="tx" aria-label="내 이야기" placeholder="여기에 쓰거나, 아래 버튼을 누르고 말해 보세요"></textarea><div class="tip" id="tip"></div><button class="btn w mic" id="mic" style="background:var(--teal)">🎙️ 영어로 말하기</button><div class="sub" style="margin-top:8px;font-size:14px">스픽 앱에서 말한 문장을 여기에 옮겨 적어도 돼요.</div></div><div class="row"><button class="btn sec" id="bk">← 목록</button><button class="btn" id="ok">장면 완성 ✓</button></div>';
+ an($('ed'),[{transform:'scale(.85) translateY(40px)',opacity:0},{transform:'none',opacity:1}]);an($('em'),[{transform:'scale(0) rotate(-180deg)'},{transform:'none'}],{duration:800,delay:150});
+ var x=$('tx');x.value=S.a[id]||'';
+ function chk(){var v=x.value,b=BAD.filter(function(z){return z[0].test(v)})[0],n=(v.match(/[A-Za-z']+/g)||[]).length;$('tip').className='tip'+(b?' bad':'');$('tip').textContent=b?'💡 '+b[1]:n>=18?'🔥 아주 좋아요!':n>=8?'좋아요! because나 but으로 한 문장 더?':'';$('ok').disabled=n<4}
+ x.oninput=function(){S.a[id]=x.value;save();chk()};chk();
+ [].forEach.call(document.querySelectorAll('[data-s]'),function(b){b.onclick=function(){x.value=(x.value.trim()?x.value.trim().replace(/([^.!?])$/,'$1.')+' ':'')+b.dataset.s;x.oninput();x.focus();x.setSelectionRange(x.value.length,x.value.length)}});
+ $('ask').onclick=function(){say(t.q)};$('bk').onclick=function(){home()};$('ok').onclick=function(){home()};
+ $('mic').onclick=function(){
+  if(!SR){$('tip').className='tip bad';$('tip').textContent='이 브라우저는 바로 말하기가 안 돼요. 키보드의 🎤 버튼을 누르고 말해 보세요.';x.focus();return}
+  if(rec){rec.stop();return}
+  try{speechSynthesis.cancel()}catch(e){}
+  var base=x.value.trim(),r=rec=new SR(),err='';r.lang='en-US';r.interimResults=true;r.continuous=true;
+  r.onresult=function(e){var s='';for(var i=0;i<e.results.length;i++)s+=e.results[i][0].transcript+' ';s=s.trim().replace(/\s+/g,' ');if(s)s=s.charAt(0).toUpperCase()+s.slice(1);x.value=(base?base+' ':'')+s;S.v[id]=1;x.oninput()};
+  r.onerror=function(e){err=e.error==='not-allowed'||e.error==='service-not-allowed'?'마이크를 허용해 주세요. 안 되면 키보드의 🎤 버튼으로 말할 수 있어요.':e.error==='no-speech'?'소리가 안 들렸어요. 한 번 더 말해 볼까요?':'말하기가 잘 안 됐어요. 키보드의 🎤 버튼이나 글로 적어도 돼요.'};
+  r.onend=function(){rec=null;var m=$('mic');if(!m)return;m.classList.remove('on');m.textContent='🎙️ 이어서 말하기';if(x.value.trim()&&!/[.!?]$/.test(x.value.trim())){x.value=x.value.trim()+'.';x.oninput()}if(err){$('tip').className='tip bad';$('tip').textContent=err}};
+  try{r.start();$('mic').classList.add('on');$('mic').textContent='■ 듣고 있어요 · 누르면 끝나요'}catch(e){rec=null}};
+ scrollTo(0,0)}
+
+function voice(){try{var V=speechSynthesis.getVoices().filter(function(v){return /^en/i.test(v.lang)});return V.filter(function(v){return /Ava|Samantha|Aria|Jenny|Google US/i.test(v.name)})[0]||V.filter(function(v){return /US/.test(v.lang)})[0]||null}catch(e){return null}}
+function say(s){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(s);u.lang='en-US';var v=voice();if(v)u.voice=v;u.rate=.92;speechSynthesis.speak(u)}catch(e){}}
+
+/* ---- the show ---- */
+var tok=0;
+function back(x){x=x<0?0:x>1?1:x;return x<=0?0:1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2)}
+function cl(x){return x<0?0:x>1?1:x}
+var FF='-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+function show(){var d=done();if(d.length<NEED)return;stopMic();var my=++tok,cv=$('cv'),fw=boomer(),ps=mk(80);playing=true;$('show').classList.add('on');document.body.style.overflow='hidden';
+ var SC=[{k:'open',d:3.8}];d.forEach(function(t){
+  /* long answers are shown a few words at a time, so nothing is cut off */
+  var ws=S.a[t.id].trim().split(/\s+/),pg=[],cur=[];ws.forEach(function(w,i){cur.push(w);if((/[.!?]$/.test(w)&&cur.length>=3)||cur.length>=14||i===ws.length-1){pg.push(cur);cur=[]}});
+  var at=1.5;pg=pg.map(function(p){var len=Math.max(2.6,p.length*.42+1.3),o={w:p,at:at,len:len};at+=len;return o});SC.push({k:'t',t:t,pg:pg,d:at+.3})});SC.push({k:'end',d:13});
+ var i=0,st=null,last=0,spoke=false,cd=-1,nb=0;
+ function snd(){$('snd').textContent=S.mute?'🔇 소리 꺼짐':'🔊 소리 켜짐'}snd();
+ $('snd').onclick=function(){S.mute=S.mute?0:1;save();snd();if(S.mute)try{speechSynthesis.cancel()}catch(e){}};
+ $('cls').onclick=function(){quit(i===SC.length-1)};
+ function quit(ok){if(my!==tok)return;tok++;playing=false;try{speechSynthesis.cancel()}catch(e){}$('show').classList.remove('on');document.body.style.overflow='';if(ok){S.seen=1;save();finish()}else home()}
+ function txt(g,s,x,y,sz,c,sc,rot,al,mx){if(al<=0||sc<=0)return;g.save();g.globalAlpha=cl(al);g.translate(x,y);g.rotate(rot||0);g.font='900 '+sz+'px '+FF;var m=mx?Math.min(1,mx/Math.max(1,g.measureText(s).width)):1;g.scale(sc*m,sc*m);g.textAlign='center';g.textBaseline='middle';g.fillStyle=c;g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=14;g.fillText(s,0,0);g.restore()}
+ function bgc(g,w,h,a,b,t){var A=t*.35,G=g.createLinearGradient(w/2-Math.cos(A)*w,h/2-Math.sin(A)*h,w/2+Math.cos(A)*w,h/2+Math.sin(A)*h);G.addColorStop(0,a);G.addColorStop(1,b);g.fillStyle=G;g.fillRect(0,0,w,h)}
+ function rays(g,x,y,R,t,c){g.save();g.translate(x,y);g.rotate(t*.25);g.globalAlpha=.13;g.fillStyle=c;for(var q=0;q<12;q++){g.rotate(6.283/12);g.beginPath();g.moveTo(0,0);g.lineTo(R,-R*.12);g.lineTo(R,R*.12);g.fill()}g.restore()}
+ function caption(g,w,h,p,t){var u=Math.max(26,Math.min(w*.078,h*.062,54)),q=t-p.at,al=Math.min(1,(p.len-q)*4);g.font='900 '+u+'px '+FF;var rows=[[]],rw=0,sp=u*.3,max=w*.88;p.w.forEach(function(x){var m=g.measureText(x).width;if(rw&&rw+m>max){rows.push([]);rw=0}rows[rows.length-1].push([x,m]);rw+=m+sp});
+  var y=h*.66-(rows.length-1)*u*.65,n=0;rows.forEach(function(r){var tw=r.reduce(function(a,b){return a+b[1]+sp},-sp),x=w/2-tw/2;r.forEach(function(b){var k=(q-n*.13)/.42,e=back(k);txt(g,b[0],x+b[1]/2,y+(1-e)*u*1.6,u,cl(k)<1?'#ffe08a':'#fff',.4+.6*e,(1-e)*(n%2?.5:-.5),Math.min(cl(k*2),al),max);x+=b[1]+sp;n++});y+=u*1.32})}
+ function frame(ms){if(my!==tok)return;var now=ms/1000;if(st===null)st=now;var dt=Math.min(.05,now-(last||now));last=now;var s=SC[i],t=now-st,f=fit(cv),g=f.g,w=f.w,h=f.h,U=Math.min(w,h),mt=CALM?.6:t;
+  if(t>=s.d&&i<SC.length-1&&!(s.k==='t'&&!S.mute&&window.speechSynthesis&&speechSynthesis.speaking&&t<s.d+5)){i++;st=now;spoke=false;s=SC[i];t=0;mt=CALM?.6:0}
+  if(s.k==='open'){bgc(g,w,h,'#1a1450','#7a2a6a',mt);amb(g,w,h,ps,'star',mt);rays(g,w/2,h*.42,Math.max(w,h),mt,'#ffd978');'2026'.split('').forEach(function(c,k){var e=back((t-.15*k)/.6);txt(g,c,w/2+(k-1.5)*U*.21,h*.42-(1-e)*h*.6,U*.36,'#ffc94d',1,(1-e)*2,1)});txt(g,"BRIAN'S YEAR",w/2,h*.62,U*.09,'#fff',3-2*back((t-1.1)/.5),0,cl((t-1.1)*4),w*.9);txt(g,d.length+' scenes · in my own words',w/2,h*.7,U*.045,'#ffe9c2',1,0,cl((t-1.8)*2),w*.9)}
+  else if(s.k==='t'){var T0=s.t;bgc(g,w,h,T0.c[0],T0.c[1],mt);rays(g,w/2,h*.3,Math.max(w,h),mt,'#fff');amb(g,w,h,ps,T0.p,mt);
+   var e=back(t/.7),pl=CALM?0:Math.sin(t*2.4)*.05;for(var r=0;r<3&&!CALM;r++){var rp=(t*.55+r/3)%1;g.globalAlpha=(1-rp)*.4;g.strokeStyle='#fff';g.lineWidth=4*(1-rp)+1;g.beginPath();g.arc(w/2,h*.3,U*(.12+rp*.32),0,6.29);g.stroke()}g.globalAlpha=1;
+   txt(g,T0.e,w/2,h*.3-(1-e)*h*.4,U*.27,'#000',e+pl,(1-e)*-3+pl,1);txt(g,T0.en,w/2,h*.47,U*.085,'#ffe08a',2.5-1.5*back((t-.45)/.45),0,cl((t-.45)*4),w*.9);
+   s.pg.forEach(function(p){if(t>=p.at&&t<p.at+p.len)caption(g,w,h,p,t)});
+   if(!spoke&&t>1.4){spoke=true;if(!S.mute)say(S.a[T0.id])}
+   var W=cl(t/.45);if(W<1&&!CALM){g.fillStyle=T0.c[1];g.save();g.translate(w*W*1.5,0);g.transform(1,0,-.3,1,0,0);g.fillRect(0,0,w*2,h);g.restore()}}
+  else{bgc(g,w,h,'#0c1030','#3b2166',0);amb(g,w,h,ps,'star',mt);
+   if(t<5.2){var c=5-Math.floor(t),lt=t%1;if(c>0){for(var z=0;z<2&&!CALM;z++){g.globalAlpha=1-lt;g.strokeStyle=FW[(c+z)%6];g.lineWidth=10*(1-lt)+1;g.beginPath();g.arc(w/2,h*.45,U*(.2+lt*(.3+z*.2)),0,6.29);g.stroke()}g.globalAlpha=1;txt(g,String(c),w/2,h*.45,U*.5,FW[c%6],CALM?1:2.2-1.2*back(lt/.35),0,Math.min(1,lt*8,(1-lt)*6+.15));txt(g,'GOODBYE 2026',w/2,h*.8,U*.06,'#c3c9e6',1,0,1,w*.9)}}
+   else{var q=t-5;if(!CALM&&t>nb){fw.add(w*(.1+.8*Math.random()),h*(.08+.38*Math.random()),60,U*.75);nb=t+.28+Math.random()*.3}fw.draw(g,dt);var ro=CALM?1:cl((q-.7)/.9);ro=1-Math.pow(1-ro,3);var sz=U*.34,by=h*.46;g.font='900 '+sz+'px '+FF;var w1=g.measureText('202').width,w2=g.measureText('7').width,gp=sz*.04,x0=w/2-(w1+w2+gp)/2;txt(g,'202',x0+w1/2,by,sz,'#ffc94d',back(q/.5),0,1);g.save();g.beginPath();g.rect(0,by-sz*.56,w,sz*1.12);g.clip();var dx=x0+w1+gp+w2/2;txt(g,'6',dx,by-sz*1.15*ro,sz,'#ffc94d',1,0,cl(q*4));txt(g,'7',dx,by+sz*1.15*(1-ro),sz,'#54e3cb',1,0,1);g.restore();
+    txt(g,'HAPPY NEW YEAR',w/2,h*.65,U*.095,'#fff',2.6-1.6*back((q-1.6)/.5),0,cl((q-1.6)*4),w*.92);txt(g,'Great job this year, Brian!',w/2,h*.73,U*.05,'#ffe9c2',1,0,cl((q-2.4)*2),w*.9)}
+   if(t>s.d){quit(true);return}}
+  requestAnimationFrame(frame)}
+ requestAnimationFrame(frame)}
+
+function finish(){var d=done();
+ $('app').innerHTML='<div class="hero" style="padding-top:20px"><div style="font-size:76px;line-height:1.1" id="tr">🎆</div><h1>멋진 한 해였어요!</h1><div class="sub">이제 Hailey에게 보내면 끝이에요</div></div><div class="box">'+d.map(function(t){return '<div class="line"><b>'+t.e+' '+t.ko+'</b><div>'+esc(S.a[t.id])+'</div></div>'}).join('')+'</div><button class="btn w" id="send" style="margin-top:14px">선생님께 제출</button><div class="subok" id="subok"></div><div class="msg" id="msg"></div><div class="row"><button class="btn sec" id="ed2">✏️ 고치기</button><button class="btn sec" id="ag">🎬 다시 보기</button></div>';
+ an($('tr'),[{transform:'scale(0) rotate(-120deg)'},{transform:'none'}],{duration:900});
+ FM.bind($('send'),$('msg'),$('subok'),function(){return [d.length+'개 이야기 완성',d.map(function(t){return '['+t.ko+(S.v[t.id]?' · 말하기':'')+'] '+t.q+'\n→ '+S.a[t.id].trim().slice(0,380)}).join('\n\n')]});
+ $('ed2').onclick=function(){home()};$('ag').onclick=show;scrollTo(0,0)}
+home(true);
+})();
+</script>
+</body>
+</html>

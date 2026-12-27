@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>December Final Test · 12월 파이널 테스트 (Brian)</title>
+<style>
+:root{--bg:#1a1030;--bg2:#3a1c4f;--ink:#fff7ea;--mute:#cdbfdc;--amber:#ffc24b;--teal:#4fe0c4;--coral:#ff8a72;--card:#fffaf0;--dark:#2a1a3e}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,var(--bg),var(--bg2)) fixed;color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:18px;line-height:1.5;word-break:keep-all;min-height:100vh;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px 60px}
+.eb{font-size:12px;letter-spacing:.16em;color:var(--amber);font-weight:800}
+h1{font-size:34px;line-height:1.15;margin:6px 0;font-weight:900}
+.sub{color:var(--mute);font-size:15px}
+.box{background:rgba(255,255,255,.09);border-radius:20px;padding:20px;margin-top:14px}
+.btn{border:0;border-radius:14px;padding:14px 18px;font-size:18px;font-weight:800;background:var(--amber);color:var(--dark);min-height:52px}
+.btn.sec{background:rgba(255,255,255,.15);color:var(--ink)}.btn:disabled{opacity:.4}.w{width:100%}
+.row{display:flex;gap:10px;margin-top:16px}.row .btn{flex:1}
+.map{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.map div{background:rgba(255,255,255,.09);border-radius:14px;padding:10px 6px;text-align:center;font-size:14px}.map b{display:block;font-size:24px;color:var(--amber);line-height:1.2}
+.hero{text-align:center;padding:22px 0 4px}.hero .em{font-size:78px;line-height:1.1;display:inline-block}
+.hero h1 span{display:inline-block}
+.top{display:flex;align-items:center;gap:12px;font-weight:800;font-size:15px}
+.track{flex:1;height:12px;border-radius:7px;background:rgba(255,255,255,.15);overflow:hidden}.track i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--coral),var(--amber));transform-origin:0 50%;transition:transform .5s cubic-bezier(.2,.9,.3,1)}
+.part{color:var(--teal);font-weight:800;font-size:15px;margin-top:16px}
+.qt{font-size:25px;font-weight:800;line-height:1.35;margin:6px 0 2px}.qt u{text-decoration:none;border-bottom:4px solid var(--amber);padding:0 18px}
+.ko{color:var(--mute);font-size:16px}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opt{border:3px solid transparent;background:var(--card);color:var(--dark);border-radius:16px;padding:14px 16px;font-size:20px;font-weight:700;text-align:left}
+.opt.on{border-color:var(--amber);background:#ffe9b8}
+input[type=text],textarea{width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-size:20px;background:var(--card);color:var(--dark);margin-top:14px}
+textarea{min-height:130px;font-size:18px}
+.slot{min-height:72px;border:3px dashed var(--amber);border-radius:16px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;min-height:56px}
+.pc{border:0;background:var(--card);color:var(--dark);border-radius:12px;padding:10px 14px;font-size:19px;font-weight:800;box-shadow:0 4px 0 #d8cdb4;min-height:46px}.pc.used{visibility:hidden}
+.score{font-size:76px;font-weight:900;color:var(--amber);text-align:center;line-height:1.1}
+.pr{display:flex;align-items:center;gap:10px;margin-top:9px;font-size:15px}.pr span{width:84px}.pr b{width:52px;text-align:right}
+.wr{border-bottom:1px solid rgba(255,255,255,.15);padding:10px 0;font-size:16px}.wr b{color:var(--teal)}.wr s{color:var(--coral)}
+.subok{display:none;background:var(--teal);color:#12312b;border-radius:12px;padding:11px 14px;margin-top:10px;font-weight:700;font-size:15px;text-align:center}
+.msg{text-align:center;min-height:24px;margin-top:8px;font-weight:700;color:var(--teal)}
+@media(max-width:480px){h1{font-size:29px}.qt{font-size:22px}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="wrap" id="app"></div>
+<script src="submit.js"></script>
+<script>
+(function(){
+var K='brian-decfinal-v1',S={on:0,i:0,a:{},done:0,t0:0,sec:0};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shuf(a,s){a=a.slice();for(var i=a.length-1;i>0;i--){s=(s*9301+49297)%233280;var j=Math.floor(s/233280*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+var CALM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function an(el,fr,o){if(!el||CALM)return;el.animate(fr,Object.assign({duration:450,easing:'cubic-bezier(.2,.9,.3,1.2)',fill:'backwards'},o||{}))}
+var cv=$('fx'),cx=cv.getContext('2d'),P=[],run=false,COL=['#ffc24b','#4fe0c4','#ff8a72','#fffaf0','#a99bff'];
+function burst(x,y,n,pw){if(CALM)return;for(var i=0;i<n;i++){var a=Math.random()*6.283,v=(.4+Math.random())*pw;P.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-pw*.5,r:4+Math.random()*7,c:COL[i%5],a:Math.random()*6,s:(Math.random()-.5)*.3,l:1})}if(!run){run=true;cv.width=innerWidth;cv.height=innerHeight;requestAnimationFrame(tick)}}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);P=P.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.28;p.vx*=.985;p.a+=p.s;p.l-=.013;if(p.l<=0)return false;cx.save();cx.globalAlpha=Math.min(1,p.l*2);cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6);cx.restore();return true});if(P.length)requestAnimationFrame(tick);else{run=false;cx.clearRect(0,0,cv.width,cv.height)}}
+
+/* c: choose [q, options (first is right), why]  t: type [q, base verb, answers]  o: order [ko, pieces]  w: writing (teacher checks) */
+var PT=[
+{n:'단어',k:'c',d:'뜻에 맞는 단어를 고르세요',q:[
+ ['시행착오',['trial and error','rough draft','first step'],'12/5 해봄경제'],
+ ['맨 처음부터',['from scratch','step by step','by hand'],'12/5 해봄경제'],
+ ['망설이다',['hesitate','improve','launch'],'12/5 해봄경제'],
+ ['혹시 몰라서',['just in case','on my own','instead of'],'12/12 저장인류'],
+ ['쌓이다',['pile up','clear out','sort out'],'12/12 저장인류'],
+ ['활용하다',['make use of','run out of','go back to'],'12/12 저장인류'],
+ ['초안',['rough draft','final decision','personal touch'],'12/21 휴먼엣지'],
+ ['돋보이다',['stand out','rely on','speed up'],'12/21 휴먼엣지'],
+ ['~을 책임지다',['take responsibility for','have an eye for','look forward to'],'12/21 휴먼엣지'],
+ ['새해 다짐',["New Year's resolution",'my biggest win','highlight'],'12/27 My 2026']]},
+{n:'과거동사',k:'t',d:'괄호 안 동사를 과거형으로 쓰세요',q:[
+ ['I ___ the blue poster, not the red one.','choose',['chose']],
+ ['She ___ the first idea by hand.','draw',['drew']],
+ ['We ___ a small website last month.','build',['built']],
+ ['I ___ to save my file yesterday.','forget',['forgot']],
+ ['He ___ an old photo in the folder.','find',['found']],
+ ['I ___ a screenshot last night.','take',['took']],
+ ['It was hard, but I ___ going.','keep',['kept']],
+ ['My English ___ a lot this year.','grow',['grew']],
+ ['I ___ a lamp for my room.','make',['made']],
+ ['I almost ___ up, but I finished it.','give',['gave']]]},
+{n:'구문',k:'c',d:'빈칸에 맞는 말을 고르세요',q:[
+ ['This year I tried ___ a logo for a friend.',['designing','to designing','designed'],'try + 동사-ing = 한번 해 보다'],
+ ['It turned out ___ than I expected.',['better','good','best'],'better than = ~보다 더 좋게'],
+ ["I bought the book, but I ___ it yet.",["haven't read","didn't reading","haven't reading"],"haven't + p.p. + yet"],
+ ['I ended up ___ all night.',['working','to work','worked'],'end up + 동사-ing'],
+ ['I keep ___ videos, but I never watch them.',['saving','save','to save'],'keep + 동사-ing'],
+ ['Instead of ___ everything, I use one thing right away.',['saving','save','to save'],'instead of + 동사-ing'],
+ ['I let AI ___ my spelling.',['check','to check','checking'],'let A + 동사원형'],
+ ["AI can make ideas fast, but it can't ___ my taste.",['understand','understands','to understand'],"can't + 동사원형"],
+ ['I am good at ___ colors.',['choosing','choose','to choose'],'be good at + 동사-ing'],
+ ['We went ___ last weekend.',['to Busan','Busan','at Busan'],'go to + 장소']]},
+{n:'어순',k:'o',d:'조각을 눌러 문장을 만드세요',q:[
+ ['그 영상을 저장했는데 아직 안 봤어요.',['I saved the video,',"but I haven't",'watched it','yet.']],
+ ['내가 예상한 것보다 더 좋게 됐어요.',['It turned out','better','than','I expected.']],
+ ['AI는 초안을 만들 수 있지만 가장 좋은 것은 못 골라요.',['AI can make','a rough draft,',"but it can't choose",'the best one.']],
+ ['나는 결국 내 실수에서 더 많이 배웠어요.',['I ended up','learning more','from','my mistakes.']],
+ ['올해를 돌아보면, 내 작업이 자랑스러워요.',['When I look back','on this year,','I am proud of','my work.']]]},
+{n:'문장 고치기',k:'c',d:'맞는 문장을 고르세요',q:[
+ ['공모전에 출품해 봤어요.',['I tried entering a contest.','I tried to entering a contest.','I tryed entering a contest.'],'try + -ing, 과거형은 tried'],
+ ['아직 파일을 안 지웠어요.',["I haven't deleted the files yet.","I didn't deleted the files yet.","I haven't delete the files yet."],"haven't + deleted (p.p.)"],
+ ['최종본은 내가 고르게 해 주세요.',['Let me choose the final one.','Let me to choose the final one.','Let me choosing the final one.'],'let me + 동사원형'],
+ ['그만한 가치가 있었어요.',['It was worth it.','It was worth.','It did worth it.'],'뒤에 아무것도 없으면 worth it'],
+ ['내년이 기대돼요.',['I am looking forward to next year.','I am looking forward next year.','I look forward for next year.'],'look forward to']]},
+{n:'영작',k:'w',d:'영어로 쓰세요 · Hailey가 확인해요',q:[
+ ['What did you try for the first time this year? How did it turn out?','I tried -ing … · It turned out …'],
+ ["What is one thing you haven't finished yet? Why?","I haven't … yet because …"],
+ ['What will you let AI do next year? What will you do by hand?','I will let AI … , but I will … by hand.'],
+ ['My 2026 · 올해를 돌아보며 5문장 이상 쓰세요.','look back on · my biggest win · proud of · what I learned · looking forward to']]}];
+var L=[];PT.forEach(function(p,pi){p.q.forEach(function(q,qi){L.push({p:p,pi:pi,qi:qi,q:q,id:pi+'-'+qi})})});
+var AUTO=L.filter(function(x){return x.p.k!=='w'}).length;
+function norm(s){return String(s||'').trim().toLowerCase().replace(/[.,!?]+$/,'').replace(/\s+/g,' ')}
+function right(x){var a=S.a[x.id];return x.p.k==='c'?a===x.q[1][0]:x.p.k==='t'?x.q[2].indexOf(norm(a))>=0:x.p.k==='o'?!!a&&a.map(function(i){return x.q[1][i]}).join('|')===x.q[1].join('|'):false}
+function has(x){var a=S.a[x.id];return Array.isArray(a)?a.length===x.q[1].length:!!String(a||'').trim()}
+function ansOf(x){return x.p.k==='c'?x.q[1][0]:x.p.k==='t'?x.q[2][0]:x.q[1].join(' ')}
+function mine(x){var a=S.a[x.id];return x.p.k==='o'?(a||[]).map(function(i){return x.q[1][i]}).join(' '):String(a||'')}
+function clock(s){return Math.floor(s/60)+'분 '+(s%60)+'초'}
+
+function intro(){
+ $('app').innerHTML='<div class="hero"><span class="em">🏆</span><div class="eb">HAILEY ENGLISH LAB · DECEMBER FINAL</div><h1>'+'12월 파이널 테스트'.split('').map(function(c){return c===' '?' ':'<span>'+c+'</span>'}).join('')+'</h1><div class="sub">Brian · 12월에 배운 것 전부 · '+L.length+'문제 · 약 30분</div></div><div class="map">'+PT.map(function(p){return '<div><b>'+p.q.length+'</b>'+p.n+'</div>'}).join('')+'</div><div class="box">정답은 <b>다 풀고 나서</b> 한꺼번에 나와요. 모르면 넘어가도 괜찮아요. 중간에 나가도 답은 저장돼요.</div><button class="btn w" id="go" style="margin-top:16px">'+(S.on?'이어서 풀기 →':'시작하기 →')+'</button>';
+ an(document.querySelector('.em'),[{transform:'translateY(-140px) rotate(-40deg) scale(.3)',opacity:0},{transform:'none',opacity:1}],{duration:900});
+ [].forEach.call(document.querySelectorAll('h1 span'),function(e,i){an(e,[{transform:'translateY(50px) scale(.4) rotate(12deg)',opacity:0},{transform:'none',opacity:1}],{delay:350+i*70,duration:520})});
+ [].forEach.call(document.querySelectorAll('.map div'),function(e,i){an(e,[{transform:'scale(0)'},{transform:'none'}],{delay:900+i*90})});
+ $('go').onclick=function(){burst(innerWidth/2,innerHeight*.6,50,9);if(!S.t0)S.t0=Date.now();S.on=1;save();draw(1)}}
+
+var lastP=-1;
+function draw(dir){
+ if(S.i>=L.length)return check();
+ var x=L[S.i],p=x.p,h='<div class="top"><span>'+(S.i+1)+' / '+L.length+'</span><div class="track"><i></i></div></div><div id="card"><div class="part">PART '+(x.pi+1)+' · '+p.n+' '+(x.qi+1)+'/'+p.q.length+'</div><div class="ko">'+p.d+'</div><div class="box">';
+ if(p.k==='t')h+='<div class="qt">'+esc(x.q[0]).replace('___','<u>?</u>')+'</div><div class="ko">('+esc(x.q[1])+')</div><input type="text" id="in" aria-label="과거형" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="과거형">';
+ else if(p.k==='c')h+='<div class="qt">'+esc(x.q[0]).replace('___','<u>?</u>')+'</div><div class="opts">'+shuf(x.q[1],S.i*7+5).map(function(o){return '<button class="opt'+(S.a[x.id]===o?' on':'')+'" data-o="'+esc(o)+'">'+esc(o)+'</button>'}).join('')+'</div>';
+ else if(p.k==='o')h+='<div class="qt">'+esc(x.q[0])+'</div><div class="slot" id="slot"></div><div class="bank" id="bank"></div>';
+ else h+='<div class="qt">'+esc(x.q[0])+'</div><div class="ko">'+esc(x.q[1])+'</div><textarea id="in" aria-label="답" placeholder="영어로 쓰세요"></textarea>';
+ h+='</div></div><div class="row"><button class="btn sec" id="pv"'+(S.i?'':' disabled')+'>← 이전</button><button class="btn" id="nx"></button></div>';
+ $('app').innerHTML=h;
+ var bar=document.querySelector('.track i');bar.style.transform='scaleX('+(S.i/L.length)+')';requestAnimationFrame(function(){requestAnimationFrame(function(){bar.style.transform='scaleX('+((S.i+1)/L.length)+')'})});
+ function lab(){$('nx').textContent=S.i===L.length-1?'다 풀었어요 →':has(x)?'다음 →':'넘어가기 →'}
+ lab();
+ if(lastP!==x.pi&&x.qi===0)an(document.querySelector('.part'),[{transform:'scale(2.4)',opacity:0},{transform:'none',opacity:1}],{duration:600});lastP=x.pi;
+ an($('card'),[{transform:'translateX('+(dir||1)*70+'px) rotate('+(dir||1)*2+'deg)',opacity:0},{transform:'none',opacity:1}],{duration:380});
+ var inp=$('in');if(inp){inp.value=S.a[x.id]||'';inp.oninput=function(){S.a[x.id]=inp.value;save();lab()};if(p.k==='t')inp.onkeydown=function(e){if(e.key==='Enter'&&!e.isComposing)move(1)}}
+ [].forEach.call(document.querySelectorAll('.opt'),function(b,i){an(b,[{transform:'translateY(26px)',opacity:0},{transform:'none',opacity:1}],{delay:120+i*80});b.onclick=function(){S.a[x.id]=b.dataset.o;save();[].forEach.call(document.querySelectorAll('.opt'),function(z){z.classList.toggle('on',z===b)});an(b,[{transform:'scale(.94)'},{transform:'scale(1.03)'},{transform:'none'}],{duration:280});lab()}});
+ if(p.k==='o'){var ord=shuf(x.q[1].map(function(_,i){return i}),S.i*3+11);if(ord.every(function(v,i){return v===i}))ord.reverse();
+  (function paint(np){var c=S.a[x.id]||[];$('slot').innerHTML=c.map(function(i){return '<button class="pc" data-r="'+i+'">'+esc(x.q[1][i])+'</button>'}).join('')||'<span class="ko">여기에 문장이 만들어져요</span>';$('bank').innerHTML=ord.map(function(i){return '<button class="pc'+(c.indexOf(i)>=0?' used':'')+'" data-k="'+i+'">'+esc(x.q[1][i])+'</button>'}).join('');
+   if(np)an($('slot').lastElementChild,[{transform:'translateY(50px) scale(.6)'},{transform:'none'}],{duration:300});
+   [].forEach.call(document.querySelectorAll('[data-k]'),function(b){b.onclick=function(){S.a[x.id]=c.concat(+b.dataset.k);save();lab();paint(1)}});
+   [].forEach.call(document.querySelectorAll('[data-r]'),function(b){b.onclick=function(){S.a[x.id]=c.filter(function(v){return v!==+b.dataset.r});save();lab();paint()}})})()}
+ $('pv').onclick=function(){move(-1)};$('nx').onclick=function(){move(1)};scrollTo(0,0)}
+function move(d){S.i=Math.max(0,S.i+d);save();draw(d)}
+
+function check(){var e=L.filter(function(x){return !has(x)});
+ $('app').innerHTML='<div class="hero"><span class="em">📮</span><h1>다 풀었어요!</h1><div class="sub">'+(e.length?'아직 비어 있는 문제가 '+e.length+'개 있어요.':'빈 문제가 없어요. 이제 제출하면 돼요.')+'</div></div>'+(e.length?'<div class="box"><div class="bank" style="margin:0">'+e.map(function(x){var i=L.indexOf(x);return '<button class="pc" data-j="'+i+'">'+(i+1)+'번</button>'}).join('')+'</div></div>':'')+'<button class="btn w" id="fin" style="margin-top:16px">채점하고 Hailey에게 제출</button><button class="btn sec w" id="bk" style="margin-top:10px">← 답 다시 보기</button>';
+ an(document.querySelector('.em'),[{transform:'scale(0) rotate(-90deg)'},{transform:'none'}],{duration:700});
+ [].forEach.call(document.querySelectorAll('[data-j]'),function(b){b.onclick=function(){S.i=+b.dataset.j;save();draw(1)}});
+ $('bk').onclick=function(){S.i=0;save();draw(-1)};
+ $('fin').onclick=function(){S.done=1;S.sec=Math.round((Date.now()-S.t0)/1000);save();result(true)}}
+
+function report(){var ok=L.filter(right).length,W=L.filter(function(x){return x.p.k==='w'});
+ return [ok+' / '+AUTO,'[영작]\n'+W.map(function(x,i){return (i+1)+'. '+x.q[0]+'\n→ '+(mine(x).trim().slice(0,i===3?900:300)||'(비어 있음)')}).join('\n')+'\n\n[파트 점수]\n'+PT.filter(function(p){return p.k!=='w'}).map(function(p){var q=L.filter(function(x){return x.p===p});return p.n+' '+q.filter(right).length+'/'+q.length}).join(' · ')+'\n\n[틀린 문제]\n'+(L.filter(function(x){return x.p.k!=='w'&&!right(x)}).map(function(x){return '- '+(x.p.k==='t'?x.q[1]+' → ':'')+ansOf(x)+' (내 답: '+(mine(x)||'없음').slice(0,60)+')'}).join('\n')||'없음')]}
+function result(fresh){var ok=L.filter(right).length,r=ok/AUTO,bad=L.filter(function(x){return x.p.k!=='w'&&!right(x)});
+ $('app').innerHTML='<div class="hero"><span class="em">'+(r>=.9?'🏆':r>=.7?'🎉':'💪')+'</span><div class="eb">DECEMBER FINAL · RESULT</div><div class="score"><span id="n">0</span><small style="font-size:32px"> / '+AUTO+'</small></div><div class="sub">'+(r>=.9?'최고예요! 12월을 완벽하게 끝냈어요.':r>=.7?'잘했어요! 틀린 것만 한 번 더 봐요.':'끝까지 해낸 게 중요해요. 아래를 천천히 읽어 봐요.')+'</div></div><button class="btn w" id="send" style="margin-top:14px">Hailey에게 제출</button><div class="subok" id="subok"></div><div class="msg" id="msg"></div><div class="box">'+PT.filter(function(p){return p.k!=='w'}).map(function(p){var q=L.filter(function(x){return x.p===p}),g=q.filter(right).length;return '<div class="pr"><span>'+p.n+'</span><div class="track"><i data-w="'+g/q.length+'" style="transform:scaleX(0)"></i></div><b>'+g+'/'+q.length+'</b></div>'}).join('')+'<div class="ko" style="margin-top:12px">시작부터 제출까지 '+clock(S.sec)+' · 영작 4문제는 Hailey가 확인해요</div></div>'+(bad.length?'<div class="box"><b>다시 볼 문제 '+bad.length+'개</b>'+bad.map(function(x){return '<div class="wr">'+esc(x.q[0])+(x.p.k==='t'?' ('+esc(x.q[1])+')':'')+'<br><s>'+esc(mine(x)||'비어 있음')+'</s> → <b>'+esc(ansOf(x))+'</b>'+(x.p.k==='c'?'<div class="ko">'+esc(x.q[2])+'</div>':'')+'</div>'}).join('')+'</div>':'')+'<a class="btn w" href="year-end.html" style="display:block;text-align:center;text-decoration:none;margin-top:16px">🎆 다음: 연말 결산 쇼 만들기 →</a><button class="btn sec w" id="re" style="margin-top:10px">처음부터 다시 풀기</button>';
+ an(document.querySelector('.em'),[{transform:'translateY(-160px) rotate(-60deg) scale(.2)',opacity:0},{transform:'none',opacity:1}],{duration:900});
+ var t0=performance.now();if(CALM)$('n').textContent=ok;else (function up(t){var e=$('n');if(!e)return;var k=Math.min(1,Math.max(0,(t-t0)/1300));e.textContent=Math.round(ok*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(up);else if(fresh){burst(innerWidth/2,180,110,12);setTimeout(function(){burst(innerWidth*.2,260,60,9);burst(innerWidth*.8,260,60,9)},350)}})(t0);
+ setTimeout(function(){[].forEach.call(document.querySelectorAll('[data-w]'),function(b,i){b.style.transitionDelay=i*.12+'s';b.style.transform='scaleX('+b.dataset.w+')'})},150);
+ FM.bind($('send'),$('msg'),$('subok'),report);if(fresh)$('send').click();
+ $('re').onclick=function(){if(!confirm('답을 모두 지우고 처음부터 풀까요? 이미 제출한 점수는 남아 있어요.'))return;S={on:0,i:0,a:{},done:0,t0:0,sec:0};save();intro();scrollTo(0,0)};scrollTo(0,0)}
+if(S.done)result(false);else intro();
+})();
+</script>
+</body>
+</html>
