@@ -116,7 +116,7 @@ textarea{width:100%;min-height:130px;border:0;border-radius:14px;padding:14px;fo
 </div>
 <div class="nav"><button class="btn sec" id="prev">← 이전</button><button class="btn" id="next">다음 →</button></div>
 
-<script src="submit.js"></script>
+<script src="voice.js?v=20261228-0200"></script><script src="submit.js"></script>
 <script src="film.js"></script>
 <script src="review.js"></script>
 <script>
@@ -145,7 +145,7 @@ try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){}}cat
 
 /* tabs */
 var panes=[].slice.call(document.querySelectorAll('.pane')),films=[];
-function tabs(){films.forEach(function(f){f.stop()});try{speechSynthesis.cancel()}catch(e){}$('tabs').innerHTML='';panes.forEach(function(p,i){var b=document.createElement('button');b.className='tab'+(i===S.tab?' on':'');b.textContent=p.dataset.t;b.onclick=function(){go(i)};$('tabs').appendChild(b);p.classList.toggle('on',i===S.tab)});
+function tabs(){films.forEach(function(f){f.stop()});try{FMV.stop()}catch(e){}$('tabs').innerHTML='';panes.forEach(function(p,i){var b=document.createElement('button');b.className='tab'+(i===S.tab?' on':'');b.textContent=p.dataset.t;b.onclick=function(){go(i)};$('tabs').appendChild(b);p.classList.toggle('on',i===S.tab)});
  $('prev').style.visibility=S.tab?'visible':'hidden';$('next').style.visibility=S.tab<panes.length-1?'visible':'hidden';if(S.tab===panes.length-1)result();an(panes[S.tab],[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:350,easing:'ease-out',fill:'none'})}
 function go(i){S.tab=i;save();tabs();scrollTo(0,0)}
 $('prev').onclick=function(){if(S.tab)go(S.tab-1)};$('next').onclick=function(){if(S.tab<panes.length-1)go(S.tab+1)};
@@ -189,7 +189,7 @@ function Film(box,onEnd){
  function next(){if(sc>=4){set(st);next();return}if(sc===0)clear();var my=tok;nx.disabled=true;say.disabled=true;scenes[sc]();var l=st.L[sc];caption(l);ko.textContent=l[2];sc++;dots();
   wait(CALM?50:[2300,1500,3300,2200][sc-1]).then(function(){if(my!==tok)return;nx.disabled=false;say.disabled=false;nx.textContent=sc<4?'다음 장면 →':'↻ 다시 보기';if(sc===4&&onEnd)onEnd()})}
  nx.onclick=next;
- say.onclick=function(){if(!sc||!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(plain(st.L[sc-1]));u.lang='en-US';var vo=anchor();if(vo){u.voice=vo;u.lang=vo.lang}u.rate=.88;u.pitch=1;speechSynthesis.speak(u)};
+ say.onclick=function(){if(!sc||!window.FMV)return;FMV.say(plain(st.L[sc-1]),null,.88)};
  if(!window.speechSynthesis)say.style.display='none';
  return {set:set,start:next,stop:function(){if(st)set(st)}}}
 

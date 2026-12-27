@@ -128,7 +128,7 @@ textarea{width:100%;min-height:130px;border:0;border-radius:14px;padding:14px;fo
 </div>
 <div class="nav"><button class="btn sec" id="prev">← 이전</button><button class="btn" id="next">다음 →</button></div>
 
-<script src="submit.js"></script>
+<script src="voice.js?v=20261228-0200"></script><script src="submit.js"></script>
 <script src="film.js"></script>
 <script src="review.js"></script>
 <script>
@@ -153,12 +153,12 @@ function see(e){var d=e.getBoundingClientRect().bottom-(innerHeight-96);if(d>0)s
 /* a clear female announcer voice: best one this device has, never a male or novelty voice by accident */
 var FV=[/\b(Ava|Zoe|Allison|Joelle|Noelle)\b.*(Premium|Enhanced|프리미엄|고품질)/i,/(Aria|Jenny|Michelle|Ana|Emma|Ava).*(Natural|Online)/i,/\b(Ava|Zoe|Allison|Joelle|Noelle)\b/i,/Samantha/i,/Google US English/i,/(Aria|Jenny|Zira|Joanna|Susan|Nicky|Salli)/i,/en-us-x-(tpf|sfg|tpc|iob|iog)/i,/Google UK English Female/i,/(Karen|Moira|Tessa|Serena|Kate|Hazel|Libby|Sonia)/i,/female/i];
 function anchor(){try{var V=speechSynthesis.getVoices().filter(function(v){return /^en/i.test(v.lang)});for(var i=0;i<FV.length;i++){var h=V.filter(function(v){return FV[i].test(v.name+' '+v.voiceURI)&&!/(^|[^e])male\b/i.test(v.name)}),us=h.filter(function(v){return /US/i.test(v.lang)})[0];if(us||h[0])return us||h[0]}}catch(e){}return null}
-function talk(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-US';var vo=anchor();if(vo){u.voice=vo;u.lang=vo.lang}u.rate=.88;u.pitch=1;speechSynthesis.speak(u)}
+function talk(t){if(window.FMV)FMV.say(t,null,.88)}
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){}}catch(e){}
 
 /* tabs */
 var panes=[].slice.call(document.querySelectorAll('.pane')),films=[];
-function tabs(){films.forEach(function(f){f.stop()});try{speechSynthesis.cancel()}catch(e){}$('tabs').innerHTML='';panes.forEach(function(p,i){var b=document.createElement('button');b.className='tab'+(i===S.tab?' on':'');b.textContent=p.dataset.t;b.onclick=function(){go(i)};$('tabs').appendChild(b);p.classList.toggle('on',i===S.tab)});
+function tabs(){films.forEach(function(f){f.stop()});try{FMV.stop()}catch(e){}$('tabs').innerHTML='';panes.forEach(function(p,i){var b=document.createElement('button');b.className='tab'+(i===S.tab?' on':'');b.textContent=p.dataset.t;b.onclick=function(){go(i)};$('tabs').appendChild(b);p.classList.toggle('on',i===S.tab)});
  $('prev').style.visibility=S.tab?'visible':'hidden';$('next').style.visibility=S.tab<panes.length-1?'visible':'hidden';if(S.tab===panes.length-1)result();an(panes[S.tab],[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:350,easing:'ease-out',fill:'none'})}
 function go(i){S.tab=i;save();tabs();scrollTo(0,0)}
 $('prev').onclick=function(){if(S.tab)go(S.tab-1)};$('next').onclick=function(){if(S.tab<panes.length-1)go(S.tab+1)};

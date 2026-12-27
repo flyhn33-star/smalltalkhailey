@@ -142,6 +142,7 @@ textarea{width:100%;min-height:80px;border:2px solid var(--line);border-radius:1
   </section>
 </div>
 <div class="nav"><button class="btn gray" id="prev">← 이전</button><button class="btn" id="next">다음 →</button></div>
+<script src="audio/list.js?v=20261228-0200"></script><script src="voice.js?v=20261228-0200"></script>
 <script src="submit.js"></script>
 <script>
 (function(){
@@ -152,10 +153,8 @@ function $(id){return document.getElementById(id)}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* female voice */
-var VO=null;function pickV(){var v=(window.speechSynthesis&&speechSynthesis.getVoices())||[];var en=v.filter(function(x){return /^en[-_](US|GB)/i.test(x.lang)});VO=en.filter(function(x){return /samantha|female|zira|jenny|aria|google us english|karen|serena|victoria|allison|ava/i.test(x.name)})[0]||en[0]||null}
-if(window.speechSynthesis){pickV();speechSynthesis.onvoiceschanged=pickV}
-function say(t,cb){if(!window.speechSynthesis){if(cb)setTimeout(cb,2500);return}try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.92;if(VO)u.voice=VO;var done=false,f=function(){if(!done){done=true;if(cb)cb()}};u.onend=f;u.onerror=f;setTimeout(f,Math.max(4000,t.length*95));speechSynthesis.speak(u)}catch(e){if(cb)setTimeout(cb,2500)}}
-function hush(){try{speechSynthesis.cancel()}catch(e){}}
+function say(t,cb){if(window.FMV)FMV.say(t,cb);else if(cb)setTimeout(cb,2500)}
+function hush(){if(window.FMV)FMV.stop()}
 function burst(n){if(RM)return;var c=['#ff7a1a','#1e7a7a','#ffd666','#e85d75','#3cb0a0'];for(var i=0;i<(n||40);i++){var d=document.createElement('i');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=c[i%c.length];d.style.animationDelay=Math.random()*.4+'s';d.style.animationDuration=(1.2+Math.random())+'s';document.body.appendChild(d);setTimeout(function(x){return function(){x.remove()}}(d),2600)}}
 function plus(el,t){var r=el.getBoundingClientRect(),p=document.createElement('div');p.className='plus';p.textContent=t;p.style.left=(r.left+r.width/2-14)+'px';p.style.top=(r.top-6)+'px';document.body.appendChild(p);setTimeout(function(){p.remove()},1000)}
 function words(t,cls,d0){return t.split(' ').map(function(w,i){return '<span style="animation-delay:'+((d0||0)+i*0.11).toFixed(2)+'s">'+w+'</span>'}).join(' ')}
@@ -170,8 +169,8 @@ $('next').onclick=function(){go(S.tab<panes.length-1?S.tab+1:0)};
 
 /* 1 · story */
 var ST=[{"e": "🎓", "c": "linear-gradient(135deg,#ff9a3c,#e85d75)", "fl": "🎉", "t": "A big year", "ko": "변화가 많았던 한 해", "p": [["졸업 전시가 끝났고, 2월이면 졸업이에요.", "My graduation show is over. I'll graduate in February."], ["올해는 디자인도 배우고 영어도 배웠어요.", "This year I tried learning design and English."], ["변화도 많았고 새로운 경험도 많이 했어요.", "I had a lot of changes and new experiences."]]}, {"e": "🖨️", "c": "linear-gradient(135deg,#1e7a7a,#3cb0a0)", "fl": "🧩", "t": "Learning on my own", "ko": "혼자 배워 보기", "p": [["Fusion 360은 온라인으로 혼자 배웠어요.", "I learned Fusion 360 online, on my own."], ["내년에는 3D 프린팅을 배울 거예요.", "Next year I'll study 3D printing."], ["처음부터 크게 하기보다 작게 시작하는 게 좋아요.", "I think it's better to start small."]]}, {"e": "🏃", "c": "linear-gradient(135deg,#6b4a3a,#b07c5c)", "fl": "👟", "t": "My way of doing things", "ko": "나만의 방식", "p": [["저는 계획부터 세우는 편이에요.", "I'm a planner. I like to have a plan before I start."], ["한 달 전부터 아내랑 일주일에 5~6번씩 달리고 있어요.", "I've been running with my wife for a month."], ["말하기보다 쓰기가 편해요. 쓰다 보면 생각이 정리돼요.", "Writing helps me organize my thoughts."]]}, {"e": "📚", "c": "linear-gradient(135deg,#3a5a8c,#5b8bd0)", "fl": "📖", "t": "Fill my gaps", "ko": "책으로 채우기", "p": [["장자 책을 읽었어요.", "I read a book about Zhuangzi."], ["내년에는 나한테 부족한 부분을 채워 줄 책도 읽어 보려고요.", "Next year I'll read books to fill my gaps."]]}, {"e": "🏪", "c": "linear-gradient(135deg,#7d5ba6,#c96f8c)", "fl": "👜", "t": "We also talked about …", "ko": "함께 나눈 다른 이야기", "p": [["리빙페어에서 선착순으로 에코백을 나눠 줬는데 반응이 정말 좋았어요.", "They gave away tote bags, first come, first served."], ["트렌드가 바뀔 때마다 고치려 들지 말고, 서로 다르다는 걸 받아들이자는 이야기도 했어요.", "Trends change, so I try to accept differences."]]}];
-var si=0,stTm=null,stPlay=true;
-function stStop(){clearTimeout(stTm);stTm=null}
+var si=0,stTm=null,stPlay=true,stK=0;
+function stStop(){stK++;clearTimeout(stTm);stTm=null}
 function stShow(){stStop();var x=ST[si];
  $('sbar').innerHTML=ST.map(function(_,k){return '<i><b style="width:'+(k<si?100:0)+'%"></b></i>'}).join('');
  var fl='';for(var k=0;k<6;k++)fl+='<span class="fl" style="left:'+(8+k*16)+'%;animation-delay:-'+(k*1.2)+'s">'+x.fl+'</span>';
@@ -180,8 +179,10 @@ function stShow(){stStop();var x=ST[si];
  $('sp').disabled=si===0;$('sn').textContent=si===ST.length-1?'핵심 표현 →':'다음 →';$('spl').textContent=stPlay?'⏸ 멈춤':'▶ 재생';
  var bar=$('sbar').querySelectorAll('b')[si];
  if(stPlay&&S.tab===0){if(bar){bar.style.transition='width 13s linear';requestAnimationFrame(function(){requestAnimationFrame(function(){bar.style.width='100%'})})}
-  var lines=[x.t].concat(x.p.map(function(p){return p[1]}));var j=0;(function nx(){if(S.tab!==0||!stPlay)return;if(j<lines.length)say(lines[j++],function(){setTimeout(nx,350)})})();
-  stTm=setTimeout(function(){if(si<ST.length-1){si++;stShow()}else{stPlay=false;stShow();burst(30)}},13000)}}
+  var lines=[x.t].concat(x.p.map(function(p){return p[1]})),j=0,my=stK,t0=Date.now();
+  function adv(){if(my!==stK)return;if(si<ST.length-1){si++;stShow()}else{stPlay=false;stShow();burst(30)}}
+  (function nx(){if(my!==stK||S.tab!==0||!stPlay)return;if(j<lines.length)say(lines[j++],function(){setTimeout(nx,350)});else{clearTimeout(stTm);stTm=setTimeout(adv,Math.max(900,13000-(Date.now()-t0)))}})();
+  stTm=setTimeout(adv,40000)}}
 $('sp').onclick=function(){if(si>0){si--;hush();stShow()}};
 $('sn').onclick=function(){hush();if(si<ST.length-1){si++;stShow()}else go(1)};
 $('spl').onclick=function(){stPlay=!stPlay;hush();stShow()};
