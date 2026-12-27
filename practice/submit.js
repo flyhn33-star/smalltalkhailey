@@ -20,7 +20,7 @@ function mins(s){s=Math.round(+s||0);return s<60?s+'초':Math.round(s/60)+'분'}
 /* which device (teacher page only); same shape as dvMark in index.html */
 function dvMark(st){try{var u=navigator.userAgent||'',tc=navigator.maxTouchPoints||0,k='pc',o='PC';if(/iPad/.test(u)||(/Macintosh/.test(u)&&tc>1)){k='tab';o='iPad'}else if(/iPhone|iPod/.test(u)){k='mo';o='iPhone'}else if(/Android/.test(u)){k=/Mobile/.test(u)?'mo':'tab';o=/SamsungBrowser|SM-/.test(u)?'갤럭시':'안드로이드'}else if(/Windows/.test(u))o='Windows';else if(/Macintosh/.test(u))o='Mac';
  if(Date.now()-(+localStorage.getItem('fm2_hdev')||0)<14*864e5)k+='_h';var n=new Date(),z=function(x){return ('0'+x).slice(-2)},d=n.getFullYear()+'-'+z(n.getMonth()+1)+'-'+z(n.getDate()),t=z(n.getHours())+':'+z(n.getMinutes());st.dv=st.dv||{};var D=st.dv[d]=st.dv[d]||{},x=D[k]=D[k]||{n:0,a:t,w:{}};x.o=o;x.n++;x.z=t;x.w['연습 페이지']=(x.w['연습 페이지']||0)+1}catch(e){}}
-async function submit(score,text){
+async function submit(score,text,words){
  if(isTeacher())return {ok:false,why:'teacher'};
  var at=stamp();
  try{
@@ -30,13 +30,14 @@ async function submit(score,text){
   var snap=await fs.getDoc(ref),st;
   if(snap.exists()&&snap.data().json)st=JSON.parse(snap.data().json);else st=lget(LK,null)||{todo:{},hw:{},pr:{},srs:{},days:{}};
   tick();var sec=Math.round(cur);st.prp=st.prp||{};var pv=st.prp[pid()]||{},cnt=(pv.n||(pv.at?1:0))+1,tot=(pv.tot||0)+sec,log=(pv.log||[]).concat([{at:at,s:String(score).slice(0,80),sec:sec}]).slice(-10);var bl=function(x){return (String(x||'').match(/^\s*-\s*$/gm)||[]).length},best=pv.px&&pv.px.x?pv.px:pv.x?{at:pv.at,x:pv.x}:null,px=best&&bl(text)>bl(best.x)?best:null; /* resubmitted with blanks: keep the answers written before */
-  st.prp[pid()]={s:String(score).slice(0,80),x:String(text).slice(0,3000),at:at,n:cnt,sec:sec,tot:tot,act:1,log:log};if(px)st.prp[pid()].px=px;dvMark(st);st.t=Date.now();
+  st.prp[pid()]={s:String(score).slice(0,80),x:String(text).slice(0,3000),at:at,n:cnt,sec:sec,tot:tot,act:1,log:log};if(px)st.prp[pid()].px=px;
+  var ad=[];(words||[]).forEach(function(x){var k=x.w.trim().toLowerCase();if((st.vocab||[]).some(function(v){return String(v.w||'').trim().toLowerCase()===k}))return;var n=new Date();st.vocab=(st.vocab||[]).concat([{w:x.w,k:x.k,d:n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2)}]);ad.push(x.w)});dvMark(st);st.t=Date.now();
   var body={json:JSON.stringify(st),student:STUDENT,updatedAt:Date.now()},cd=snap.exists()?snap.data():{},bak={};if(cd.bak&&typeof cd.bak==='object')Object.keys(cd.bak).forEach(function(k){bak[k]=cd.bak[k]});var n=new Date(),day=n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2);if(!bak[day]&&cd.json)bak[day]=cd.json;var ks=Object.keys(bak).sort();while(ks.length>7)delete bak[ks.shift()];
   try{await fs.setDoc(ref,Object.assign({bak:bak},body))}catch(e){await fs.setDoc(ref,body)}
   var back=await fs.getDoc(ref),ok=false;try{ok=JSON.parse(back.data().json).prp[pid()].at===at}catch(e){}
   if(!ok)return {ok:false,why:'verify'};
   lset(LK,st);var m=lget(SK,{});m[pid()]={s:String(score).slice(0,80),at:at,n:cnt,sec:sec,tot:tot};lset(SK,m);cur=0;mark=Date.now();var tm=lget(TK,{});tm[pid()]=0;lset(TK,tm);
-  return {ok:true,at:at};
+  return {ok:true,at:at,ad:ad};
  }catch(e){return {ok:false,why:'offline'}}
 }
 /* shared button wiring: btn = submit button, msg = status line, box = "submitted" line, get() returns [score,text] */
@@ -44,8 +45,8 @@ function bind(btn,msg,box,get){
  function show(){var l=last();if(box){box.textContent=l?'제출됨 ✓ '+l.at+' · '+l.s+(l.n>1?' · '+l.n+'번 제출 · 마지막에 '+mins(l.sec)+' · 모두 합쳐 '+mins(l.tot):l.n?' · 공부한 시간 '+mins(l.sec):'')+' · 선생님이 "제출 확인"에서 볼 수 있어요':'';box.style.display=l?'block':'none'}if(l)btn.textContent='다시 제출'}
  show();
  btn.onclick=function(){var g=get();btn.disabled=true;msg.textContent='제출하는 중…';
-  submit(g[0],g[1]).then(function(r){btn.disabled=false;
-   if(r.ok){msg.textContent='';show()}
+  submit(g[0],g[1],g[2]).then(function(r){btn.disabled=false;
+   if(r.ok){msg.textContent=r.ad&&r.ad.length?'📒 틀린 단어 '+r.ad.length+'개를 내 단어장에 담았어요: '+r.ad.join(', '):'';show()}
    else msg.textContent=r.why==='teacher'?'선생님 기기에서는 제출되지 않습니다.':'온라인 저장에 실패했어요. 인터넷을 확인하고 다시 눌러 주세요.'})}}
 window.FM={submit:submit,last:last,isTeacher:isTeacher,bind:bind};
 })();

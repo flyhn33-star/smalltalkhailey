@@ -48,7 +48,7 @@ textarea{min-height:130px;font-size:18px}
 <body>
 <canvas id="fx"></canvas>
 <div class="wrap" id="app"></div>
-<script src="submit.js?v=0700"></script>
+<script src="submit.js?v=0800"></script>
 <script>
 (function(){
 var K='brian-decfinal-v1',S={on:0,i:0,a:{},done:0,t0:0,sec:0};
@@ -164,7 +164,7 @@ function check(){var e=L.filter(function(x){return !has(x)});
  $('fin').onclick=function(){S.done=1;S.sec=Math.round((Date.now()-S.t0)/1000);save();result(true)}}
 
 function report(){var ok=L.filter(right).length,W=L.filter(function(x){return x.p.k==='w'});
- return [ok+' / '+AUTO,'[영작]\n'+W.map(function(x,i){return (i+1)+'. '+x.q[0]+'\n→ '+(mine(x).trim().slice(0,i===3?900:300)||'(비어 있음)')}).join('\n')+'\n\n[파트 점수]\n'+PT.filter(function(p){return p.k!=='w'}).map(function(p){var q=L.filter(function(x){return x.p===p});return p.n+' '+q.filter(right).length+'/'+q.length}).join(' · ')+'\n\n[틀린 문제]\n'+(L.filter(function(x){return x.p.k!=='w'&&!right(x)}).map(function(x){return '- '+(x.p.k==='t'?x.q[1]+' → ':'')+ansOf(x)+' (내 답: '+(mine(x)||'없음').slice(0,60)+')'}).join('\n')||'없음')]}
+ return [ok+' / '+AUTO,'[영작]\n'+W.map(function(x,i){return (i+1)+'. '+x.q[0]+'\n→ '+(mine(x).trim().slice(0,i===3?900:300)||'(비어 있음)')}).join('\n')+'\n\n[파트 점수]\n'+PT.filter(function(p){return p.k!=='w'}).map(function(p){var q=L.filter(function(x){return x.p===p});return p.n+' '+q.filter(right).length+'/'+q.length}).join(' · ')+'\n\n[틀린 문제]\n'+(L.filter(function(x){return x.p.k!=='w'&&!right(x)}).map(function(x){return '- '+(x.p.k==='t'?x.q[1]+' → ':'')+ansOf(x)+' (내 답: '+(mine(x)||'없음').slice(0,60)+')'}).join('\n')||'없음'),L.filter(function(x){return x.p.n==='단어'&&mine(x)&&!right(x)}).map(function(x){return {w:x.q[1][0],k:x.q[0]}})]}
 function result(fresh){var ok=L.filter(right).length,r=ok/AUTO,bad=L.filter(function(x){return x.p.k!=='w'&&!right(x)});
  $('app').innerHTML='<div class="hero"><span class="em">'+(r>=.9?'🏆':r>=.7?'🎉':'💪')+'</span><div class="eb">DECEMBER FINAL · RESULT</div><div class="score"><span id="n">0</span><small style="font-size:32px"> / '+AUTO+'</small></div><div class="sub">'+(r>=.9?'최고예요! 12월을 완벽하게 끝냈어요.':r>=.7?'잘했어요! 틀린 것만 한 번 더 봐요.':'끝까지 해낸 게 중요해요. 아래를 천천히 읽어 봐요.')+'</div></div><button class="btn w" id="send" style="margin-top:14px">Hailey에게 제출</button><div class="subok" id="subok"></div><div class="msg" id="msg"></div><div class="box">'+PT.filter(function(p){return p.k!=='w'}).map(function(p){var q=L.filter(function(x){return x.p===p}),g=q.filter(right).length;return '<div class="pr"><span>'+p.n+'</span><div class="track"><i data-w="'+g/q.length+'" style="transform:scaleX(0)"></i></div><b>'+g+'/'+q.length+'</b></div>'}).join('')+'<div class="ko" style="margin-top:12px">시작부터 제출까지 '+clock(S.sec)+' · 영작 4문제는 Hailey가 확인해요</div></div>'+(bad.length?'<div class="box"><b>다시 볼 문제 '+bad.length+'개</b>'+bad.map(function(x){return '<div class="wr">'+esc(x.q[0])+(x.p.k==='t'?' ('+esc(x.q[1])+')':'')+'<br><s>'+esc(mine(x)||'비어 있음')+'</s> → <b>'+esc(ansOf(x))+'</b>'+(x.p.k==='c'?'<div class="ko">'+esc(x.q[2])+'</div>':'')+'</div>'}).join('')+'</div>':'')+'<a class="btn w" href="year-end.html" style="display:block;text-align:center;text-decoration:none;margin-top:16px">🎆 다음: 연말 결산 쇼 만들기 →</a><button class="btn sec w" id="re" style="margin-top:10px">처음부터 다시 풀기</button>';
  an(document.querySelector('.em'),[{transform:'translateY(-160px) rotate(-60deg) scale(.2)',opacity:0},{transform:'none',opacity:1}],{duration:900});
