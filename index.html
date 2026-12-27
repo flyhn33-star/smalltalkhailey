@@ -345,9 +345,9 @@ body.stu #udn{bottom:calc(146px + env(safe-area-inset-bottom))}
   <main id="main"></main>
 </div>
 
-<script src="practice/audio/list.js?v=20261228-0830"></script><script src="practice/voice.js?v=20261228-0830"></script><script src="selftest.js?v=20261228-0830"></script>
+<script src="practice/audio/list.js?v=20261228-0840"></script><script src="practice/voice.js?v=20261228-0840"></script><script src="selftest.js?v=20261228-0840"></script>
 <script type="module">
-var APPVER='20261228-0830';
+var APPVER='20261228-0840';
 var USERS={hailey:{pw:'hailey26',role:'teacher',name:'Hailey'},brian:{pw:'brian26',role:'student',name:'Brian'}};
 var STUDENT='brian';
 /* ---------- default data (used until the teacher saves) ---------- */
@@ -1448,7 +1448,7 @@ function mkwHtml(){var M=madeList();if(!M.length)return '';if(!MKW||M.indexOf(MK
  return '<div class="card" id="mkw"><h2>🎤 이거 내가 만들었어! 영어로 자랑하기 <small>'+n+' / '+M.length+'</small></h2><div class="mkwp" role="group" aria-label="작품 고르기">'+M.map(function(i){return '<button type="button" data-mkw="'+i+'" class="'+(i===id?'on':'')+'" aria-pressed="'+(i===id)+'">'+thumb(i,false,infoOf(i).g)+pjOf(i)[1]+((ST.mkw||{})[i]?' ✓':'')+'</button>'}).join('')+'</div>'+
  '<button type="button" class="btn sm sec" id="mkst"'+(stu?'':' disabled')+'>🎬 영어 세 문장으로 만들기</button>'+
  (x?'<div class="mkwq">'+esc(x.t).split(' ').map(function(t,j){return '<span style="animation-delay:'+Math.min(j*70,1500)+'ms">'+t+'</span>'}).join(' ')+'</div><div class="kr">'+esc(x.at)+' 제출 · Hailey가 읽고 코멘트를 달아 줄게요</div>'+(thMsgs(k).length?'<div class="pqfb">'+thHtml(k)+'</div>':''):'')+
- (stu?'<label for="mkwt" class="f">'+(x?'고쳐서 다시 써 보기':'친구한테 말하듯 한두 문장')+'<small>하고 싶은 말을 누르고 이어서 쓰면 돼요 · 틀려도 괜찮아요</small></label><div class="mkws">'+MKWS.map(function(q,j){return '<button type="button" data-mks="'+j+'"><b>'+esc(q[0].trim())+' …</b><br><span class="kr">'+q[1]+'</span></button>'}).join('')+'</div><textarea id="mkwt" maxlength="600" style="min-height:90px" placeholder="Look, I made a wooden spoon! The hardest part was sanding it.">'+esc(('mkw:'+id) in DRF?DRF['mkw:'+id]:x?x.t:'')+'</textarea><button type="button" class="btn w" id="mkwb" style="margin-top:8px">'+(x?'고쳐서 다시 보내기':'Hailey에게 보내기')+'</button><div class="msg" id="mkwm" role="status">'+(MKFL===id?'보냈어요 ✓':'')+'</div><details'+((ST.aud||{})[k]?' open':'')+'><summary><span>🎙 친구한테 말하듯 녹음해 보기 (안 해도 돼요)</span></summary><div class="in">'+audHtml(k)+'</div></details>':((ST.aud||{})[k]?audHtml(k):''))+'</div>'}
+ (stu?'<label for="mkwt" class="f">'+(x?'고쳐서 다시 써 보기':'친구한테 말하듯 한두 문장')+'<small>하고 싶은 말을 누르고 이어서 쓰면 돼요 · 틀려도 괜찮아요</small></label><div class="mkws">'+MKWS.map(function(q,j){return '<button type="button" data-mks="'+j+'"><b>'+esc(q[0].trim())+' …</b><br><span class="kr">'+q[1]+'</span></button>'}).join('')+'</div><textarea id="mkwt" maxlength="600" style="min-height:90px" placeholder="Look, I made a wooden spoon! The hardest part was sanding it.">'+esc(('mkw:'+id) in DRF?DRF['mkw:'+id]:x?x.t:'')+'</textarea><button type="button" class="btn w" id="mkwb" style="margin-top:8px">'+(x?'고쳐서 다시 보내기':'Hailey에게 보내기')+'</button><div class="msg" id="mkwm" role="status">'+(MKFL===id?'보냈어요 ✓':'')+'</div><details'+((ST.aud||{})[k]?' open':'')+'><summary><span>🎙 친구한테 말하듯 녹음해 보기<small style="display:block;font-weight:400;font-size:14px;color:#45656a;margin-top:3px">말로 해 보면 더 오래 기억나요 ✨</small></span></summary><div class="in">'+audHtml(k)+'</div></details>':((ST.aud||{})[k]?audHtml(k):''))+'</div>'}
 function mkwMount(){meCss();var c=$('shopcard');if(!c||shopEd||$('mkw'))return;var h=mkwHtml();if(!h)return;var a=$('nextpj')||c;a.insertAdjacentHTML('afterend',h);mkwBind()}
 function mkwRe(){var o=$('mkw');if(!o)return;o.outerHTML=mkwHtml();mkwBind()}
 function mkwBind(){var b=$('mkw');if(!b)return;[].forEach.call(b.querySelectorAll('[data-mkw]'),function(e){e.onclick=function(){MKW=e.dataset.mkw;MKFL=null;mkwRe()}});if($('mkst'))$('mkst').onclick=function(){if(cu.role==='teacher')return;meOpen(MKW,function(){mgClose();if($('mkwt'))$('mkw').scrollIntoView({block:'start'})},true)};audBind();
