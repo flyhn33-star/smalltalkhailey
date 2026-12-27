@@ -100,12 +100,12 @@ textarea{width:100%;min-height:80px;border:2px solid var(--line);border-radius:1
 <div class="wrap">
   <div class="eb">HAILEY ENGLISH LAB · DECEMBER FINAL</div>
   <h1>Class Talk Review</h1>
-  <div class="sub">Brian · 12/27 수업에서 나눈 이야기 · 요약 → 핵심 표현 → 말하기 → 빈칸 퀴즈 · 약 15분</div>
+  <div class="sub">Brian · 12월 수업에서 나눈 이야기 · 요약 → 핵심 표현 → 말하기 → 빈칸 퀴즈 · 약 15분</div>
   <div class="tabs" id="tabs"></div>
 
   <section class="pane" data-t="수업 요약">
     <div class="card">
-      <h2>오늘 나눈 이야기 <small>자동으로 넘어가면서 영어로 읽어 줘요</small></h2>
+      <h2>수업에서 나눈 이야기 <small>자동으로 넘어가면서 영어로 읽어 줘요</small></h2>
       <div class="sbar" id="sbar"></div>
       <div class="stage" id="stage"></div>
       <ul class="pts" id="pts"></ul>
@@ -145,7 +145,7 @@ textarea{width:100%;min-height:80px;border:2px solid var(--line);border-radius:1
 <script src="submit.js"></script>
 <script>
 (function(){
-var K='brian-decfinaltalk-v1';var S={tab:0,fc:{},sp:{},w:{},qi:0,qa:{},best:0};
+var K='brian-decfinaltalk-v2';var S={tab:0,fc:{},sp:{},w:{},qi:0,qa:{},best:0};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 function $(id){return document.getElementById(id)}
@@ -169,11 +169,7 @@ $('prev').onclick=function(){if(S.tab>0)go(S.tab-1)};
 $('next').onclick=function(){go(S.tab<panes.length-1?S.tab+1:0)};
 
 /* 1 · story */
-var ST=[
- {e:'🏪',c:'linear-gradient(135deg,#ff9a3c,#e85d75)',fl:'🧺',t:'A booth at the living fair',ko:'리빙페어 이야기',p:[['부스에 달린 국기를 빼 달라고 했어요. 20개가 넘는 나라에서 수입하는데, 국기 하나만 있으면 브랜드 이미지와 안 어울리니까요.','One flag didn\'t fit the brand image.'],['손님들이 처음 보는 제품이라 작가와 브랜드 소개가 필요했어요. 그래서 명함 크기로 설명 카드를 만들었어요.','People need a short story about the maker.'],['옆에서 계속 설명하면 손님이 부담스러워해요. 다음에는 QR 코드를 붙여서 편하게 보게 하려고요.','Next time, let\'s try putting QR codes on the products.']]},
- {e:'🎁',c:'linear-gradient(135deg,#1e7a7a,#3cb0a0)',fl:'👜',t:'First come, first served',ko:'선착순 에코백과 인기 제품',p:[['첫날 오전부터 사람이 몰렸어요. 선착순으로 에코백을 나눠 줬는데 반응이 정말 좋았어요.','They gave away tote bags, first come, first served.'],['여성 손님들은 가볍고 선물하기 좋은 액세서리를 많이 찾았고, 독특한 우산도 인기가 많았어요.','The umbrellas caught everyone\'s eye.'],['흔한 제품들 사이에서 색다르고 가격도 괜찮으면 바로 사 가요. 다음 페어는 2/23부터 5일 동안 열려요.','It\'s different and reasonably priced.']]},
- {e:'💇',c:'linear-gradient(135deg,#6b4a3a,#b07c5c)',fl:'📷',t:'Accept differences',ko:'서로 다르다는 걸 받아들이기',p:[['웨딩 사진이 나오려면 3개월이 걸린대요. 그래서 7장만 먼저 받기로 했어요.','The photos will take three months.'],['미용실에 갔다가, 원하는 게 있으면 분명하게 말해야겠다고 느꼈어요.','If I want something, I should say it clearly.'],['책에서 기억에 남는 이야기예요. 트렌드가 바뀔 때마다 고치려 들지 말고, 서로 다르다는 걸 받아들이래요.','Trends change, so I try to accept differences.']]},
- {e:'📚',c:'linear-gradient(135deg,#3a5a8c,#5b8bd0)',fl:'🏃',t:'Fill my gaps next year',ko:'내년 계획',p:[['장자 책을 읽었어요. 내년에는 나한테 부족한 부분을 채워 줄 책도 읽어 보려고요.','I read a book about Zhuangzi. Next year I\'ll read books to fill my gaps.'],['한 달 전부터 아내랑 일주일에 5~6번씩 달리고 있어요.','I\'ve been running with my wife for a month.'],['졸업 전시도 끝났고, 2월이면 졸업이에요. 내년에는 3D 프린팅을 배울 거예요.','My graduation show is over, and I\'ll graduate in February. Next year I\'ll study 3D printing.']]}];
+var ST=[{"e": "🎓", "c": "linear-gradient(135deg,#ff9a3c,#e85d75)", "fl": "🎉", "t": "A big year", "ko": "변화가 많았던 한 해", "p": [["졸업 전시가 끝났고, 2월이면 졸업이에요.", "My graduation show is over. I'll graduate in February."], ["올해는 디자인도 배우고 영어도 배웠어요.", "This year I tried learning design and English."], ["변화도 많았고 새로운 경험도 많이 했어요.", "I had a lot of changes and new experiences."]]}, {"e": "🖨️", "c": "linear-gradient(135deg,#1e7a7a,#3cb0a0)", "fl": "🧩", "t": "Learning on my own", "ko": "혼자 배워 보기", "p": [["Fusion 360은 온라인으로 혼자 배웠어요.", "I learned Fusion 360 online, on my own."], ["내년에는 3D 프린팅을 배울 거예요.", "Next year I'll study 3D printing."], ["처음부터 크게 하기보다 작게 시작하는 게 좋아요.", "I think it's better to start small."]]}, {"e": "🏃", "c": "linear-gradient(135deg,#6b4a3a,#b07c5c)", "fl": "👟", "t": "My way of doing things", "ko": "나만의 방식", "p": [["저는 계획부터 세우는 편이에요.", "I'm a planner. I like to have a plan before I start."], ["한 달 전부터 아내랑 일주일에 5~6번씩 달리고 있어요.", "I've been running with my wife for a month."], ["말하기보다 쓰기가 편해요. 쓰다 보면 생각이 정리돼요.", "Writing helps me organize my thoughts."]]}, {"e": "📚", "c": "linear-gradient(135deg,#3a5a8c,#5b8bd0)", "fl": "📖", "t": "Fill my gaps", "ko": "책으로 채우기", "p": [["장자 책을 읽었어요.", "I read a book about Zhuangzi."], ["내년에는 나한테 부족한 부분을 채워 줄 책도 읽어 보려고요.", "Next year I'll read books to fill my gaps."]]}, {"e": "🏪", "c": "linear-gradient(135deg,#7d5ba6,#c96f8c)", "fl": "👜", "t": "We also talked about …", "ko": "함께 나눈 다른 이야기", "p": [["리빙페어에서 선착순으로 에코백을 나눠 줬는데 반응이 정말 좋았어요.", "They gave away tote bags, first come, first served."], ["트렌드가 바뀔 때마다 고치려 들지 말고, 서로 다르다는 걸 받아들이자는 이야기도 했어요.", "Trends change, so I try to accept differences."]]}];
 var si=0,stTm=null,stPlay=true;
 function stStop(){clearTimeout(stTm);stTm=null}
 function stShow(){stStop();var x=ST[si];
@@ -191,13 +187,13 @@ $('sn').onclick=function(){hush();if(si<ST.length-1){si++;stShow()}else go(1)};
 $('spl').onclick=function(){stPlay=!stPlay;hush();stShow()};
 
 /* 2 · flip cards */
-var FC=[['set up a booth','부스를 차리다','They set up a booth at the living fair.'],['an imported brand','수입 브랜드','It is an imported brand.'],['fit the brand image','브랜드 이미지와 어울리다','One flag didn\'t fit the brand image.'],['give away','나눠 주다','They gave away tote bags.'],['first come, first served','선착순','The bags were first come, first served.'],['catch someone\'s eye','눈길을 끌다','The umbrellas caught everyone\'s eye.'],['reasonably priced','가격이 부담 없는','It\'s unique and reasonably priced.'],['accept differences','서로 다르다는 걸 받아들이다','I try to accept differences.'],['fill my gaps','부족한 부분을 채우다','I\'ll read books to fill my gaps.'],['organize my thoughts','생각을 정리하다','Writing helps me organize my thoughts.']];
+var FC=[["on my own", "혼자서, 스스로", "I learned Fusion 360 on my own."], ["start small", "작게 시작하다", "It's better to start small."], ["I'm a planner", "계획부터 세우는 편이에요", "I'm a planner. I make a to-do list first."], ["have a plan", "계획이 있다", "I like to have a plan before I start."], ["be over", "끝나다", "My graduation show is over."], ["have been -ing", "계속 ~하고 있다", "I've been running with my wife for a month."], ["fill my gaps", "부족한 부분을 채우다", "I'll read books to fill my gaps."], ["organize my thoughts", "생각을 정리하다", "Writing helps me organize my thoughts."], ["accept differences", "서로 다르다는 걸 받아들이다", "I try to accept differences."], ["give away", "나눠 주다", "They gave away tote bags."]];
 function drawFC(){$('fc').innerHTML=FC.map(function(c,i){return '<div class="fl3'+(S.fc[i]?' on':'')+'" data-i="'+i+'" style="animation-delay:'+(i*.06)+'s"><div><div class="f">'+esc(c[0])+'<small>'+(S.fc[i]?'✓ 봤어요':'눌러서 뜻 보기')+'</small></div><div class="b"><b>'+esc(c[1])+'</b>'+esc(c[2])+'</div></div></div>'}).join('');fcN();
  [].forEach.call($('fc').querySelectorAll('.fl3'),function(el){el.onclick=function(){var i=+el.dataset.i;el.classList.toggle('on');if(el.classList.contains('on')){var first=!S.fc[i];S.fc[i]=1;save();fcN();el.querySelector('small').textContent='✓ 봤어요';say(FC[i][0]+'. '+FC[i][2]);if(first&&Object.keys(S.fc).length===FC.length){burst(50);plus(el,'10/10')}}}})}
 function fcN(){var n=Object.keys(S.fc).length;$('fcn').textContent=n+' / '+FC.length+' 카드 확인'+(n===FC.length?' · 모두 봤어요! 🎉':'')}
 
 /* 3 · speaking */
-var SP=[['How was the living fair?','리빙페어는 어땠어요?','It was really busy! So many people stopped by. They **gave away** tote bags, **first come, first served**.'],['Why was the flag removed?','국기는 왜 뺐어요?','The organizer wanted to show it was **an imported brand**. But the products come from more than 20 countries, so one flag didn\'t **fit the brand image**.'],['What would be good to try at the next fair?','다음 페어에서는 뭘 해 보면 좋을까요?','Let\'s **try putting** QR codes on the products. Then visitors **can** read about them by themselves.'],['What will you read next year?','내년에는 어떤 책을 읽고 싶어요?','This year I read a book about Zhuangzi. Next year I want to read more books to **fill my gaps**.'],['Which is easier for you, writing or speaking?','쓰기랑 말하기 중에 뭐가 더 편해요?','Writing. It helps me **organize my thoughts**, and I can see my mistakes. When I speak, I can\'t take it back.'],['Have you graduated?','졸업했어요?','Not yet. I **haven\'t graduated yet**. I\'ll graduate in February. Next year I\'ll study 3D printing.']];
+var SP=[["What did you learn this year?", "올해는 뭘 배웠어요?", "This year I **tried learning** design and English. I also learned Fusion 360 online, **on my own**."], ["Do you prepare a lot before you start, or do you just start?", "시작하기 전에 준비를 많이 해요, 아니면 바로 시작해요?", "I'm **a planner**. I like to **have a plan** before I start, so I make a to-do list first."], ["Is it better to start small or to wait until you are ready?", "작게 시작하는 게 나을까요, 준비될 때까지 기다리는 게 나을까요?", "I think it's better to **start small**, because I can learn while I do it."], ["What do you do with your wife these days?", "요즘 아내랑 같이 하는 게 있어요?", "We run together. I**'ve been running** with my wife for a month, five or six times a week."], ["What did you read, and what will you read next year?", "어떤 책을 읽었고, 내년에는 뭘 읽고 싶어요?", "I read a book about Zhuangzi. Next year I want to read more books to **fill my gaps**."], ["Which is easier for you, writing or speaking?", "쓰기랑 말하기 중에 뭐가 더 편해요?", "Writing. It helps me **organize my thoughts**, and I can see my mistakes. When I speak, I can't take it back."], ["Have you graduated? What is next?", "졸업했어요? 다음 계획은요?", "I **haven't graduated yet**. My graduation show is over, and I'll graduate in February. Next year I'll study 3D printing."]];
 var spi=0,spT=null;
 function md2(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
 function drawS(){clearInterval(spT);var x=SP[spi],st=S.sp[spi]||0;
@@ -221,7 +217,7 @@ function drawS(){clearInterval(spT);var x=SP[spi],st=S.sp[spi]||0;
  $('spn').onclick=function(){hush();if(spi<SP.length-1){spi++;drawS()}else go(3)}}
 
 /* 4 · quiz */
-var Q=[['They gave ___ tote bags to visitors.',['away','up','out'],'give away = 나눠 주다'],['The bags were first come, first ___.',['served','sold','given'],'first come, first served = 선착순'],['The unique umbrellas caught people\'s ___.',['eyes','hands','minds'],'catch one\'s eye = 눈길을 끌다'],['It\'s special and reasonably ___.',['priced','price','pricing'],'reasonably priced = 가격이 부담 없는'],['One flag didn\'t ___ the brand image.',['fit','match to','suit for'],'fit the brand image = 브랜드 이미지와 어울리다'],['Writing helps me ___ my thoughts.',['organize','organizing','to organizing'],'help + 사람 + 동사원형'],['I ___ graduated yet.',['haven\'t','didn\'t','don\'t'],'haven\'t + p.p. + yet'],['Next time, let\'s try ___ QR codes on the products.',['putting','to putting','put'],'try + 동사-ing = 시험 삼아 해 보다'],['I\'ve been ___ with my wife for a month.',['running','run','ran'],'have been + 동사-ing = 계속 ~하고 있다'],['I\'ll read books to ___ my gaps.',['fill','fills','filling'],'to + 동사원형 = ~하려고']];
+var Q=[["I learned Fusion 360 online, on my ___.", ["own", "self", "alone"], "on my own = 혼자서, 스스로"], ["I think it's better ___ small.", ["to start", "start", "starting to"], "it's better to + 동사원형"], ["I like to have a plan ___ I start.", ["before", "until", "during"], "before + 주어 + 동사 = ~하기 전에"], ["This year I tried ___ design and English.", ["learning", "learn", "learned"], "try + 동사-ing = 한번 해 보다"], ["I've been ___ with my wife for a month.", ["running", "run", "ran"], "have been + 동사-ing = 계속 ~하고 있다"], ["Writing helps me ___ my thoughts.", ["organize", "organizing", "to organizing"], "help + 사람 + 동사원형"], ["I'll read books to ___ my gaps.", ["fill", "fills", "filling"], "to + 동사원형 = ~하려고"], ["I ___ graduated yet.", ["haven't", "didn't", "don't"], "haven't + p.p. + yet"], ["Trying it first was totally ___.", ["worth it", "worth", "worthy"], "뒤에 아무것도 없이 끝나면 worth it"], ["We went ___ last weekend.", ["to Busan", "Busan", "at Busan"], "go to + 장소"]];
 var combo=0;
 function shuf(a,seed){a=a.slice();var s=seed||1;for(var i=a.length-1;i>0;i--){s=(s*9301+49297)%233280;var j=Math.floor(s/233280*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function qRight(){return Q.filter(function(q,k){return S.qa[k]===q[1][0]}).length}
