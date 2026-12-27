@@ -20,13 +20,15 @@ function mins(s){s=Math.round(+s||0);return s<60?s+'초':Math.round(s/60)+'분'}
 /* which device (teacher page only); same shape as dvMark in index.html */
 function dvMark(st){try{var u=navigator.userAgent||'',tc=navigator.maxTouchPoints||0,k='pc',o='PC';if(/iPad/.test(u)||(/Macintosh/.test(u)&&tc>1)){k='tab';o='iPad'}else if(/iPhone|iPod/.test(u)){k='mo';o='iPhone'}else if(/Android/.test(u)){k=/Mobile/.test(u)?'mo':'tab';o=/SamsungBrowser|SM-/.test(u)?'갤럭시':'안드로이드'}else if(/Windows/.test(u))o='Windows';else if(/Macintosh/.test(u))o='Mac';
  if(Date.now()-(+localStorage.getItem('fm2_hdev')||0)<14*864e5)k+='_h';var n=new Date(),z=function(x){return ('0'+x).slice(-2)},d=n.getFullYear()+'-'+z(n.getMonth()+1)+'-'+z(n.getDate()),t=z(n.getHours())+':'+z(n.getMinutes());st.dv=st.dv||{};var D=st.dv[d]=st.dv[d]||{},x=D[k]=D[k]||{n:0,a:t,w:{}};x.o=o;x.n++;x.z=t;x.w['연습 페이지']=(x.w['연습 페이지']||0)+1}catch(e){}}
+/* the login made on the dashboard is kept in this browser; wait for it before touching the database */
+async function auth(app){try{var m=await import(FB+'firebase-auth.js'),a=m.getAuth(app);await Promise.race([a.authStateReady(),new Promise(function(r){setTimeout(r,8000)})]);return a.currentUser}catch(e){return null}}
 async function submit(score,text,words){
  if(isTeacher())return {ok:false,why:'teacher'};
  var at=stamp();
  try{
   var a=await import(FB+'firebase-app.js'),fs=await import(FB+'firebase-firestore.js');
   var app;try{app=a.initializeApp(CFG,'fm2')}catch(e){app=a.getApp('fm2')}
-  var db=fs.getFirestore(app),ref=fs.doc(db,'hwSubmissions',LK);
+  await auth(app);var db=fs.getFirestore(app),ref=fs.doc(db,'hwSubmissions',LK);
   var snap=await fs.getDoc(ref),st;
   if(snap.exists()&&snap.data().json)st=JSON.parse(snap.data().json);else st=lget(LK,null)||{todo:{},hw:{},pr:{},srs:{},days:{}};
   tick();var sec=Math.round(cur);st.prp=st.prp||{};var pv=st.prp[pid()]||{},cnt=(pv.n||(pv.at?1:0))+1,tot=(pv.tot||0)+sec,log=(pv.log||[]).concat([{at:at,s:String(score).slice(0,80),sec:sec}]).slice(-10);var bl=function(x){return (String(x||'').match(/^\s*-\s*$/gm)||[]).length},best=pv.px&&pv.px.x?pv.px:pv.x?{at:pv.at,x:pv.x}:null,px=best&&bl(text)>bl(best.x)?best:null; /* resubmitted with blanks: keep the answers written before */
@@ -38,7 +40,7 @@ async function submit(score,text,words){
   if(!ok)return {ok:false,why:'verify'};
   lset(LK,st);var m=lget(SK,{});m[pid()]={s:String(score).slice(0,80),at:at,n:cnt,sec:sec,tot:tot};lset(SK,m);cur=0;mark=Date.now();var tm=lget(TK,{});tm[pid()]=0;lset(TK,tm);
   return {ok:true,at:at,ad:ad};
- }catch(e){return {ok:false,why:'offline'}}
+ }catch(e){return {ok:false,why:/permission|unauthenticated/.test(String(e&&e.code||''))?'login':'offline'}}
 }
 /* shared button wiring: btn = submit button, msg = status line, box = "submitted" line, get() returns [score,text] */
 function bind(btn,msg,box,get){
@@ -47,7 +49,7 @@ function bind(btn,msg,box,get){
  btn.onclick=function(){var g=get();btn.disabled=true;msg.textContent='제출하는 중…';
   submit(g[0],g[1],g[2]).then(function(r){btn.disabled=false;
    if(r.ok){msg.textContent=r.ad&&r.ad.length?'📒 틀린 단어 '+r.ad.length+'개를 내 단어장에 담았어요: '+r.ad.join(', '):'';show()}
-   else msg.textContent=r.why==='teacher'?'선생님 기기에서는 제출되지 않습니다.':'온라인 저장에 실패했어요. 인터넷을 확인하고 다시 눌러 주세요.'})}}
-window.FM={submit:submit,last:last,isTeacher:isTeacher,bind:bind,cfg:CFG};
-var pj=document.createElement('script');pj.src='progress.js?v=1240';document.head.appendChild(pj);
+   else msg.textContent=r.why==='teacher'?'선생님 기기에서는 제출되지 않습니다.':r.why==='login'?'로그인이 필요해요. Splash English에 로그인한 뒤 이 화면에서 다시 눌러 주세요. 쓴 내용은 그대로 있어요.':'온라인 저장에 실패했어요. 인터넷을 확인하고 다시 눌러 주세요.'})}}
+window.FM={submit:submit,last:last,isTeacher:isTeacher,bind:bind,cfg:CFG,auth:auth};
+var pj=document.createElement('script');pj.src='progress.js?v=1400';document.head.appendChild(pj);
 })();
