@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Review Passport · 1월 복습 주간 (Brian)</title>
+<title>Italy Stamp Tour · 이탈리아 도장 모으기 (Brian)</title>
 <style>
 :root{--bg:#f7f4ee;--card:#fff;--ink:#1f2a44;--mute:#5d6678;--navy:#2f4a7a;--navy-l:#e8eef8;--coral:#ff6b57;--coral-l:#fff0ec;--gold:#f2b632;--green:#1a7a6a;--green-l:#e9f6f2;--red:#c0392b;--red-l:#fbe9e7;--line:#e7e1d6}
 *{box-sizing:border-box}
@@ -89,8 +89,8 @@ textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px
 <body>
 <div class="wrap">
   <div class="eb">HAILEY ENGLISH LAB · REVIEW WEEK</div>
-  <h1>Review Passport</h1>
-  <div class="sub">Brian · 1/17(일)–1/23(토) 복습 주간 · 하루 한 도장 · 약 10분</div>
+  <h1>Italy Stamp Tour</h1>
+  <div class="sub">Brian · 1/17(일)–1/23(토) 복습 주간 · 이탈리아 도시 7곳 도장 모으기 · 하루 10분</div>
   <div id="ban"></div>
   <div class="pass" id="pass">
     <h2>✈ ITALY · 7 STAMPS</h2>
@@ -177,7 +177,7 @@ function nDone(){return DAYS.filter(function(x,i){return S.d[i]&&S.d[i].done}).l
 
 function banner(){var t=today(),h='';if(PREV)h='<div class="banner">👀 미리 보기 모드 · 모든 날이 열려 있어요</div>';else if(t<DAYS[0].d)h='<div class="banner">🔒 <b>1/17(일)부터</b> 하루에 하나씩 열려요. 지금은 미리 구경만 할 수 있어요.</div>';else if(t>DAYS[6].d)h='<div class="banner">복습 주간이 끝났어요. 못 찍은 도장은 지금이라도 찍을 수 있어요!</div>';else h='<div class="banner">오늘 열린 도장을 눌러 시작해요. 지난 날 것도 언제든 할 수 있어요.</div>';$('ban').innerHTML=h}
 function draw(newI){var g=$('grid');g.innerHTML='';DAYS.forEach(function(x,i){var st=S.d[i]||{},b=document.createElement('button');b.type='button';b.className='slot '+(st.done?'done':isOpen(i)?'open':'lock');b.innerHTML='<span class="d">DAY '+(i+1)+' · '+md(x.d)+'</span><span class="c">'+x.t+'</span><span class="l">'+(st.done?'':isOpen(i)?'지금 열림':'🔒 '+md(x.d)+' 열림')+'</span>'+(st.done?'<div class="stamp'+(i===newI?' new':'')+'"><small>'+md(x.d)+'</small><b>'+x.c+'</b><small>'+(st.sc!=null?st.sc+'/'+st.n:'✓')+'</small></div>':'');b.onclick=function(){if(!isOpen(i)){b.classList.add('lock');say('This stamp opens on '+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date(x.d+'T00:00:00').getDay()]+'.');return}openDay(i)};g.appendChild(b)});
- var n=nDone();$('cnt').textContent='도장 '+n+' / 7'+(n===7?' · 🎉 여권 완성!':'');$('barf').style.width=(n/7*100)+'%';summary()}
+ var n=nDone();$('cnt').textContent='도장 '+n+' / 7'+(n===7?' · 🎉 7곳 도장 완성!':'');$('barf').style.width=(n/7*100)+'%';summary()}
 function summary(){var L=DAYS.map(function(x,i){var s=S.d[i];return s&&s.done?'Day '+(i+1)+' '+x.t+(s.sc!=null?' '+s.sc+'/'+s.n:' ✓'):null}).filter(Boolean);$('sum').innerHTML=L.length?L.map(esc).join(' · '):'아직 찍은 도장이 없어요.'}
 
 var SH=null;
@@ -194,12 +194,12 @@ function quiz(di,b,Qs){var qi=0,res=[];
    if(ok){$('exb').innerHTML='<div class="ex ok">✓ 맞았어요! '+esc(q[3])+'</div>';say(full);setTimeout(function(){qi++;one()},1500)}
    else{btn.classList.add('no');S.w[di]=S.w[di]||{};S.w[di][q[0]]=pick;save();$('exb').innerHTML='<div class="ex no"><div>내 답: <span class="mine">'+esc(q[0].replace('___',pick))+'</span></div><div class="ans">'+esc(full)+'</div><div style="margin-top:6px">💡 '+esc(q[2][pick]||'')+'</div><div class="kr" style="margin-top:4px">규칙: <b>'+esc(q[3])+'</b></div><span class="src">출처: '+esc(q[4])+'</span><div class="row" style="display:flex;gap:8px;margin-top:10px"><button class="btn gray" id="rep" type="button">🔊 듣기</button><button class="btn" id="nx" type="button" style="flex:1">다음 →</button></div></div>';say(full);$('rep').onclick=function(){say(full)};$('nx').onclick=function(){qi++;one()}}
    b.querySelector('.dots').outerHTML=dots()}})}
- function fin(){var sc=res.filter(Boolean).length;stampDay(di,sc,Qs.length);b.innerHTML='<div class="done-sh"><div class="big">'+sc+' / '+Qs.length+'</div><div class="kr">'+(sc===Qs.length?'완벽해요! 도장을 찍었어요 🎉':'도장을 찍었어요! 틀린 문장은 한 번 더 소리 내어 읽어 보세요.')+'</div><button class="btn w" id="cl" style="margin-top:14px" type="button">여권 보기 →</button></div>';$('cl').onclick=closeSh}
+ function fin(){var sc=res.filter(Boolean).length;stampDay(di,sc,Qs.length);b.innerHTML='<div class="done-sh"><div class="big">'+sc+' / '+Qs.length+'</div><div class="kr">'+(sc===Qs.length?'완벽해요! 도장을 찍었어요 🎉':'도장을 찍었어요! 틀린 문장은 한 번 더 소리 내어 읽어 보세요.')+'</div><button class="btn w" id="cl" style="margin-top:14px" type="button">도장 보러 가기 →</button></div>';$('cl').onclick=closeSh}
  one()}
 
 /* order */
 function order(di,b){var oi=0,first=0;
- function one(){if(oi>=OR.length){stampDay(di,first,OR.length);b.innerHTML='<div class="done-sh"><div class="big">'+first+' / '+OR.length+'</div><div class="kr">한 번에 맞힌 문장 수예요. 도장을 찍었어요!</div><button class="btn w" id="cl" style="margin-top:14px" type="button">여권 보기 →</button></div>';$('cl').onclick=closeSh;return}
+ function one(){if(oi>=OR.length){stampDay(di,first,OR.length);b.innerHTML='<div class="done-sh"><div class="big">'+first+' / '+OR.length+'</div><div class="kr">한 번에 맞힌 문장 수예요. 도장을 찍었어요!</div><button class="btn w" id="cl" style="margin-top:14px" type="button">도장 보러 가기 →</button></div>';$('cl').onclick=closeSh;return}
   var o=OR[oi],need=o[1],pos=0,miss=false,pool=shuf(need.map(function(t,j){return j}));
   b.innerHTML='<div class="kr">'+(oi+1)+' / '+OR.length+' · 한국어를 보고 조각을 순서대로 눌러요</div><div class="ko">'+esc(o[0])+'</div><div class="slotline" id="sl"></div><div class="chips" id="pl">'+pool.map(function(j){return '<button type="button" class="ch" data-j="'+j+'">'+esc(need[j])+'</button>'}).join('')+'</div><div id="exb"></div>';
   [].forEach.call(b.querySelectorAll('#pl .ch'),function(c){c.onclick=function(){var j=+c.dataset.j;if(j===pos||need[j]===need[pos]){c.classList.add('placed');$('sl').appendChild(c);c.onclick=null;pos++;if(pos===need.length){if(!miss)first++;var full=need.join(' ');say(full);$('exb').innerHTML='<div class="ex ok">✓ '+esc(full)+'</div>';setTimeout(function(){oi++;one()},1600)}}else{miss=true;c.classList.remove('bad');void c.offsetWidth;c.classList.add('bad');S.w[di]=S.w[di]||{};S.w[di][o[0]]=(pos?'"'+need[pos-1]+'" 다음에 ':'맨 처음에 ')+'"'+need[j]+'"을 누름 (맞는 건 "'+need[pos]+'")';save()}}})}
@@ -208,7 +208,7 @@ function order(di,b){var oi=0,first=0;
 /* speak */
 var RT=null;
 function speak(di,b){var si=0;S.sp=S.sp||{};
- function one(){if(si>=SP.length){stampDay(di,null,SP.length);b.innerHTML='<div class="done-sh"><div class="big">🎤</div><div class="kr">말하기 도장을 찍었어요! 쓴 답은 Hailey에게 같이 가요.</div><button class="btn w" id="cl" style="margin-top:14px" type="button">여권 보기 →</button></div>';$('cl').onclick=closeSh;return}
+ function one(){if(si>=SP.length){stampDay(di,null,SP.length);b.innerHTML='<div class="done-sh"><div class="big">🎤</div><div class="kr">말하기 도장을 찍었어요! 쓴 답은 Hailey에게 같이 가요.</div><button class="btn w" id="cl" style="margin-top:14px" type="button">도장 보러 가기 →</button></div>';$('cl').onclick=closeSh;return}
   var p=SP[si];b.innerHTML='<div class="kr">'+(si+1)+' / '+SP.length+' · 20초 동안 소리 내어 말해요</div><div class="q" style="font-size:22px">'+esc(p[0])+'</div><div class="ko">'+esc(p[1])+'</div><svg class="ring" width="110" height="110" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#e7e1d6" stroke-width="8"/><circle id="rc" cx="50" cy="50" r="42" fill="none" stroke="#ff6b57" stroke-width="8" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="0" transform="rotate(-90 50 50)" style="transition:stroke-dashoffset 1s linear"/><text id="rt" x="50" y="57" text-anchor="middle" font-size="24" font-weight="800" fill="#1f2a44">20</text></svg><button class="btn w" id="go" type="button">▶ 말하기 시작</button><div id="md"></div><textarea id="wt" rows="2" placeholder="말한 내용을 영어로 짧게 적어 보세요 (선택)">'+esc((S.sp[si]||''))+'</textarea><button class="btn w gray" id="nx" type="button" style="margin-top:10px">다음 →</button>';
   setTimeout(function(){say(p[0])},300);
   $('wt').oninput=function(){S.sp[si]=this.value;save()};
@@ -216,10 +216,10 @@ function speak(di,b){var si=0;S.sp=S.sp||{};
   $('nx').onclick=function(){if(RT){clearInterval(RT);RT=null}si++;one()}}
  one()}
 
-function stampDay(i,sc,n){var was=S.d[i]&&S.d[i].done;S.d[i]={done:true,sc:sc,n:n,at:Date.now()};save();draw(i);var p=$('pass');p.classList.remove('thud');void p.offsetWidth;p.classList.add('thud');if(!was){burst(nDone()===7?70:28);setTimeout(function(){say(nDone()===7?'Amazing, Brian! Your passport is complete!':'Stamp! Great job today.')},400)}}
+function stampDay(i,sc,n){var was=S.d[i]&&S.d[i].done;S.d[i]={done:true,sc:sc,n:n,at:Date.now()};save();draw(i);var p=$('pass');p.classList.remove('thud');void p.offsetWidth;p.classList.add('thud');if(!was){burst(nDone()===7?70:28);setTimeout(function(){say(nDone()===7?'Amazing, Brian! You collected all seven stamps!':'Stamp! Great job today.')},400)}}
 
-function mk(){var L=['[Brian · Review Week · 복습 여권]','도장: '+nDone()+' / 7'];DAYS.forEach(function(x,i){var s=S.d[i];L.push('Day '+(i+1)+' '+md(x.d)+' '+x.t+': '+(s&&s.done?(s.sc!=null?s.sc+' / '+s.n:'완료'):'-'))});var W=[];Object.keys(S.w).forEach(function(i){Object.keys(S.w[i]).forEach(function(k){W.push('   ✗ Day '+(+i+1)+' · '+k+'\n      Brian: '+S.w[i][k])})});if(W.length)L.push('\n— 틀린 문제 —\n'+W.join('\n'));var sp=S.sp||{};if(Object.keys(sp).length)L.push('\n— 말하기 메모 —\n'+SP.map(function(p,i){return (i+1)+'. '+p[0]+'\n   '+((sp[i]||'').trim()||'-')}).join('\n'));return L.join('\n')}
-if(window.FM)FM.bind($('send'),$('msg'),$('subok'),function(){return ['복습 여권 도장 '+nDone()+'/7',mk()]});else $('send').onclick=function(){$('msg').textContent='제출 기능을 불러오지 못했어요. 새로고침한 뒤 다시 눌러 주세요.'};
+function mk(){var L=['[Brian · Review Week · 이탈리아 도장 모으기]','도장: '+nDone()+' / 7'];DAYS.forEach(function(x,i){var s=S.d[i];L.push('Day '+(i+1)+' '+md(x.d)+' '+x.t+': '+(s&&s.done?(s.sc!=null?s.sc+' / '+s.n:'완료'):'-'))});var W=[];Object.keys(S.w).forEach(function(i){Object.keys(S.w[i]).forEach(function(k){W.push('   ✗ Day '+(+i+1)+' · '+k+'\n      Brian: '+S.w[i][k])})});if(W.length)L.push('\n— 틀린 문제 —\n'+W.join('\n'));var sp=S.sp||{};if(Object.keys(sp).length)L.push('\n— 말하기 메모 —\n'+SP.map(function(p,i){return (i+1)+'. '+p[0]+'\n   '+((sp[i]||'').trim()||'-')}).join('\n'));return L.join('\n')}
+if(window.FM)FM.bind($('send'),$('msg'),$('subok'),function(){return ['이탈리아 도장 '+nDone()+'/7',mk()]});else $('send').onclick=function(){$('msg').textContent='제출 기능을 불러오지 못했어요. 새로고침한 뒤 다시 눌러 주세요.'};
 window.__mk=mk;
 document.addEventListener('visibilitychange',function(){if(document.hidden)hush()});
 banner();draw(-1);
