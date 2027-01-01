@@ -348,7 +348,7 @@ body.stu #udn{bottom:calc(146px + env(safe-area-inset-bottom))}
 
 <script src="practice/audio/list.js?v=20261228-1430"></script><script src="practice/voice.js?v=20261228-1430"></script><script src="practice/progress.js?v=20261228-1430"></script><script src="selftest.js?v=20261228-1430"></script>
 <script type="module">
-var APPVER='20270101-2145';
+var APPVER='20270101-2200';
 var USERS={hailey:{pw:'hailey26',role:'teacher',name:'Hailey'},brian:{pw:'brian26',role:'student',name:'Brian'}};
 var STUDENT='brian';
 /* ---------- default data (used until the teacher saves) ---------- */
@@ -892,7 +892,8 @@ function nyForce(){return /[?&]ny=1/.test(location.search)}
 function nySeen(){if(nyForce())return false;if((ST.nfsn||{})[NYID])return true;try{return localStorage.getItem('fm2_nf_'+(cu?cu.id:'')+'_'+NYID)==='1'}catch(e){return false}}
 function nyCheck(){var t=today();if(!nyForce()&&(t<'2027-01-01'||t>'2027-01-07'))return;if(NYBUSY||!cu||(cu.role==='teacher'&&!nyForce())||nySeen()||$('nypop'))return;NYBUSY=true;var n=0;(function w(){setTimeout(function(){if($('nypop')||nySeen()){NYBUSY=false;return}NYBUSY=false;nyOpen()},n?1000:900)})()}
 function nyDone(){if(nyForce())return;if(cu&&cu.role!=='teacher'){ST.nfsn=ST.nfsn||{};if(!ST.nfsn[NYID]){ST.nfsn[NYID]=ckNow();saveState()}}try{localStorage.setItem('fm2_nf_'+(cu?cu.id:'')+'_'+NYID,'1')}catch(e){}}
-function nySay(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.95;u.pitch=1.15;var v=speechSynthesis.getVoices().filter(function(x){return /^en/i.test(x.lang)});var f=v.filter(function(x){return /female|samantha|victoria|karen|zira|jenny|aria|google us english|susan|allison|ava/i.test(x.name)})[0]||v[0];if(f)u.voice=f;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function nyVoice(){var v=(window.speechSynthesis&&speechSynthesis.getVoices())||[],en=v.filter(function(x){return /^en/i.test(x.lang)}),F=/samantha|female|woman|zira|jenny|aria|ava|allison|susan|karen|serena|victoria|moira|tessa|fiona|kate|libby|sonia|emma|michelle|nicky|google us english|google uk english female/i,M=/\bmale\b|daniel|alex|fred|david|mark|guy|ryan|tom|aaron|arthur|oliver|george|google uk english male|rishi|gordon|lee/i;var PR=['samantha','aria','jenny','zira','google us english','ava','allison','susan','michelle','emma','sonia','libby','karen','moira','tessa','serena','victoria','female'];for(var p=0;p<PR.length;p++){var h=en.filter(function(x){return x.name.toLowerCase().indexOf(PR[p])>=0&&!/\bmale\b/i.test(x.name.replace(/female/i,''))})[0];if(h)return h}return en.filter(function(x){return !M.test(x.name)})[0]||null}
+function nySay(t){if(!window.speechSynthesis)return;var go=function(){try{var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.95;var f=nyVoice();if(f)u.voice=f;u.pitch=f?1.1:1.5;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};if(speechSynthesis.getVoices().length)go();else{var d=false,once=function(){if(d)return;d=true;go()};speechSynthesis.addEventListener('voiceschanged',once,{once:true});setTimeout(once,1200)}}
 var NYCSS='#nypop{position:fixed;inset:0;z-index:90;background:#0b1030;overflow:hidden;animation:nyfade .5s both;font-family:inherit}#nypop canvas{position:absolute;inset:0;width:100%;height:100%}'+
 '#nypop .nysky{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 110%,#3a2a6b 0%,#161a4a 45%,#070a22 100%)}'+
 '#nypop .nystar{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:nytw 2.4s ease-in-out infinite}'+
