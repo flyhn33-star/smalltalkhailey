@@ -41,11 +41,11 @@ function mount(o){
   function say(c,t){tp.className='rv-t '+c;tp.textContent=t}
   function wrong(t,el){bad=true;say('bad',t);o.an(el,[0,-10,10,-6,6,0].map(function(x){return {transform:'translateX('+x+'px)'}}),{duration:320,easing:'linear',fill:'none'})}
   ws.forEach(function(w,k){o.an(w,[{opacity:0,transform:'translateY(-120px) rotate('+(k%2?24:-24)+'deg)'},{opacity:1,transform:'translateY(8px) rotate(0)',offset:.75},{opacity:1,transform:'none'}],{delay:k*100,duration:480,easing:'ease-out',fill:'backwards'});
-   w.onclick=function(){if(k!==q[1])return wrong('여기는 괜찮아요 · 힌트: '+p.r,w);
+   w.onclick=function(){if(k!==q[1]){if(!bad){r.last={s:q[0].join(' '),t:'틀린 곳을 "'+q[0][k]+'"로 잘못 찾음',a:q[2][0]};save()}return wrong('여기는 괜찮아요 · 힌트: '+p.r,w);}
     ws.forEach(function(x){x.onclick=null});o.boom(w,44,8);w.className='rv-w hole';w.textContent='?';say('','찾았어요! 맞는 말을 골라요.');
     var z=[0,1,2];for(var i=2;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=z[i];z[i]=z[j];z[j]=t}
     op.innerHTML=z.map(function(n){return '<button class="btn sec" data-z="'+n+'">'+esc(q[2][n])+'</button>'}).join('');o.see(op);
-    [].forEach.call(op.children,function(b,n){o.an(b,[{opacity:0,transform:'translateY(30px)'},{opacity:1,transform:'none'}],{delay:n*80,duration:320,fill:'backwards'});b.onclick=function(){if(+b.dataset.z){b.disabled=true;return wrong('아쉬워요 · '+p.r,b)}
+    [].forEach.call(op.children,function(b,n){o.an(b,[{opacity:0,transform:'translateY(30px)'},{opacity:1,transform:'none'}],{delay:n*80,duration:320,fill:'backwards'});b.onclick=function(){if(+b.dataset.z){if(!bad){r.last={s:q[0].join(' '),t:'"'+q[2][+b.dataset.z]+'"를 고름',a:q[2][0]};save()}b.disabled=true;return wrong('아쉬워요 · '+p.r,b)}
      w.className='rv-w fix';w.textContent=q[2][0];o.boom(w,44,8);ws.forEach(function(x,m){o.an(x,[{transform:'none'},{transform:'translateY(-16px)'},{transform:'none'}],{delay:m*70,duration:320,fill:'none'})});
      var d=day();D.n++;D.days[d]=(D.days[d]||0)+1;if(bad){r.in=1;r.w++;r.s=0;R.q.push(pi)}else{D.ok++;r.s++;if(!again)R.first++;else R.fix++}save();
      var grad=!bad&&r.in&&r.s===GOAL;say('ok',grad?'🎓 이 유형 졸업! 세 번 연속 맞혔어요.':(bad?'좋아요. 이 유형은 끝에 한 번 더 나와요.':'맞아요! '+p.r));if(grad)o.boom(tp,90,11);
@@ -54,7 +54,7 @@ function mount(o){
  function end(){var c=(D.seen=(D.seen||0)+1),e={c:c,at:stamp(),ok:R.first,n:R.base};D.log.push(e);D.log=D.log.slice(-30);save();var op=open().length;
   o.el.innerHTML='<div class="box"><div class="score">'+R.first+' / '+R.base+'</div><p style="text-align:center">'+c+'회차 끝! 한 번에 맞힌 수예요.<br>누적 '+D.n+'문제 · 남은 오답 '+op+'개</p></div><button class="btn" data-a="1" style="width:100%">'+(op?'🔁 오답 한 번 더':'전체 한 번 더')+'</button><button class="btn sec" data-a="0" style="width:100%;margin-top:9px">노트와 기록 보기</button>';
   o.boom(o.el.querySelector('.score'),90,11);o.el.querySelector('[data-a="1"]').onclick=function(){start(op?open():P.map(function(_,i){return i}))};o.el.querySelector('[data-a="0"]').onclick=home;R=null}
- function text(){if(!D.n&&!open().length)return '';return '오답 반복: '+(D.seen||0)+'회차 · 누적 '+D.n+'문제 (한 번에 '+D.ok+') · '+count()+'일\n   남은 오답: '+(open().map(function(i){return P[i].n+' (틀림 '+D.p[i].w+')'}).join(', ')||'없음')+'\n   졸업: '+(done().map(function(i){return P[i].n}).join(', ')||'-')}
+ function text(){if(!D.n&&!open().length)return '';return '오답 반복: '+(D.seen||0)+'회차 · 누적 '+D.n+'문제 (한 번에 '+D.ok+') · '+count()+'일\n   남은 오답: '+(open().map(function(i){return P[i].n+' (틀림 '+D.p[i].w+')'}).join(', ')||'없음')+open().filter(function(i){return D.p[i].last}).map(function(i){var l=D.p[i].last;return '\n      · ['+P[i].n+'] "'+l.s+'" → '+l.t+' (정답: '+l.a+') · 규칙: '+P[i].r}).join('')+'\n   졸업: '+(done().map(function(i){return P[i].n}).join(', ')||'-')}
  home();
  return {miss:miss,text:text,home:home,fresh:function(){return !Object.keys(D.p).length}}}
 window.REVIEW={mount:mount};
