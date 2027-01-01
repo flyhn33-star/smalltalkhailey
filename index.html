@@ -349,7 +349,7 @@ body.stu #udn{bottom:calc(146px + env(safe-area-inset-bottom))}
 
 <script src="practice/audio/list.js?v=20270102-0300"></script><script src="practice/voice.js?v=20270102-0300"></script><script src="practice/progress.js?v=20261228-1430"></script><script src="selftest.js?v=20261228-1430"></script>
 <script type="module">
-var APPVER='20270102-0420';
+var APPVER='20270102-0430';
 var USERS={hailey:{pw:'hailey26',role:'teacher',name:'Hailey'},brian:{pw:'brian26',role:'student',name:'Brian'}};
 var STUDENT='brian';
 /* ---------- default data (used until the teacher saves) ---------- */
@@ -1356,7 +1356,7 @@ function ugWeek(){return (ugYe()&&D.weeks.filter(function(x){return x.date==='20
 function ugLeft(){return Math.round((new Date(YE_END+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000)}
 function ugDays(){if(ugYe())return 0;var w=nextWeek();if(!w||!w.date||w.id==='none')return 99;return Math.round((new Date(w.date+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000)}
 function ugItems(){var w=ugWeek(),L=[];if(!w||w.id==='none'||!cu||cu.role==='teacher')return L;
- (w.homework||[]).forEach(function(x){var k=hk(w,x);if((ST.hw[k]||{}).done||skOff(k))return;var sp=isSpk(x);L.push({p:sp?1:4,ic:sp?'🎙':'✍️',t:hwT(x),dd:/수업 전/.test(x[2])?null:ugDue(x[2]),due:String(x[2]||''),pt:today()>'2026-12-27'?3:5,go:'hw',k:k})});
+ (w.homework||[]).forEach(function(x){var k=hk(w,x);if((ST.hw[k]||{}).done||skOff(k))return;var sp=isSpk(x);L.push({p:sp?1:4,ic:sp?'🎙':'✍️',t:hwT(x),dd:/수업 전/.test(x[2])?null:ugDue(x[2]),due:String(x[2]||''),pt:isPre(hwT(x))&&today()>=PRE_CUT?0.5:today()>'2026-12-27'?3:5,go:'hw',k:k})});
  (w.todo||[]).filter(isStar).forEach(function(td){var k=tk(w,td);if((ST.tat||{})[k]||skOff(k))return;L.push({p:2,ic:'⭐',t:String(td[1]).replace(/^\s*★\s*/,'').split(' — ')[0]+' (Hailey와 약속)',dd:ugDue(td[0]),due:'',pt:ptNew(today())?3:7,go:'home',k:k})});
  var R=ST.rec||{},S=recSlots().filter(function(x){return !(R[x.k]||{}).done&&!skOff(x.k)&&x.date<=w.date&&!wkLocked(x)}),lt=S.filter(function(x){return x.late}),cs=S.filter(function(x){return !x.late});
  if(lt.length)L.push({p:3,ic:'🗣',t:(+lt[0].date.slice(5,7))+'월 스피킹 "'+lt[0].topic+'" 내기'+(lt.length>1?' 외 '+(lt.length-1)+'개':''),dd:-1,due:'',go:'rec',k:'rec'});
@@ -1823,7 +1823,9 @@ function dmOf(d){var x=(ST.dm||{})[d];return x&&x.s?x:null}
 var PT_CUT='2026-12-07';function ptNew(d){return !!d&&String(d)>=PT_CUT}/* one finished goal: 3pt up to the 12/27 lesson, 1pt from the next lesson on */
 function glPt(d){return String(d||'')>'2026-12-27'?1:3}
 /* one homework: 5pt for work handed in up to 12/27, 3pt from 12/28 */
-function hwPt(at){return ptDay(at)>'2026-12-27'?3:5}
+/* [수업 전] prep homework: 0.5pt each from 1/1/2027 */
+var PRE_CUT='2027-01-01';function isPre(t){return /\[수업 전\]/.test(String(t||''))}
+function hwPt(at,t){var d=ptDay(at);if(isPre(t)&&d>=PRE_CUT)return 0.5;return d>'2026-12-27'?3:5}
 function dmPt(){return ptNew(today())?1:2}
 function ptP2(n){return ('0'+n).slice(-2)}function ptM(s){return String(s||'').match(/^(\d{1,2})\/(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/)}
 function ptDay(s){var m=ptM(s);if(!m)return '';var n=new Date(),y=n.getFullYear(),mo=+m[1];if(mo>n.getMonth()+2)y--;return y+'-'+ptP2(mo)+'-'+ptP2(+m[2])}
@@ -1888,7 +1890,7 @@ function rwCost(d){var R=(D.records||{}).reward,b=R&&R[0]>0?+R[0]:100;return d>=
 function points(){var it=[],lab={};weeksSorted().forEach(function(w){(w.homework||[]).forEach(function(x){lab[hk(w,x)]=hwT(x)});(w.todo||[]).forEach(function(t){lab[tk(w,t)]=ptx(t[1])})});
  Object.keys(ST.dm||{}).sort().forEach(function(d){if(dmOf(d))it.push([md(d),'오늘의 미션',ptNew(d)?1:2,d])});
  Object.keys(ST.rvd||{}).sort().forEach(function(d){if(ST.rvd[d])it.push([md(d),'복습 카드 끝내기',ptNew(d)?0.5:1,d])});
- Object.keys(ST.hw||{}).forEach(function(k){var x=ST.hw[k];if(x&&x.done)it.push([x.at||'','숙제 제출'+(lab[k]?' · '+mrCut(lab[k],44):''),hwPt(x.at),ptIn(x.at,k)])});
+ Object.keys(ST.hw||{}).forEach(function(k){var x=ST.hw[k];if(x&&x.done)it.push([x.at||'','숙제 제출'+(lab[k]?' · '+mrCut(lab[k],44):''),hwPt(x.at,lab[k]),ptIn(x.at,k)])});
  Object.keys(ST.tat||{}).forEach(function(k){if(ST.tat[k])it.push([ST.tat[k],'Hailey와 약속 인증'+(lab[k]?' · '+mrCut(lab[k],44):''),ptNew(ptDay(ST.tat[k]))?3:7,ptIn(ST.tat[k],k)])});
  Object.keys(ST.rdn||{}).forEach(function(k){var x=ST.rdn[k];if(x&&x.ok)it.push([x.at||md(x.ok),'📌 기사 읽기 + 메모 · '+mrCut(x.t||'',36),RDPT,x.ok])});
  var TC=tally();var wks={};Object.keys(ST.wk||{}).forEach(function(k){if(ST.wk[k]){var d=/^\d{4}-\d{2}-\d{2}/.test(k)?k.slice(0,10):'2026-11-22';wks[d]=(wks[d]||0)+1}});Object.keys(wks).sort().forEach(function(d){it.push(['','Weekly STEP '+wks[d]+'개 ('+md(d)+' 수업 준비)',wks[d],d])});TC.gls.forEach(function(g){it.push(['','목표 달성 · '+g[1].slice(0,24)+' ('+g[0]+' 수업 준비)',glPt(g[2]),g[2]])});
