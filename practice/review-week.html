@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review Passport · 1월 복습 주간 (Brian)</title>
+<style>
+:root{--bg:#f7f4ee;--card:#fff;--ink:#1f2a44;--mute:#5d6678;--navy:#2f4a7a;--navy-l:#e8eef8;--coral:#ff6b57;--coral-l:#fff0ec;--gold:#f2b632;--green:#1a7a6a;--green-l:#e9f6f2;--red:#c0392b;--red-l:#fbe9e7;--line:#e7e1d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:18px;line-height:1.5;word-break:keep-all;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 60px}
+.eb{font-size:12px;letter-spacing:.18em;color:var(--coral);font-weight:800}
+h1{font-family:Georgia,serif;font-size:32px;margin:4px 0 2px;line-height:1.15}
+.sub{color:var(--mute);font-size:15px;margin-bottom:12px}
+.kr{color:var(--mute);font-size:14px}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:14px}
+.btn{border:0;border-radius:14px;background:var(--navy);color:#fff;font-weight:800;font-size:16px;padding:12px 16px;min-height:46px}
+.btn.gray{background:#ece6dc;color:var(--ink)}.btn.org{background:var(--coral)}
+.btn.w{width:100%}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.5}
+.msg{font-size:14px;margin-top:8px}
+.banner{background:var(--coral-l);border:1.5px solid #ffc3b8;border-radius:14px;padding:10px 14px;font-size:15px;margin-bottom:12px}
+/* passport */
+.pass{position:relative;background:linear-gradient(160deg,#243a63,#2f4a7a 60%,#3b5c94);border-radius:22px;padding:18px 14px 16px;color:#fff;overflow:hidden;box-shadow:0 10px 30px rgba(31,42,68,.25)}
+.pass.thud{animation:thud .35s}
+@keyframes thud{30%{transform:translateY(4px) scale(.995)}}
+.pass h2{margin:0 0 2px;font-family:Georgia,serif;font-size:22px;letter-spacing:.04em}
+.pass .pk{font-size:13px;opacity:.8}
+.route{position:absolute;left:8%;right:8%;top:50%;border-top:2px dashed rgba(255,255,255,.25)}
+.plane{position:absolute;top:calc(50% - 16px);font-size:26px;transition:left 1.4s cubic-bezier(.5,0,.3,1);z-index:2;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.grid{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.slot{position:relative;aspect-ratio:1;border:2px dashed rgba(255,255,255,.35);border-radius:16px;background:rgba(255,255,255,.06);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;text-align:center;transition:transform .2s}
+.slot .d{font-size:12px;font-weight:800;opacity:.85}
+.slot .c{font-size:13px;font-weight:700;line-height:1.25;margin-top:2px}
+.slot .l{font-size:11px;opacity:.75;margin-top:2px}
+.slot.open{border-style:solid;border-color:var(--gold);background:rgba(242,182,50,.18);animation:glow 1.6s ease-in-out infinite}
+.slot.open:active{transform:scale(.95)}
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(242,182,50,.25)}}
+.slot.lock{opacity:.55}
+.slot.done{border-color:transparent;background:rgba(255,255,255,.1)}
+.stamp{position:absolute;inset:6%;border:3px solid var(--coral);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--coral);background:rgba(255,240,236,.95);transform:rotate(-12deg);font-family:Georgia,serif;font-weight:700;box-shadow:inset 0 0 0 3px rgba(255,255,255,.9),inset 0 0 0 5px var(--coral)}
+.stamp b{font-size:clamp(9px,2.6vw,14px);letter-spacing:.02em}.stamp small{font-size:10px;font-family:inherit}
+.stamp.new{animation:stampin .55s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes stampin{from{transform:scale(2.4) rotate(-40deg);opacity:0}70%{opacity:1}}
+.cnt{margin-top:12px;font-size:14px;opacity:.9}
+.bar{height:8px;background:rgba(255,255,255,.18);border-radius:8px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--gold);border-radius:8px;transition:width .8s}
+@media (max-width:420px){.grid{grid-template-columns:repeat(4,1fr);gap:6px}.slot .c{font-size:11px}.slot .l{display:none}h1{font-size:26px}}
+/* mission sheet */
+.sheet{position:fixed;inset:0;background:rgba(20,28,48,.55);z-index:30;display:flex;align-items:flex-end;justify-content:center;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.sh{background:var(--bg);width:100%;max-width:760px;max-height:94vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));animation:rise .4s cubic-bezier(.2,1.2,.4,1)}
+@keyframes rise{from{transform:translateY(60px);opacity:0}}
+.shh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.shh b{flex:1;font-size:17px}
+.x{border:0;background:#ece6dc;border-radius:50%;width:38px;height:38px;font-size:18px}
+.dots{display:flex;gap:5px;margin-bottom:12px}.dots i{flex:1;height:6px;border-radius:6px;background:var(--line);transition:background .3s}.dots i.ok{background:var(--green)}.dots i.no{background:var(--coral)}.dots i.cur{background:var(--navy)}
+.q{font-family:Georgia,serif;font-size:23px;font-weight:700;line-height:1.35;margin:6px 0 14px}
+.q u{text-decoration:none;display:inline-block;min-width:70px;border-bottom:3px solid var(--navy);text-align:center;color:var(--navy);transition:all .3s}
+.q u.ok{color:var(--green);border-color:var(--green);animation:pop .4s}
+.q u.no{color:var(--red);border-color:var(--red);animation:shake .4s}
+@keyframes pop{50%{transform:scale(1.18)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.opts{display:grid;gap:8px}
+.op{border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;font-size:18px;font-weight:700;text-align:left;color:var(--ink);transition:all .2s}
+.op.ok{border-color:var(--green);background:var(--green-l);color:var(--green)}
+.op.no{border-color:var(--red);background:var(--red-l);color:var(--red)}
+.op:disabled{cursor:default}
+.ex{margin-top:12px;border-radius:14px;padding:12px 14px;font-size:15px;animation:rise .35s}
+.ex.no{background:#fff;border:2px solid #f3c1b9}.ex.ok{background:var(--green-l);color:var(--green);font-weight:700}
+.ex .mine{text-decoration:line-through;color:var(--red)}.ex .ans{color:var(--green);font-weight:800;font-family:Georgia,serif;font-size:18px}
+.ex .src{display:inline-block;margin-top:6px;font-size:12px;background:var(--coral-l);color:#b2412f;border-radius:10px;padding:2px 8px;font-weight:700}
+.ko{font-size:16px;color:var(--mute);margin-bottom:8px}
+.slotline{min-height:54px;border:2px dashed var(--line);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;background:#fff;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.ch{border:2px solid var(--navy-l);background:var(--navy-l);color:var(--navy);border-radius:12px;padding:8px 12px;font-weight:800;font-size:17px;transition:transform .2s}
+.ch.placed{background:var(--navy);color:#fff;border-color:var(--navy);animation:pop .3s}
+.ch.bad{animation:shake .4s;border-color:var(--red)}
+.ring{display:block;margin:6px auto}
+.model{background:#fff;border-left:4px solid var(--gold);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:16px}
+.model mark{background:#fff3c4;padding:0 2px;border-radius:3px}
+textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:16px;margin-top:8px}
+.done-sh{text-align:center;padding:10px 0}
+.big{font-family:Georgia,serif;font-size:48px;font-weight:700;color:var(--navy)}
+.cf{position:fixed;width:9px;height:14px;top:-20px;z-index:40;pointer-events:none;animation:cf 1.6s ease-in forwards}
+@keyframes cf{to{transform:translateY(105vh) rotate(720deg)}}
+.res li{margin:4px 0;font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eb">HAILEY ENGLISH LAB · REVIEW WEEK</div>
+  <h1>Review Passport</h1>
+  <div class="sub">Brian · 1/17(일)–1/23(토) 복습 주간 · 하루 한 도장 · 약 10분</div>
+  <div id="ban"></div>
+  <div class="pass" id="pass">
+    <h2>✈ ITALY · 7 STAMPS</h2>
+    <div class="pk">Hailey가 이탈리아에 있는 동안, 하루에 한 도시씩 도장을 모아요</div>
+    <div class="grid" id="grid"></div>
+    <div class="cnt" id="cnt"></div>
+    <div class="bar"><i id="barf" style="width:0"></i></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3 style="margin:0 0 6px">결과 보내기</h3>
+    <div class="kr" id="sum">아직 찍은 도장이 없어요.</div>
+    <button class="btn w org" id="send" style="margin-top:12px">Hailey에게 결과 보내기</button>
+    <div class="msg" id="msg"></div><div class="msg" id="subok"></div>
+  </div>
+</div>
+<script src="submit.js"></script>
+<script>
+(function(){
+function $(id){return document.getElementById(id)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* female announcer */
+var VO=null;function pickV(){var v=(window.speechSynthesis&&speechSynthesis.getVoices())||[];var en=v.filter(function(x){return /^en[-_](US|GB)/i.test(x.lang)});VO=en.filter(function(x){return /samantha|aria|jenny|zira|google us english|ava|allison|susan|female|serena|victoria|karen/i.test(x.name)})[0]||en.filter(function(x){return !/\b(alex|daniel|fred|tom|david|mark|guy|male)\b/i.test(x.name)})[0]||en[0]||null}
+if(window.speechSynthesis){pickV();speechSynthesis.onvoiceschanged=pickV}
+function say(t){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.92;if(VO)u.voice=VO;else u.pitch=1.4;speechSynthesis.speak(u)}catch(e){}}
+function hush(){try{speechSynthesis.cancel()}catch(e){}}
+function burst(n){if(RM)return;var c=['#ff6b57','#2f4a7a','#f2b632','#1a7a6a','#8fb3f0'];for(var i=0;i<(n||40);i++){var d=document.createElement('i');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=c[i%c.length];d.style.animationDelay=Math.random()*.4+'s';d.style.animationDuration=(1.2+Math.random())+'s';document.body.appendChild(d);setTimeout(function(x){return function(){x.remove()}}(d),2600)}}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+
+/* quiz item: [sentence with ___, [right, wrong1, wrong2], {wrong: why}, rule, source] */
+var Q1=[
+['My goal is ___ 3D printing.',['to learn','learn','learning'],{'learn':'goal is 뒤에 동사를 바로 쓰면 안 돼요. to를 붙여요.','learning':'목표를 말할 때는 to + 동사원형이 자연스러워요.'},'goal is + to 동사원형','연말 결산 쇼에서 틀린 문장'],
+['I quit ___ late at night.',['eating','eat','to eat'],{'eat':'quit 뒤에 동사원형은 쓸 수 없어요.','to eat':'quit 뒤에는 -ing를 써요 (그만두다).'},'quit / stop + -ing','1/3 수업'],
+["I'm looking forward ___ my graduation.",['to','for','at'],{'for':'look forward for ❌ — 파이널 때 쓴 답이에요. 항상 to예요.','at':'look forward 다음에는 to가 붙어요.'},'look forward to + 명사 / -ing','12월 파이널에서 틀린 문제'],
+['From now on, I ___ one English sentence a day.',['will write','write to','writing'],{'write to':'write to는 "~에게 쓰다"예요. 다짐은 will + 동사원형.','writing':'주어 I 뒤에는 동사가 와야 해요. will write.'},'From now on, I will + 동사원형','1/3 수업'],
+['Let me ___ the final one.',['choose','choosing','to choose'],{'choosing':'let 뒤에는 -ing를 쓰지 않아요.','to choose':'let 뒤에는 to 없이 동사원형이에요.'},'let + 사람 + 동사원형','12월 파이널에서 틀린 문제']];
+var Q2=[
+["I've been ___ 3D printing videos.",['watching','watch','watched'],{'watch':'have been 뒤에는 -ing예요.','watched':'지금도 계속 보고 있으니까 have been watching.'},'have been + -ing (계속 ~하고 있어요)','1/9 수업'],
+['I want to learn how ___ a frame.',['to design','design','designing'],{'design':'how 뒤에는 to + 동사원형이 와요.','designing':'how to + 동사원형이에요.'},'how to + 동사원형','1/9 수업'],
+['It takes time ___ a good model.',['to make','make','made'],{'make':'It takes time 뒤에는 to가 필요해요.','made':'과거형이 아니라 to + 동사원형이에요.'},'It takes time to + 동사원형','1/9 수업'],
+["I've been practicing ___ two weeks.",['for','since','during'],{'since':'since 뒤에는 시작한 때(since January)가 와요. 기간은 for.','during':'during 뒤에는 기간 이름(during the trip)이 와요.'},'for + 기간 / since + 시작 시점','1/9 수업'],
+["I ___ my first model yet.",['haven\'t printed','didn\'t printed','not printed'],{"didn't printed":'didn\'t 뒤에는 동사원형이에요. yet이 있으면 haven\'t + p.p.','not printed':'동사 앞에 haven\'t가 필요해요.'},"haven't + p.p. + yet",'12월 수업 · 연말 결산 쇼']];
+var Q3=[
+['Phones used ___ big and heavy.',['to be','be','being'],{'be':'used 뒤에는 to가 있어야 해요.','being':'used to + 동사원형이에요.'},'used to + 동사원형 (예전에는 ~였어요)','1/16 수업'],
+['This chair is designed ___ flat.',['to fold','folding','fold'],{'folding':'designed 뒤에는 to + 동사원형.','fold':'designed to fold처럼 to가 필요해요.'},'be designed to + 동사원형','1/16 수업'],
+['What if we ___ it smaller?',['made','make','making'],{'make':'What if 아이디어는 과거형으로 말하면 더 자연스러워요.','making':'What if 뒤에는 주어 + 동사가 와요.'},'What if + 주어 + 과거형?','1/16 수업'],
+['It ___ be big, but now it folds.',['used to','use to','was used to'],{'use to':'긍정문에서는 used to예요.','was used to':'be used to는 "~에 익숙하다"라는 다른 뜻이에요.'},'used to (예전에는)','1/16 수업'],
+['The sofa takes ___ too much space.',['up','on','off'],{'on':'take on은 "맡다"예요.','off':'take off는 "벗다 · 이륙하다"예요.'},'take up space (자리를 차지하다)','1/16 수업']];
+var Q4=[
+['I tried ___ an AI book for the first time.',['making','make','maked'],{'make':'try 뒤에 동사원형 ❌. 해 본 경험은 try + -ing.','maked':'make의 과거형은 made예요. 여기서는 making.'},'try + -ing (시험 삼아 해 보다)','연말 결산 쇼에서 틀린 문장'],
+['I am good at ___ frames.',['making','make','to make'],{'make':'good at 뒤에는 -ing예요. Me and My Robot에서 두 번 틀렸어요.','to make':'at 뒤에는 to가 올 수 없어요. -ing.'},'good at + -ing','Me and My Robot에서 틀린 문제'],
+["It can't ___ the wood.",['feel','feels','feeling'],{'feels':"can't 뒤에는 -s를 붙이지 않아요.",'feeling':"can't 뒤에는 동사원형이에요."},"can / can't + 동사원형",'Me and My Robot에서 틀린 문제'],
+['I made it ___.',['by hand','by my hand','with hand'],{'by my hand':'"손으로 만들었다"는 my 없이 by hand.','with hand':'by hand가 정해진 표현이에요.'},'by hand (손으로)','Me and My Robot에서 틀린 문제'],
+['Writing is easier ___ I have time to think.',['because','because of','so'],{'because of':'because of 뒤에는 명사만 와요. 문장이 오면 because.','so':'so는 "그래서"예요. 이유를 말할 때는 because.'},'because + 주어 + 동사','12월 숙제 문장'],
+['I want ___ a new 3D printer.',['to get','get','getting'],{'get':'want 뒤에는 to가 필요해요 (i want get ❌).','getting':'want 뒤에는 to + 동사원형.'},'want + to 동사원형','핀보드 메모']];
+var OR=[
+['내 목표는 3D 프린팅을 배우는 거예요.',['My goal is','to learn','3D printing.']],
+['매일 밤 영상을 보고 있어요.',['I have been','watching videos','every night.']],
+['예전엔 무거웠는데, 지금은 접혀요.',['It used to be','heavy,','but now','it folds.']],
+['더 작게 만들면 어떨까요?',['What if','we made it','smaller?']],
+['졸업이 정말 기대돼요.',["I'm really looking forward",'to','my graduation.']]];
+var SP=[
+['What rule did you keep this month?','이번 달에 지킨 규칙은?','I <mark>kept</mark> my rule. I <mark>have been writing</mark> one English sentence a day.'],
+['How is your 3D printing going?','3D 프린팅은 어떻게 돼 가요?',"I<mark>'ve been practicing for</mark> two weeks. <mark>It takes time to</mark> make a good model."],
+['What would you change the shape of at home?','집에서 모양을 바꾸고 싶은 것은?','My shelf <mark>used to be</mark> big. <mark>What if</mark> I <mark>made</mark> it foldable?']];
+var DAYS=[
+{d:'2027-01-17',c:'ROMA',t:'새해 규칙',k:'q',q:Q1},
+{d:'2027-01-18',c:'FIRENZE',t:'3D 프린팅',k:'q',q:Q2},
+{d:'2027-01-19',c:'MILANO',t:'폼팩터',k:'q',q:Q3},
+{d:'2027-01-20',c:'VENEZIA',t:'자주 틀리는 문장',k:'q',q:Q4},
+{d:'2027-01-21',c:'SIENA',t:'문장 조립',k:'o'},
+{d:'2027-01-22',c:'BOLOGNA',t:'말하기',k:'s'},
+{d:'2027-01-23',c:'NAPOLI',t:'종합 테스트',k:'f'}];
+var DOW=['일','월','화','수','목','금','토'];
+function md(d){var x=new Date(d+'T00:00:00');return (x.getMonth()+1)+'/'+x.getDate()+'('+DOW[x.getDay()]+')'}
+function today(){var n=new Date();return n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2)}
+var PREV=/[?&]preview=1/.test(location.search);
+function isOpen(i){return PREV||today()>=DAYS[i].d}
+
+var K='brian-reviewweek-v1',S={d:{},w:{},fin:null};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function nDone(){return DAYS.filter(function(x,i){return S.d[i]&&S.d[i].done}).length}
+
+function banner(){var t=today(),h='';if(PREV)h='<div class="banner">👀 미리 보기 모드 · 모든 날이 열려 있어요</div>';else if(t<DAYS[0].d)h='<div class="banner">🔒 <b>1/17(일)부터</b> 하루에 하나씩 열려요. 지금은 미리 구경만 할 수 있어요.</div>';else if(t>DAYS[6].d)h='<div class="banner">복습 주간이 끝났어요. 못 찍은 도장은 지금이라도 찍을 수 있어요!</div>';else h='<div class="banner">오늘 열린 도장을 눌러 시작해요. 지난 날 것도 언제든 할 수 있어요.</div>';$('ban').innerHTML=h}
+function draw(newI){var g=$('grid');g.innerHTML='';DAYS.forEach(function(x,i){var st=S.d[i]||{},b=document.createElement('button');b.type='button';b.className='slot '+(st.done?'done':isOpen(i)?'open':'lock');b.innerHTML='<span class="d">DAY '+(i+1)+' · '+md(x.d)+'</span><span class="c">'+x.t+'</span><span class="l">'+(st.done?'':isOpen(i)?'지금 열림':'🔒 '+md(x.d)+' 열림')+'</span>'+(st.done?'<div class="stamp'+(i===newI?' new':'')+'"><small>'+md(x.d)+'</small><b>'+x.c+'</b><small>'+(st.sc!=null?st.sc+'/'+st.n:'✓')+'</small></div>':'');b.onclick=function(){if(!isOpen(i)){b.classList.add('lock');say('This stamp opens on '+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date(x.d+'T00:00:00').getDay()]+'.');return}openDay(i)};g.appendChild(b)});
+ var n=nDone();$('cnt').textContent='도장 '+n+' / 7'+(n===7?' · 🎉 여권 완성!':'');$('barf').style.width=(n/7*100)+'%';summary()}
+function summary(){var L=DAYS.map(function(x,i){var s=S.d[i];return s&&s.done?'Day '+(i+1)+' '+x.t+(s.sc!=null?' '+s.sc+'/'+s.n:' ✓'):null}).filter(Boolean);$('sum').innerHTML=L.length?L.map(esc).join(' · '):'아직 찍은 도장이 없어요.'}
+
+var SH=null;
+function closeSh(){hush();if(SH){SH.remove();SH=null}if(RT){clearInterval(RT);RT=null}}
+function sheet(title){closeSh();SH=document.createElement('div');SH.className='sheet';SH.innerHTML='<div class="sh"><div class="shh"><b>'+title+'</b><button class="x" aria-label="닫기">✕</button></div><div id="shb"></div></div>';document.body.appendChild(SH);SH.querySelector('.x').onclick=closeSh;SH.onclick=function(e){if(e.target===SH)closeSh()};return $('shb')}
+function openDay(i){var x=DAYS[i],b=sheet('DAY '+(i+1)+' · '+x.c+' · '+x.t);if(x.k==='q')quiz(i,b,x.q);else if(x.k==='f')quiz(i,b,finalSet());else if(x.k==='o')order(i,b);else speak(i,b)}
+function finalSet(){if(!S.fin){var all=[].concat(Q1,Q2,Q3,Q4).map(function(q,j){return j});S.fin=shuf(all).slice(0,8);save()}var all2=[].concat(Q1,Q2,Q3,Q4);return S.fin.map(function(j){return all2[j]})}
+
+/* quiz */
+function quiz(di,b,Qs){var qi=0,res=[];
+ function dots(){return '<div class="dots">'+Qs.map(function(q,j){return '<i class="'+(j<res.length?(res[j]?'ok':'no'):j===qi?'cur':'')+'"></i>'}).join('')+'</div>'}
+ function one(){if(qi>=Qs.length)return fin();var q=Qs[qi],op=shuf(q[1]);b.innerHTML=dots()+'<div class="kr">'+(qi+1)+' / '+Qs.length+' · 빈칸에 맞는 말을 골라요</div><div class="q">'+esc(q[0]).replace('___','<u id="blank">?</u>')+'</div><div class="opts">'+op.map(function(o){return '<button class="op" type="button">'+esc(o)+'</button>'}).join('')+'</div><div id="exb"></div>';
+  [].forEach.call(b.querySelectorAll('.op'),function(btn){btn.onclick=function(){var pick=btn.textContent,ok=pick===q[1][0];[].forEach.call(b.querySelectorAll('.op'),function(z){z.disabled=true;if(z.textContent===q[1][0])z.classList.add('ok')});var u=$('blank');u.textContent=q[1][0];u.className=ok?'ok':'no';var full=q[0].replace('___',q[1][0]);res.push(ok);
+   if(ok){$('exb').innerHTML='<div class="ex ok">✓ 맞았어요! '+esc(q[3])+'</div>';say(full);setTimeout(function(){qi++;one()},1500)}
+   else{btn.classList.add('no');S.w[di]=S.w[di]||{};S.w[di][q[0]]=pick;save();$('exb').innerHTML='<div class="ex no"><div>내 답: <span class="mine">'+esc(q[0].replace('___',pick))+'</span></div><div class="ans">'+esc(full)+'</div><div style="margin-top:6px">💡 '+esc(q[2][pick]||'')+'</div><div class="kr" style="margin-top:4px">규칙: <b>'+esc(q[3])+'</b></div><span class="src">출처: '+esc(q[4])+'</span><div class="row" style="display:flex;gap:8px;margin-top:10px"><button class="btn gray" id="rep" type="button">🔊 듣기</button><button class="btn" id="nx" type="button" style="flex:1">다음 →</button></div></div>';say(full);$('rep').onclick=function(){say(full)};$('nx').onclick=function(){qi++;one()}}
+   b.querySelector('.dots').outerHTML=dots()}})}
+ function fin(){var sc=res.filter(Boolean).length;stampDay(di,sc,Qs.length);b.innerHTML='<div class="done-sh"><div class="big">'+sc+' / '+Qs.length+'</div><div class="kr">'+(sc===Qs.length?'완벽해요! 도장을 찍었어요 🎉':'도장을 찍었어요! 틀린 문장은 한 번 더 소리 내어 읽어 보세요.')+'</div><button class="btn w" id="cl" style="margin-top:14px" type="button">여권 보기 →</button></div>';$('cl').onclick=closeSh}
+ one()}
+
+/* order */
+function order(di,b){var oi=0,first=0;
+ function one(){if(oi>=OR.length){stampDay(di,first,OR.length);b.innerHTML='<div class="done-sh"><div class="big">'+first+' / '+OR.length+'</div><div class="kr">한 번에 맞힌 문장 수예요. 도장을 찍었어요!</div><button class="btn w" id="cl" style="margin-top:14px" type="button">여권 보기 →</button></div>';$('cl').onclick=closeSh;return}
+  var o=OR[oi],need=o[1],pos=0,miss=false,pool=shuf(need.map(function(t,j){return j}));
+  b.innerHTML='<div class="kr">'+(oi+1)+' / '+OR.length+' · 한국어를 보고 조각을 순서대로 눌러요</div><div class="ko">'+esc(o[0])+'</div><div class="slotline" id="sl"></div><div class="chips" id="pl">'+pool.map(function(j){return '<button type="button" class="ch" data-j="'+j+'">'+esc(need[j])+'</button>'}).join('')+'</div><div id="exb"></div>';
+  [].forEach.call(b.querySelectorAll('#pl .ch'),function(c){c.onclick=function(){var j=+c.dataset.j;if(j===pos||need[j]===need[pos]){c.classList.add('placed');$('sl').appendChild(c);c.onclick=null;pos++;if(pos===need.length){if(!miss)first++;var full=need.join(' ');say(full);$('exb').innerHTML='<div class="ex ok">✓ '+esc(full)+'</div>';setTimeout(function(){oi++;one()},1600)}}else{miss=true;c.classList.remove('bad');void c.offsetWidth;c.classList.add('bad');S.w[di]=S.w[di]||{};S.w[di][o[0]]=(pos?'"'+need[pos-1]+'" 다음에 ':'맨 처음에 ')+'"'+need[j]+'"을 누름 (맞는 건 "'+need[pos]+'")';save()}}})}
+ one()}
+
+/* speak */
+var RT=null;
+function speak(di,b){var si=0;S.sp=S.sp||{};
+ function one(){if(si>=SP.length){stampDay(di,null,SP.length);b.innerHTML='<div class="done-sh"><div class="big">🎤</div><div class="kr">말하기 도장을 찍었어요! 쓴 답은 Hailey에게 같이 가요.</div><button class="btn w" id="cl" style="margin-top:14px" type="button">여권 보기 →</button></div>';$('cl').onclick=closeSh;return}
+  var p=SP[si];b.innerHTML='<div class="kr">'+(si+1)+' / '+SP.length+' · 20초 동안 소리 내어 말해요</div><div class="q" style="font-size:22px">'+esc(p[0])+'</div><div class="ko">'+esc(p[1])+'</div><svg class="ring" width="110" height="110" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#e7e1d6" stroke-width="8"/><circle id="rc" cx="50" cy="50" r="42" fill="none" stroke="#ff6b57" stroke-width="8" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="0" transform="rotate(-90 50 50)" style="transition:stroke-dashoffset 1s linear"/><text id="rt" x="50" y="57" text-anchor="middle" font-size="24" font-weight="800" fill="#1f2a44">20</text></svg><button class="btn w" id="go" type="button">▶ 말하기 시작</button><div id="md"></div><textarea id="wt" rows="2" placeholder="말한 내용을 영어로 짧게 적어 보세요 (선택)">'+esc((S.sp[si]||''))+'</textarea><button class="btn w gray" id="nx" type="button" style="margin-top:10px">다음 →</button>';
+  setTimeout(function(){say(p[0])},300);
+  $('wt').oninput=function(){S.sp[si]=this.value;save()};
+  $('go').onclick=function(){var t=20;this.disabled=true;hush();RT=setInterval(function(){t--;$('rt').textContent=t;$('rc').setAttribute('stroke-dashoffset',264*(1-t/20));if(t<=0){clearInterval(RT);RT=null;$('md').innerHTML='<div class="model">모범 답: '+p[2]+'</div>';say(p[2].replace(/<[^>]+>/g,''))}},1000)};
+  $('nx').onclick=function(){if(RT){clearInterval(RT);RT=null}si++;one()}}
+ one()}
+
+function stampDay(i,sc,n){var was=S.d[i]&&S.d[i].done;S.d[i]={done:true,sc:sc,n:n,at:Date.now()};save();draw(i);var p=$('pass');p.classList.remove('thud');void p.offsetWidth;p.classList.add('thud');if(!was){burst(nDone()===7?70:28);setTimeout(function(){say(nDone()===7?'Amazing, Brian! Your passport is complete!':'Stamp! Great job today.')},400)}}
+
+function mk(){var L=['[Brian · Review Week · 복습 여권]','도장: '+nDone()+' / 7'];DAYS.forEach(function(x,i){var s=S.d[i];L.push('Day '+(i+1)+' '+md(x.d)+' '+x.t+': '+(s&&s.done?(s.sc!=null?s.sc+' / '+s.n:'완료'):'-'))});var W=[];Object.keys(S.w).forEach(function(i){Object.keys(S.w[i]).forEach(function(k){W.push('   ✗ Day '+(+i+1)+' · '+k+'\n      Brian: '+S.w[i][k])})});if(W.length)L.push('\n— 틀린 문제 —\n'+W.join('\n'));var sp=S.sp||{};if(Object.keys(sp).length)L.push('\n— 말하기 메모 —\n'+SP.map(function(p,i){return (i+1)+'. '+p[0]+'\n   '+((sp[i]||'').trim()||'-')}).join('\n'));return L.join('\n')}
+if(window.FM)FM.bind($('send'),$('msg'),$('subok'),function(){return ['복습 여권 도장 '+nDone()+'/7',mk()]});else $('send').onclick=function(){$('msg').textContent='제출 기능을 불러오지 못했어요. 새로고침한 뒤 다시 눌러 주세요.'};
+window.__mk=mk;
+document.addEventListener('visibilitychange',function(){if(document.hidden)hush()});
+banner();draw(-1);
+})();
+</script>
+</body>
+</html>
