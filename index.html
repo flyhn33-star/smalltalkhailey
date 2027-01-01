@@ -349,7 +349,7 @@ body.stu #udn{bottom:calc(146px + env(safe-area-inset-bottom))}
 
 <script src="practice/audio/list.js?v=20270102-0300"></script><script src="practice/voice.js?v=20270102-0300"></script><script src="practice/progress.js?v=20261228-1430"></script><script src="selftest.js?v=20261228-1430"></script>
 <script type="module">
-var APPVER='20270102-0430';
+var APPVER='20270102-0440';
 var USERS={hailey:{pw:'hailey26',role:'teacher',name:'Hailey'},brian:{pw:'brian26',role:'student',name:'Brian'}};
 var STUDENT='brian';
 /* ---------- default data (used until the teacher saves) ---------- */
@@ -518,7 +518,10 @@ function nextWeek(){var t=today();var hr=new Date().getHours();var up=D.weeks.fi
 function nwOver(w){var t=today();return !w||w.id==='none'||w.date<t||(w.date===t&&new Date().getHours()>=Math.max(12,parseInt(w.time,10)||0))}
 /* easy-to-read home text: place, topic and the week's phrases on separate lines */
 var HNOTE={'2027-01-03':['이번 주는 목표는',[['목표','My goal is to ~'],['새로 시작','start -ing'],['그만두기','stop -ing']]],'2027-01-09':['수업 첫 15분은',[['첫 15분','1/3 복습 · 내 규칙 3개'],['요즘 하는 일',"I've been -ing"],['배우고 싶은 것','how to ~']]],'2027-01-16':['이번 주는 "It used to be',[['달라진 모양',"It used to be ~, but now it's ~"],['쓰임새',"It's designed to ~"],['내 아이디어','What if ~?']]]};
-function heroTopic(w){var k=String(w.topicKo||'').replace(/\s*\([^)]*제안 주제\)\s*$/,'').split(' — ');return (w.place?'<div class="hpl">📍 '+esc(w.place)+'</div>':'')+'<div class="htp">'+esc(w.topic)+'</div>'+(k[0]?'<div class="hko">'+(k.length>1?'<b>'+esc(k[0])+'</b><br>'+esc(k.slice(1).join(' — ')):esc(k[0]))+'</div>':'')}
+/* one-line keyword meaning under the home topic, so the Korean title makes sense */
+var HKW={'2027-01-03':['하프시그널','인생의 반(Half)쯤 왔다는 신호(Signal). 일 · 배움 · 생활을 다시 설계하는 흐름이에요 (트렌드 코리아 2027)'],'2027-01-09':['하프시그널','인생 중반에 새로 배우기. Brian은 3D 프린팅을 골랐어요'],'2027-01-16':['폼팩터 시프트','제품의 모양 · 크기 · 구조(폼팩터)가 바뀌는 흐름. 예: 막대폰 → 접는 폰 (트렌드 코리아 2027)']};
+function heroKw(w){var x=HKW[w.id];return x?'<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.14);font-size:13px;line-height:1.5">💡 <b>'+esc(x[0])+'</b> = '+esc(x[1])+'</div>':''}
+function heroTopic(w){var k=String(w.topicKo||'').replace(/\s*\([^)]*제안 주제\)\s*$/,'').split(' — ');return (w.place?'<div class="hpl">📍 '+esc(w.place)+'</div>':'')+'<div class="htp">'+esc(w.topic)+'</div>'+(k[0]?'<div class="hko">'+(k.length>1?'<b>'+esc(k[0])+'</b><br>'+esc(k.slice(1).join(' — ')):esc(k[0]))+'</div>':'')+heroKw(w)}
 function heroNote(w){var n=String(w.note||''),m=HNOTE[w.id];if(m&&n.indexOf(m[0])===0)return '<div class="hnt"><b>💬 이번 주에 쓸 말</b>'+m[1].map(function(x){return '<div class="hnr"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>'}).join('')+'</div>';return '<div class="hnt">'+n.split(/\n+|(?<=[가-힣][.!]) +/).filter(Boolean).map(function(x){return '<div>'+esc(x)+'</div>'}).join('')+'</div>'}
 function stName(t){var m=String(t).match(/^(?:(\[[^\]]+\])\s*)?스픽\s?앱? ?(?:숙제)?\s*—\s*[“"](.+)[”"]\s*(.*)$/);return m?'"'+m[2]+'" '+(m[3]||'말하기'):String(t)}
 function stDo(x){return x.s!==undefined?(String(x.s||'카톡으로 보내기').replace(/스픽에서 말한/,'내가 말한')):x.c}
