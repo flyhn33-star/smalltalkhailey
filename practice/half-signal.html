@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Half Signal · 3D 프린팅 배우기 (Brian)</title>
+<style>
+:root{--bg:#f7f4ee;--card:#fff;--ink:#1f2a44;--mute:#5d6678;--navy:#2f4a7a;--navy-d:#1f2a44;--navy-l:#e8eef8;--coral:#ff6b57;--coral-l:#fff0ec;--gold:#f2b632;--green:#1a7a6a;--red:#c0392b;--red-l:#fbe9e7;--line:#e7e1d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:18px;line-height:1.5;word-break:keep-all;overflow-x:hidden}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 110px}
+.eb{font-size:12px;letter-spacing:.18em;color:var(--coral);font-weight:800}
+h1{font-family:Georgia,serif;font-size:32px;margin:4px 0 2px;line-height:1.15}
+.sub{color:var(--mute);font-size:15px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tab{border:2px solid var(--line);background:#fff;border-radius:22px;padding:7px 13px;font:700 14px inherit;color:var(--mute);cursor:pointer;transition:all .25s}
+.tab.on{border-color:var(--navy);background:var(--navy);color:#fff;transform:scale(1.04)}
+.tab.dn::after{content:" ✓"}
+.pane{display:none}.pane.on{display:block;animation:pin .45s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes pin{from{opacity:0;transform:translateY(16px)}}
+.card{background:var(--card);border-radius:18px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:14px;position:relative;overflow:hidden}
+h2{font-family:Georgia,serif;font-size:22px;color:var(--navy);margin:0 0 8px}
+h2 small{font-family:inherit;font-size:13px;color:var(--mute);font-weight:400;margin-left:6px}
+.kr{color:var(--mute);font-size:14px}
+button{font-family:inherit;cursor:pointer}
+.btn{border:0;border-radius:14px;background:var(--navy);color:#fff;font-weight:800;font-size:16px;padding:12px 16px;min-height:46px}
+.btn.gray{background:#ece6dc;color:var(--ink)}.btn.org{background:var(--coral)}
+.btn.w{width:100%}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+/* 1 rule builder */
+.rule{border:2px dashed var(--line);border-radius:16px;padding:14px;margin-bottom:12px;transition:all .35s}
+.rule.done{border-style:solid;border-color:var(--green);background:#f1faf7}
+.rule .tag{font-size:12px;font-weight:800;color:var(--coral);letter-spacing:.08em}
+.frame{font-family:Georgia,serif;font-size:22px;font-weight:700;margin:6px 0 10px;line-height:1.4}
+.slot{display:inline-block;min-width:110px;border-bottom:4px solid var(--coral);text-align:center;color:var(--coral);padding:0 6px;transition:all .3s}
+.rule.done .slot{border-color:var(--green);color:var(--green);animation:slotin .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes slotin{0%{transform:scale(.4) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-size:17px;font-weight:700;transition:all .2s}
+.chip.no{background:var(--red-l);border-color:var(--red);color:var(--red);animation:shk .45s}
+@keyframes shk{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.exp{margin-top:10px;background:#fff;border-left:5px solid var(--red);border-radius:12px;padding:12px 14px;font-size:15px;box-shadow:0 1px 4px rgba(0,0,0,.06);animation:pin .4s both}
+.exp .l{display:flex;gap:8px;align-items:baseline;margin:2px 0}
+.exp .t{flex:none;font-size:12px;font-weight:800;border-radius:6px;padding:1px 7px;color:#fff}
+.exp .t.n{background:var(--red)}.exp .t.y{background:var(--green)}
+.exp s{color:#9a3a2e}.exp b.y{color:var(--green)}
+.exp .why{margin-top:8px;line-height:1.55}
+.exp .mini{margin-top:6px;font-size:13px;color:var(--mute)}
+.poster{display:none;border-radius:20px;padding:26px 20px;background:linear-gradient(140deg,#1f2a44,#2f4a7a);color:#fff;text-align:center;position:relative;overflow:hidden}
+.poster.on{display:block;animation:pop .7s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.6) rotate(-4deg)}}
+.poster .yr{font-family:Georgia,serif;font-size:54px;font-weight:700;color:var(--gold);line-height:1}
+.poster .ln{font-size:18px;margin:8px 0;opacity:0;animation:ln .5s forwards}
+@keyframes ln{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+.poster .stamp{position:absolute;right:14px;top:14px;border:3px solid var(--coral);color:var(--coral);border-radius:10px;padding:2px 10px;font-weight:900;transform:rotate(12deg);animation:stamp .5s 1.6s both}
+@keyframes stamp{from{transform:scale(3) rotate(12deg);opacity:0}to{transform:rotate(12deg);opacity:1}}
+.poster .sp{position:absolute;font-size:22px;opacity:.5;animation:fly 6s linear infinite}
+@keyframes fly{from{transform:translateY(300px) rotate(0)}to{transform:translateY(-60px) rotate(360deg)}}
+textarea{width:100%;min-height:64px;border:2px solid var(--line);border-radius:12px;padding:10px;font:16px inherit;resize:vertical}
+/* 2 detective */
+.hud{display:flex;justify-content:space-between;font-weight:800;color:var(--mute);font-size:14px}
+.bar{height:8px;border-radius:4px;background:#ece6dc;margin:6px 0 14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--coral);transition:width .5s}
+.ctx{font-size:13px;color:var(--mute);margin-bottom:4px}
+.sent{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.w{border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font-size:20px;font-weight:700;opacity:0;animation:drop .45s cubic-bezier(.2,1.3,.4,1) forwards}
+@keyframes drop{from{opacity:0;transform:translateY(-60px) rotate(-12deg)}to{opacity:1;transform:none}}
+.w.miss{border-color:var(--red);background:var(--red-l);animation:shk .45s;opacity:1}
+.w.hole{border-color:var(--coral);background:var(--coral-l);color:var(--coral);opacity:1}
+.w.fix{border-color:var(--green);background:var(--green);color:#fff;opacity:1;animation:okp .45s}
+@keyframes okp{50%{transform:scale(1.15)}}
+.lens{font-size:40px;text-align:center;animation:lens 2.6s ease-in-out infinite}
+@keyframes lens{0%,100%{transform:translateX(-30px) rotate(-10deg)}50%{transform:translateX(30px) rotate(10deg)}}
+.tip{font-weight:700;min-height:26px}.tip.bad{color:var(--red)}.tip.ok{color:var(--green)}
+/* 3 speaking */
+.q{font-family:Georgia,serif;font-size:22px;font-weight:700;margin:6px 0}
+.ring{width:96px;height:96px;margin:10px auto;position:relative}
+.ring svg{transform:rotate(-90deg)}.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--navy)}
+.ring.go{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.model{font-size:19px;line-height:1.6;margin-top:10px}
+.model span{display:inline-block;opacity:0;animation:wd .4s forwards}
+@keyframes wd{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.model mark{background:linear-gradient(transparent 55%,#ffd98a 55%);color:inherit}
+/* result */
+.score{font-family:Georgia,serif;font-size:56px;font-weight:700;color:var(--navy);text-align:center}
+.stars{font-size:40px;text-align:center;letter-spacing:6px}.stars span{display:inline-block;animation:pop .5s both}
+.cf{position:fixed;width:9px;height:14px;top:-20px;z-index:20;pointer-events:none;animation:cf 1.6s ease-in forwards}
+@keyframes cf{to{transform:translateY(105vh) rotate(720deg)}}
+.plus{position:fixed;font-weight:900;font-size:26px;color:var(--green);pointer-events:none;animation:up 1s forwards;z-index:9}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(247,244,238,.96);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;z-index:5}
+.nav .btn{flex:1;max-width:240px}
+.msg{font-size:14px;margin-top:8px}
+@media (max-width:380px){h1{font-size:26px}.frame,.q{font-size:19px}.w{font-size:17px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;animation-delay:0s!important;transition:none!important}}
+
+/* printer */
+.printer{position:relative;height:210px;border-radius:18px;background:linear-gradient(180deg,#1f2a44,#2f4a7a);overflow:hidden}
+.gantry{position:absolute;left:0;right:0;top:18px;height:6px;background:#8fb3f0;opacity:.6}
+.nozzle{position:absolute;top:-10px;left:50%;width:26px;height:30px;margin-left:-13px;background:#f2b632;border-radius:4px 4px 10px 10px;box-shadow:0 4px 0 #c98a1b}
+.nozzle.go{animation:scan 1.8s ease-in-out infinite alternate}
+@keyframes scan{from{transform:translateX(-90px)}to{transform:translateX(90px)}}
+.nozzle.jam{animation:jam .5s}
+@keyframes jam{20%,60%{transform:translateX(-10px) rotate(-8deg);background:#ff6b57}40%,80%{transform:translateX(10px) rotate(8deg);background:#ff6b57}}
+.bed{position:absolute;left:10%;right:10%;bottom:12px;display:flex;flex-direction:column-reverse;align-items:center}
+.plate{width:100%;height:8px;background:#5d6678;border-radius:4px}
+.layer{height:13px;border-radius:6px;margin-bottom:2px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.layer[style*="lay"]{animation:lay .6s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes lay{from{transform:scaleX(0);opacity:0}to{transform:none;opacity:1}}
+.chip.ok{background:var(--green);border-color:var(--green);color:#fff}
+.slotline{min-height:54px;border:2px dashed var(--line);border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.pc{animation:drop .45s cubic-bezier(.2,1.3,.4,1) both}
+.pc2{display:inline-block;background:var(--navy);color:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:17px}
+.log{background:#fffdf7;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-family:Georgia,serif;font-size:17px;background-image:repeating-linear-gradient(transparent 0 31px,#eee6d6 31px 32px)}
+.ln2{opacity:0;animation:ln .5s forwards;line-height:32px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eb">HAILEY ENGLISH LAB · JANUARY WEEK 2</div>
+  <h1>Half Signal</h1>
+  <div class="sub">Brian · 1/9 Learning 3D Printing · 레이어 출력 → 학습 일지 → 말하기 · 약 15분</div>
+  <div class="tabs" id="tabs"></div>
+  <section class="pane" data-t="레이어 출력">
+    <div class="card"><h2>3D 프린터로 한 층씩 <small>맞히면 한 층이 쌓여요 · 틀리면 노즐이 막혀요</small></h2><div id="prn"></div></div>
+  </section>
+  <section class="pane" data-t="학습 일지">
+    <div class="card" id="bld"></div>
+  </section>
+  <section class="pane" data-t="말하기">
+    <div class="card" id="spk"></div>
+  </section>
+  <section class="pane" data-t="결과 · 제출">
+    <div class="card" style="text-align:center">
+      <h2>오늘 연습 결과</h2>
+      <div class="stars" id="rst"></div>
+      <div class="score" id="sc">0</div>
+      <div class="kr" id="scs"></div>
+      <button class="btn w org" id="send" style="margin-top:16px">Hailey에게 결과 보내기</button>
+      <div class="msg" id="msg"></div><div class="msg" id="subok"></div>
+      <button class="btn gray w" id="reset" style="margin-top:12px">처음부터 다시</button>
+    </div>
+  </section>
+</div>
+<div class="nav"><button class="btn gray" id="prev">← 이전</button><button class="btn" id="next">다음 →</button></div>
+<script src="submit.js"></script>
+<script>
+(function(){
+var K='brian-halfsignal-v1';var S={tab:0,pi:0,pa:{},pw:{},bi:0,ba:{},bw:{},sp:{},w:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function $(id){return document.getElementById(id)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* female voice */
+var VO=null;function pickV(){var v=(window.speechSynthesis&&speechSynthesis.getVoices())||[];var en=v.filter(function(x){return /^en[-_](US|GB)/i.test(x.lang)});VO=en.filter(function(x){return /samantha|female|zira|jenny|aria|google us english|karen|serena|victoria|allison|ava/i.test(x.name)})[0]||en[0]||null}
+if(window.speechSynthesis){pickV();speechSynthesis.onvoiceschanged=pickV}
+function say(t,cb){if(!window.speechSynthesis){if(cb)setTimeout(cb,2000);return}try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.92;if(VO)u.voice=VO;var done=false,f=function(){if(!done){done=true;if(cb)cb()}};u.onend=f;u.onerror=f;setTimeout(f,Math.max(3500,t.length*95));speechSynthesis.speak(u)}catch(e){if(cb)setTimeout(cb,2000)}}
+function hush(){try{speechSynthesis.cancel()}catch(e){}}
+function burst(n){if(RM)return;var c=['#ff6b57','#2f4a7a','#f2b632','#1a7a6a','#8fb3f0'];for(var i=0;i<(n||40);i++){var d=document.createElement('i');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=c[i%c.length];d.style.animationDelay=Math.random()*.4+'s';d.style.animationDuration=(1.2+Math.random())+'s';document.body.appendChild(d);setTimeout(function(x){return function(){x.remove()}}(d),2600)}}
+function plus(el,t){var r=el.getBoundingClientRect(),p=document.createElement('div');p.className='plus';p.textContent=t;p.style.left=(r.left+r.width/2-14)+'px';p.style.top=(r.top-6)+'px';document.body.appendChild(p);setTimeout(function(){p.remove()},1000)}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function exp(mine,right,why,mini){return '<div class="exp"><div class="l"><span class="t n">내 답</span><s>'+esc(mine)+'</s></div><div class="l"><span class="t y">정답</span><b class="y">'+esc(right)+'</b></div><div class="why"><b>💡 해설</b><br>'+esc(why)+'</div>'+(mini?'<div class="mini">'+esc(mini)+'</div>':'')+'</div>'}
+
+var panes=[].slice.call(document.querySelectorAll('.pane'));
+function tabs(){var el=$('tabs');el.innerHTML='';panes.forEach(function(p,i){var b=document.createElement('button');b.className='tab'+(i===S.tab?' on':'')+(i<S.tab?' dn':'');b.textContent=(i+1)+' · '+p.dataset.t;b.onclick=function(){go(i)};el.appendChild(b);p.classList.toggle('on',i===S.tab)});
+ $('prev').style.visibility=S.tab===0?'hidden':'visible';$('next').textContent=S.tab===panes.length-1?'처음으로':'다음 →'}
+function go(i){hush();stopT();S.tab=i;save();tabs();scrollTo(0,0);if(i===0)drawP();if(i===1)drawB();if(i===2)drawS();if(i===3)result()}
+$('prev').onclick=function(){if(S.tab>0)go(S.tab-1)};$('next').onclick=function(){go(S.tab<panes.length-1?S.tab+1:0)};
+
+/* 1 · print layers: [type, prompt, [right, w1, w2], {wrong: why}, rule, source] */
+var PQ=[
+ ['요즘 계속 하는 일','I ___ 3D printing videos every night since December.',['have been watching','am watching','watched'],{'am watching':'since December(12월부터 지금까지)가 있으면 현재진행형이 아니라 have been -ing예요.','watched':'watched는 끝난 일이에요. 지금도 계속 보고 있으니까 have been watching.'},'have been + -ing + since/for','1/9 새 구문'],
+ ['요즘 계속 하는 일','My wife and I ___ together for a month.',['have been running','are run','has been running'],{'are run':'are 뒤에 동사원형(run)은 올 수 없어요. 계속해 온 일은 have been running.','has been running':'주어가 My wife and I(둘)라서 has가 아니라 have예요.'},'have been + -ing + for','12/27 러닝 이야기'],
+ ['배우고 싶은 것','I want to learn ___ my own parts.',['how to design','how design','how designing'],{'how design':'how 뒤에 동사가 오면 to를 꼭 붙여요: how to design.','how designing':'how 뒤에는 -ing가 아니라 to + 동사원형이에요.'},'how to + 동사원형 (~하는 방법)','1/9 새 구문'],
+ ['배우고 싶은 것','I want ___ about new materials.',['to get information','get information','getting information'],{'get information':'want 뒤에 동사가 오면 to + 동사원형. 12/26 핀보드 메모 "i want get"이 이 실수예요.','getting information':'want 뒤에는 -ing가 아니라 to + 동사원형이에요.'},'want + to 동사원형','핀보드 메모: i want get → I want to get'],
+ ['어려운 점','It takes time ___ one model.',['to print','printing for','print'],{'printing for':'It takes time 다음에는 to + 동사원형으로 무엇을 하는 데 걸리는지 말해요.','print':'to를 빼면 안 돼요: It takes time to print.'},'It takes time to + 동사원형','1/9 새 구문'],
+ ['어려운 점','I plan ___ a beginner class in February.',['to take','take','taking'],{'take':'plan 뒤에 동사가 오면 to를 붙여요. 12/22 "I plan go"가 이 실수예요.','taking':'plan 뒤에는 -ing가 아니라 to + 동사원형이에요.'},'plan + to 동사원형','12/22 미션: I plan go → I plan to go'],
+ ['해 본 것','Last week I tried ___ a small box, and it worked!',['printing','print','to printing'],{'print':'"시험 삼아 해 봤다"는 try + -ing. tried print는 틀려요.','to printing':'to 뒤에는 -ing가 올 수 없어요. 여기서는 tried printing.'},'try + -ing (시험 삼아 해 보다)','연말 결산 쇼: I tried learn → learning'],
+ ['할 수 있는 것','A 3D printer can ___ parts that I can\u2019t make by hand.',['make','makes','making'],{'makes':'can 뒤에는 항상 동사원형. -s를 붙이지 않아요.','making':'can 뒤에는 -ing도 안 돼요. can make.'},'can + 동사원형','Me and My Robot: can\u2019t feels → feel'],
+ ['잘하는 것','I\u2019m good at ___ wood, so I want to mix wood and 3D printing.',['cutting','cut','to cut'],{'cut':'good at 뒤에는 -ing. at은 전치사라서 동사원형이 올 수 없어요.','to cut':'good at to ~는 없는 표현이에요. good at cutting.'},'good at + -ing','Me and My Robot: good at make → making'],
+ ['아직 못 한 것','I haven\u2019t ___ my first big model yet.',['finished','finish','finishing'],{'finish':'haven\u2019t 뒤에는 과거분사(p.p.)예요: finished.','finishing':'haven\u2019t 뒤에 -ing를 쓰면 안 돼요. haven\u2019t finished.'},'haven\u2019t + p.p. + yet','12월 구문 복습']];
+var PO={};function popt(i){if(!PO[i])PO[i]=shuf(PQ[i][2]);return PO[i]}
+function pRight(){return PQ.filter(function(_,i){return S.pa[i]===1}).length}
+var LC=['#ff6b57','#f2b632','#2f4a7a','#1a7a6a','#8fb3f0','#ff8f7a','#e0a526','#4a6aa0','#3a9a88','#b5cbf3'];
+function model(n){var h='<div class="plate"></div>';for(var k=0;k<n;k++){var wd=70-Math.abs(k-5)*3.2;h+='<div class="layer" style="width:'+wd+'%;background:'+LC[k]+';animation-delay:'+(k===n-1?0:0)+'s'+(k===n-1?';animation-name:lay':'')+'"></div>'}return h}
+function drawP(){var el=$('prn'),i=S.pi,done=Math.min(i,PQ.length),good=PQ.filter(function(_,k){return S.pa[k]!=null}).length;
+ var stage='<div class="printer"><div class="gantry"><div class="nozzle'+(i<PQ.length?' go':'')+'"></div></div><div class="bed">'+model(good)+'</div></div>';
+ if(i>=PQ.length){var r=pRight();el.innerHTML=stage+'<h2 style="text-align:center;margin-top:12px">출력 완료! 🖨️</h2><div class="score">'+r+' / '+PQ.length+'</div><p style="text-align:center">'+(r===PQ.length?'한 번도 실패하지 않았어요. 완벽한 출력!':'틀린 층은 아래에서 다시 봐요 · 시행착오도 배움이에요')+'</p>'+PQ.map(function(q,k){var w=S.pw[k];return w?exp(q[1].replace('___',w),q[1].replace('___',q[2][0]),(q[3][w]||q[4]),'규칙: '+q[4]+' · 출처: '+q[5]):''}).join('')+'<button class="btn w" id="pre" style="margin-top:12px">다시 출력하기 ↻</button>';$('pre').onclick=function(){S.pi=0;S.pa={};S.pw={};PO={};save();drawP()};if(r>=8)burst(40);return}
+ var q=PQ[i];el.innerHTML=stage+'<div class="hud" style="margin-top:10px"><span>층 '+(i+1)+' / '+PQ.length+'</span><span>'+esc(q[0])+'</span></div><div class="bar"><i style="width:'+(i/PQ.length*100)+'%"></i></div><div class="q">'+esc(q[1]).replace('___','<span class="slot">?</span>')+'</div><div class="chips" id="pop">'+popt(i).map(function(o){return '<button class="chip" data-o="'+esc(o)+'">'+esc(o)+'</button>'}).join('')+'</div><div id="pex"></div>';
+ var bad=false;[].forEach.call($('pop').querySelectorAll('.chip'),function(c){c.onclick=function(){var o=c.dataset.o,full=q[1].replace('___',q[2][0]);
+  if(o!==q[2][0]){bad=true;c.classList.add('no');c.disabled=true;if(!S.pw[i]){S.pw[i]=o;save()}$('pex').innerHTML=exp(q[1].replace('___',o),full,q[3][o]||q[4],'규칙: '+q[4]+' · 출처: '+q[5]);var nz=el.querySelector('.nozzle');if(nz){nz.classList.remove('jam');void nz.offsetWidth;nz.classList.add('jam')}return}
+  [].forEach.call($('pop').querySelectorAll('.chip'),function(x){x.disabled=true});c.classList.add('ok');S.pa[i]=bad?0:1;save();plus(c,bad?'✓':'+1');say(full);
+  el.querySelector('.bed').innerHTML=model(good+1);
+  $('pex').insertAdjacentHTML('beforeend',(bad?'':'<div class="tip ok" style="margin-top:8px">정확해요! 규칙: '+esc(q[4])+'</div>')+'<button class="btn w" id="pnx" style="margin-top:10px">'+(i+1<PQ.length?'다음 층 →':'출력 완료 보기 →')+'</button>');$('pnx').onclick=function(){S.pi++;save();drawP();scrollTo(0,0)}}})}
+
+/* 2 · sentence builder (my learning log): [ko, chunks] */
+var BQ=[
+ ['나는 12월부터 3D 프린팅 영상을 보고 있어요.',['I have been','watching','3D printing videos','since December.']],
+ ['나는 내 부품을 디자인하는 방법을 배우고 싶어요.',['I want','to learn','how to design','my own parts.']],
+ ['모델 하나 출력하는 데 시간이 걸리지만, 시행착오가 즐거워요.',['It takes time','to print one model,','but I enjoy','the trial and error.']],
+ ['50대에 새로운 것을 배우는 건 쉽지 않지만, 해 볼 만해요.',['Learning something new','in my fifties','isn\u2019t easy,','but it\u2019s worth it.']],
+ ['3D 프린팅은 내 목공 작업에 도움이 될 거예요.',['3D printing','will help me','improve','my woodwork.']]];
+function bRight(){return BQ.filter(function(_,i){return S.ba[i]===1}).length}
+function drawB(){var el=$('bld'),i=S.bi;
+ if(i>=BQ.length){var r=bRight();el.innerHTML='<h2>나의 학습 일지 완성 📓</h2><div class="score">'+r+' / '+BQ.length+'</div><div class="log">'+BQ.map(function(q,k){return '<div class="ln2" style="animation-delay:'+(k*0.25)+'s">'+(k+1)+'. '+esc(q[1].join(' '))+'</div>'}).join('')+'</div>'+BQ.map(function(q,k){var w=S.bw[k];return w?exp(w.mine,q[1].join(' '),(w.a==='(맨 처음)'?'맨 처음에는 "'+w.e+'"':'"'+w.a+'" 다음에는 "'+w.e+'"')+'가 와야 해요. 덩어리(chunk) 순서: 누가 → 무엇을 → 어떻게/언제.',''):''}).join('')+'<button class="btn org w" id="blog" style="margin-top:12px">🔊 일지 전부 듣기</button><button class="btn gray w" id="bre" style="margin-top:8px">다시 하기 ↻</button>';
+  $('blog').onclick=function(){var k=0;(function nx(){if(k<BQ.length)say(BQ[k++][1].join(' '),nx)})()};$('bre').onclick=function(){S.bi=0;S.ba={};S.bw={};save();drawB()};if(r===BQ.length)burst(40);return}
+ var q=BQ[i],at=0,miss=false,od=shuf(q[1].map(function(_,z){return z}));
+ el.innerHTML='<div class="hud"><span>'+(i+1)+' / '+BQ.length+'</span><span>📓 학습 일지</span></div><div class="bar"><i style="width:'+(i/BQ.length*100)+'%"></i></div><div class="ctx">🇰🇷 '+esc(q[0])+'</div><div class="slotline" id="sl"></div><div class="chips" id="bk">'+od.map(function(z,n){return '<button class="chip pc" data-z="'+z+'" style="animation-delay:'+(n*0.1)+'s">'+esc(q[1][z])+'</button>'}).join('')+'</div><div class="tip" id="btp">첫 덩어리부터 순서대로 눌러요</div><div id="bex"></div>';
+ [].forEach.call($('bk').children,function(b){b.onclick=function(){var z=+b.dataset.z;if(z!==at){if(!miss){S.bw[i]={mine:q[1].slice(0,at).concat([q[1][z]]).join(' ')+' …',a:at?q[1][at-1]:'(맨 처음)',e:q[1][at]};save()}miss=true;b.classList.remove('no');void b.offsetWidth;b.classList.add('no');setTimeout(function(){b.classList.remove('no')},500);$('btp').className='tip bad';$('btp').textContent=at?'"'+q[1][at-1]+'" 다음에 올 말을 찾아요.':'누가 하는지(주어)부터 시작해요.';return}
+  var r=b.getBoundingClientRect(),w=document.createElement('span');w.className='pc2';w.textContent=q[1][at];$('sl').appendChild(w);b.style.visibility='hidden';b.disabled=true;at++;var t=w.getBoundingClientRect();if(!RM)w.animate([{transform:'translate('+(r.left-t.left)+'px,'+(r.top-t.top)+'px)'},{transform:'scale(1.1)',offset:.8},{transform:'none'}],{duration:420});$('btp').className='tip';$('btp').textContent='좋아요, 다음 덩어리!';
+  if(at===q[1].length){S.ba[i]=miss?0:1;save();burst(14);say(q[1].join(' '));$('btp').className='tip ok';$('btp').textContent=miss?'완성! 순서를 한 번 더 소리 내어 읽어 봐요.':'한 번에 완성했어요!';$('bk').innerHTML='';$('bex').innerHTML='<button class="btn w" id="bnx" style="margin-top:10px">'+(i+1<BQ.length?'다음 문장 →':'일지 보기 →')+'</button>';$('bnx').onclick=function(){S.bi++;save();drawB();scrollTo(0,0)}}}})}
+
+/* 3 · speaking */
+var SP=[
+ ['Why do you want to learn 3D printing?','왜 3D 프린팅을 배우고 싶어요?','##I want to learn## 3D printing ##because## I want to make parts that ##I can\u2019t make by hand##.'],
+ ['What have you been doing to prepare?','준비하려고 요즘 무엇을 하고 있어요?','##I\u2019ve been watching## videos every night, and ##I\u2019ve been reading## reviews about materials.'],
+ ['What do you want to learn how to make first?','제일 먼저 무엇을 만드는 법을 배우고 싶어요?','##I want to learn how to make## small joints for my wood furniture.'],
+ ['What is hard about learning something new at your age?','이 나이에 새로 배우는 게 어려운 점은?','##It takes time to## remember everything, but ##it\u2019s worth it##.'],
+ ['How will 3D printing help your work?','3D 프린팅이 작업에 어떻게 도움이 될까요?','##3D printing will help me## test ideas quickly ##before## I cut the wood.']];
+var tmr=null;function stopT(){if(tmr){clearInterval(tmr);tmr=null}}
+var si=0;
+function drawS(){var el=$('spk'),q=SP[si],plain=q[2].replace(/##/g,'');
+ el.innerHTML='<div class="hud"><span>'+(si+1)+' / '+SP.length+'</span><span>'+(S.sp[si]?'✓ 말했어요':'')+'</span></div><div class="q">'+esc(q[0])+'</div><div class="kr">'+esc(q[1])+'</div><div class="row" style="margin-top:10px"><button class="btn gray" id="sq">🔊 질문 듣기</button><button class="btn org" id="sg" style="flex:1">🎙️ 20초 말하기</button></div><div class="ring" id="rg"><svg width="96" height="96"><circle cx="48" cy="48" r="42" stroke="#ece6dc" stroke-width="8" fill="none"/><circle id="rc" cx="48" cy="48" r="42" stroke="#ff6b57" stroke-width="8" fill="none" stroke-dasharray="264" stroke-dashoffset="0" stroke-linecap="round"/></svg><b id="rn">20</b></div><div id="md"></div><textarea id="sw" placeholder="내가 말한 답을 적어 봐요 (선택)" style="margin-top:10px"></textarea><div class="row" style="margin-top:10px"><button class="btn gray" id="spv">← 이전</button><button class="btn" id="snx" style="flex:1">다음 질문 →</button></div>';
+ $('sw').value=S.w[si]||'';$('sw').oninput=function(){S.w[si]=this.value;save()};$('sq').onclick=function(){say(q[0])};
+ function mdl(){var parts=q[2].split('##'),h='',n=0;parts.forEach(function(p,k){p.split(' ').filter(Boolean).forEach(function(w){var s='<span style="animation-delay:'+(n++*0.13).toFixed(2)+'s">'+esc(w)+'</span> ';h+=k%2?'<mark>'+s+'</mark>':s})});$('md').innerHTML='<div class="kr" style="margin-top:8px">모범 답 · 노란 부분이 이번 주 구문이에요</div><div class="model">'+h+'</div>';say(plain)}
+ $('sg').onclick=function(){stopT();var t=20,rc=$('rc');$('rg').classList.add('go');$('sg').disabled=true;tmr=setInterval(function(){t--;$('rn').textContent=t;rc.setAttribute('stroke-dashoffset',264*(1-t/20));if(t<=0){stopT();$('rg').classList.remove('go');$('sg').disabled=false;S.sp[si]=1;save();mdl()}},1000)};
+ if(S.sp[si])mdl();
+ $('spv').onclick=function(){stopT();hush();if(si>0){si--;drawS()}};$('snx').onclick=function(){stopT();hush();if(si<SP.length-1){si++;drawS()}else go(3)};setTimeout(function(){say(q[0])},400)}
+
+/* 4 · result */
+function counts(){return {p:pRight(),pd:Math.min(S.pi,PQ.length),b:bRight(),bd:Math.min(S.bi,BQ.length),sp:Object.keys(S.sp).length}}
+function result(){var c=counts(),tot=c.p+c.b,mx=PQ.length+BQ.length,st=tot>=mx-1?3:tot>=mx*0.6?2:tot>=1?1:0;$('rst').innerHTML=[0,1,2].map(function(k){return '<span style="animation-delay:'+(.2+k*.25)+'s">'+(k<st?'⭐':'☆')+'</span>'}).join('');$('sc').textContent=tot+' / '+mx;$('scs').textContent='레이어 출력 '+c.p+'/'+PQ.length+' · 학습 일지 '+c.b+'/'+BQ.length+' · 말하기 '+c.sp+'/'+SP.length;if(st===3)burst(40)}
+function wrongTxt(){var L=[];PQ.forEach(function(q,i){var w=S.pw[i];if(w)L.push('   ✗ 레이어 출력 · "'+q[1].replace('___',q[2][0])+'"\n      Brian: "'+w+'" 고름 → 정답 "'+q[2][0]+'"\n      규칙: '+q[4]+' ('+q[5]+')')});BQ.forEach(function(q,i){var w=S.bw[i];if(w)L.push('   ✗ 학습 일지 · '+q[1].join(' ')+'\n      Brian: '+w.mine+'  ('+(w.a==='(맨 처음)'?'맨 처음에':'"'+w.a+'" 다음에')+' "'+w.e+'" 대신 다른 조각을 누름)')});return L.length?'\n\n— 틀린 문제 —\n'+L.join('\n'):''}
+function mk(){var c=counts();return '[Brian · Half Signal · Learning 3D Printing]\n레이어 출력: '+c.p+' / '+PQ.length+' (한 번에 맞힌 수 · '+c.pd+'문제 풂)\n학습 일지: '+c.b+' / '+BQ.length+' (한 번에 맞힌 수 · '+c.bd+'문장 풂)\n말하기: '+c.sp+' / '+SP.length+wrongTxt()+'\n\n— My answers —\n'+SP.map(function(s,i){return (i+1)+'. '+s[0]+'\n   '+((S.w[i]||'').trim()||'-')}).join('\n')}
+if(window.FM)FM.bind($('send'),$('msg'),$('subok'),function(){var c=counts();return ['레이어 '+c.p+'/'+PQ.length+' · 일지 '+c.b+'/'+BQ.length+' · 말하기 '+c.sp+'/'+SP.length,mk()]});else $('send').onclick=function(){$('msg').textContent='제출 기능을 불러오지 못했어요. 새로고침한 뒤 다시 눌러 주세요.'};
+window.__mk=function(){return mk()};
+var armed=false;$('reset').onclick=function(){if(!armed){armed=true;$('reset').textContent='정말 지울까요? 한 번 더 누르면 지워져요';setTimeout(function(){armed=false;$('reset').textContent='처음부터 다시'},4000);return}try{localStorage.removeItem(K)}catch(e){}location.reload()};
+document.addEventListener('visibilitychange',function(){if(document.hidden){hush();stopT()}});
+tabs();drawP();if(S.tab===1)drawB();if(S.tab===2)drawS();if(S.tab===3)result();
+})();
+</script>
+</body>
+</html>
