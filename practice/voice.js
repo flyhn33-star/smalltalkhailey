@@ -29,7 +29,7 @@ function say(t,cb,rate){
  if(!f){tts(t,rate,id,end);return}
  if(!au){au=new Audio();au.preload='auto'}
  var fell=false;function fall(){if(fell||id!==cur)return;fell=true;tts(t,rate,id,end)}
- au.onended=function(){if(id===cur)end()};au.onerror=fall;au.src=BASE+key(t)+'.mp3';
+ au.onended=function(){if(id===cur)end()};au.onerror=fall;au.src=BASE+key(t)+'.mp3';au.defaultPlaybackRate=au.playbackRate=rate<=.75?.75:1;
  var p=au.play();if(p&&p.catch)p.catch(function(){fall()});
  tm=setTimeout(function(){if(id===cur&&!fell&&au.readyState<2)fall()},4000)}
 try{if(window.speechSynthesis)speechSynthesis.getVoices()}catch(e){}
