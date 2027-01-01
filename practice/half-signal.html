@@ -62,7 +62,7 @@ textarea{width:100%;min-height:64px;border:2px solid var(--line);border-radius:1
 .bar{height:8px;border-radius:4px;background:#ece6dc;margin:6px 0 14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--coral);transition:width .5s}
 .ctx{font-size:13px;color:var(--mute);margin-bottom:4px}
 .sent{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
-.w{border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font-size:20px;font-weight:700;opacity:0;animation:drop .45s cubic-bezier(.2,1.3,.4,1) forwards}
+.w:not(.btn){border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font-size:20px;font-weight:700;opacity:0;animation:drop .45s cubic-bezier(.2,1.3,.4,1) forwards}
 @keyframes drop{from{opacity:0;transform:translateY(-60px) rotate(-12deg)}to{opacity:1;transform:none}}
 .w.miss{border-color:var(--red);background:var(--red-l);animation:shk .45s;opacity:1}
 .w.hole{border-color:var(--coral);background:var(--coral-l);color:var(--coral);opacity:1}
@@ -91,7 +91,7 @@ textarea{width:100%;min-height:64px;border:2px solid var(--line);border-radius:1
 .nav{position:fixed;left:0;right:0;bottom:0;background:rgba(247,244,238,.96);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;z-index:5}
 .nav .btn{flex:1;max-width:240px}
 .msg{font-size:14px;margin-top:8px}
-@media (max-width:380px){h1{font-size:26px}.frame,.q{font-size:19px}.w{font-size:17px}}
+@media (max-width:380px){h1{font-size:26px}.frame,.q{font-size:19px}.w:not(.btn){font-size:17px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;animation-delay:0s!important;transition:none!important}}
 
 /* printer */
@@ -142,7 +142,7 @@ textarea{width:100%;min-height:64px;border:2px solid var(--line);border-radius:1
     </div>
   </section>
 </div>
-<div class="nav"><button class="btn gray" id="prev">← 이전</button><button class="btn" id="next">다음 →</button></div>
+<div class="nav"><button class="btn gray" id="prev">← 이전 단계</button><button class="btn" id="next">다음 단계 →</button></div>
 <script src="submit.js"></script>
 <script>
 (function(){
@@ -164,7 +164,7 @@ function exp(mine,right,why,mini){return '<div class="exp"><div class="l"><span 
 
 var panes=[].slice.call(document.querySelectorAll('.pane'));
 function tabs(){var el=$('tabs');el.innerHTML='';panes.forEach(function(p,i){var b=document.createElement('button');b.className='tab'+(i===S.tab?' on':'')+(i<S.tab?' dn':'');b.textContent=(i+1)+' · '+p.dataset.t;b.onclick=function(){go(i)};el.appendChild(b);p.classList.toggle('on',i===S.tab)});
- $('prev').style.visibility=S.tab===0?'hidden':'visible';$('next').textContent=S.tab===panes.length-1?'처음으로':'다음 →'}
+ $('prev').style.visibility=S.tab===0?'hidden':'visible';$('next').textContent=S.tab===panes.length-1?'처음으로':'다음 단계 →'}
 function go(i){hush();stopT();S.tab=i;save();tabs();scrollTo(0,0);if(i===0)drawP();if(i===1)drawB();if(i===2)drawS();if(i===3)result()}
 $('prev').onclick=function(){if(S.tab>0)go(S.tab-1)};$('next').onclick=function(){go(S.tab<panes.length-1?S.tab+1:0)};
 
@@ -192,7 +192,7 @@ function drawP(){var el=$('prn'),i=S.pi,done=Math.min(i,PQ.length),good=PQ.filte
   if(o!==q[2][0]){bad=true;c.classList.add('no');c.disabled=true;if(!S.pw[i]){S.pw[i]=o;save()}$('pex').innerHTML=exp(q[1].replace('___',o),full,q[3][o]||q[4],'규칙: '+q[4]+' · 출처: '+q[5]);var nz=el.querySelector('.nozzle');if(nz){nz.classList.remove('jam');void nz.offsetWidth;nz.classList.add('jam')}return}
   [].forEach.call($('pop').querySelectorAll('.chip'),function(x){x.disabled=true});c.classList.add('ok');S.pa[i]=bad?0:1;save();plus(c,bad?'✓':'+1');say(full);
   el.querySelector('.bed').innerHTML=model(good+1);
-  $('pex').insertAdjacentHTML('beforeend',(bad?'':'<div class="tip ok" style="margin-top:8px">정확해요! 규칙: '+esc(q[4])+'</div>')+'<button class="btn w" id="pnx" style="margin-top:10px">'+(i+1<PQ.length?'다음 층 →':'출력 완료 보기 →')+'</button>');$('pnx').onclick=function(){S.pi++;save();drawP();scrollTo(0,0)}}})}
+  $('pex').insertAdjacentHTML('beforeend',(bad?'':'<div class="tip ok" style="margin-top:8px">정확해요! 규칙: '+esc(q[4])+'</div>')+'<button class="btn w org" id="pnx" style="margin-top:10px">'+(i+1<PQ.length?'다음 층 →':'출력 완료 보기 →')+'</button>');$('pnx').onclick=function(){S.pi++;save();drawP();scrollTo(0,0)}}})}
 
 /* 2 · sentence builder (my learning log): [ko, chunks] */
 var BQ=[
@@ -209,7 +209,7 @@ function drawB(){var el=$('bld'),i=S.bi;
  el.innerHTML='<div class="hud"><span>'+(i+1)+' / '+BQ.length+'</span><span>📓 학습 일지</span></div><div class="bar"><i style="width:'+(i/BQ.length*100)+'%"></i></div><div class="ctx">🇰🇷 '+esc(q[0])+'</div><div class="slotline" id="sl"></div><div class="chips" id="bk">'+od.map(function(z,n){return '<button class="chip pc" data-z="'+z+'" style="animation-delay:'+(n*0.1)+'s">'+esc(q[1][z])+'</button>'}).join('')+'</div><div class="tip" id="btp">첫 덩어리부터 순서대로 눌러요</div><div id="bex"></div>';
  [].forEach.call($('bk').children,function(b){b.onclick=function(){var z=+b.dataset.z;if(z!==at){if(!miss){S.bw[i]={mine:q[1].slice(0,at).concat([q[1][z]]).join(' ')+' …',a:at?q[1][at-1]:'(맨 처음)',e:q[1][at]};save()}miss=true;b.classList.remove('no');void b.offsetWidth;b.classList.add('no');setTimeout(function(){b.classList.remove('no')},500);$('btp').className='tip bad';$('btp').textContent=at?'"'+q[1][at-1]+'" 다음에 올 말을 찾아요.':'누가 하는지(주어)부터 시작해요.';return}
   var r=b.getBoundingClientRect(),w=document.createElement('span');w.className='pc2';w.textContent=q[1][at];$('sl').appendChild(w);b.style.visibility='hidden';b.disabled=true;at++;var t=w.getBoundingClientRect();if(!RM)w.animate([{transform:'translate('+(r.left-t.left)+'px,'+(r.top-t.top)+'px)'},{transform:'scale(1.1)',offset:.8},{transform:'none'}],{duration:420});$('btp').className='tip';$('btp').textContent='좋아요, 다음 덩어리!';
-  if(at===q[1].length){S.ba[i]=miss?0:1;save();burst(14);say(q[1].join(' '));$('btp').className='tip ok';$('btp').textContent=miss?'완성! 순서를 한 번 더 소리 내어 읽어 봐요.':'한 번에 완성했어요!';$('bk').innerHTML='';$('bex').innerHTML='<button class="btn w" id="bnx" style="margin-top:10px">'+(i+1<BQ.length?'다음 문장 →':'일지 보기 →')+'</button>';$('bnx').onclick=function(){S.bi++;save();drawB();scrollTo(0,0)}}}})}
+  if(at===q[1].length){S.ba[i]=miss?0:1;save();burst(14);say(q[1].join(' '));$('btp').className='tip ok';$('btp').textContent=miss?'완성! 순서를 한 번 더 소리 내어 읽어 봐요.':'한 번에 완성했어요!';$('bk').innerHTML='';$('bex').innerHTML='<button class="btn w org" id="bnx" style="margin-top:10px">'+(i+1<BQ.length?'다음 문장 →':'일지 보기 →')+'</button>';$('bnx').onclick=function(){S.bi++;save();drawB();scrollTo(0,0)}}}})}
 
 /* 3 · speaking */
 var SP=[
