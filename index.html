@@ -275,6 +275,16 @@ body:not(.stu) nav button{min-height:42px}.rp{grid-template-columns:86px 1fr 52p
 #hgs>.card .btn.sm{min-height:40px;padding:8px 14px;white-space:nowrap}
 #hgs .hgtip{font-size:13.5px}
 @media (max-width:420px){#hgs .rpko{font-size:17px}#hgs .rprow{gap:8px}}
+#schpop .schl{margin-top:6px}
+#schpop .schr{padding:12px 2px;border-bottom:1px dashed #cfe3e0}
+#schpop .schr:last-child{border-bottom:0}
+#schpop .schh{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+#schpop .schh b{font-size:17px}
+#schpop .scht2{font-size:15px;color:#4c6c73}
+#schpop .schb{margin-left:auto}
+#schpop .schp{font-size:15px;margin-top:4px}
+#schpop .scho{font-size:15px;font-weight:700;margin-top:2px;line-height:1.4;word-break:keep-all}
+#schpop .schk{font-size:13.5px;line-height:1.5;margin-top:4px;word-break:keep-all}
 </style>
 <style id="aqua">
 /* 2027 theme · Aqua Pop (Pantone 14-4812 Aqua Splash) */
@@ -367,7 +377,7 @@ body.stu #udn{bottom:calc(146px + env(safe-area-inset-bottom))}
 
 <script src="practice/audio/list.js?v=20270102-0300"></script><script src="practice/voice.js?v=20270102-0300"></script><script src="practice/progress.js?v=20261228-1430"></script><script src="selftest.js?v=20261228-1430"></script>
 <script type="module">
-var APPVER='20270102-1410';
+var APPVER='20270102-1430';
 var USERS={hailey:{pw:'hailey26',role:'teacher',name:'Hailey'},brian:{pw:'brian26',role:'student',name:'Brian'}};
 var STUDENT='brian';
 /* ---------- default data (used until the teacher saves) ---------- */
@@ -1446,8 +1456,8 @@ function schList(){var m={};function get(d){return m[d]||(m[d]={date:d,time:'',p
  var p=curPlan();if(p)p.lessons.forEach(function(l){var had=!!m[l[0]],o=get(l[0]);if(!had){o.plan=!p.fixed;o.time=l[1]||'';o.place=((ST.plan&&ST.plan.id===p.id&&ST.plan.modes)||{})[l[0]]||l[2]||'';o.topic=l[3]||''}});
  return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.time<b.time?-1:a.time>b.time?1:0)})}
 function schHtml(){var t=today(),L=schList(),cpo=(curPlan()||{}).off||[];cpo.forEach(function(o){if(o[1]>=t)L.push({date:o[0],end:o[1],off:o[2],time:'',place:'',topic:'',memo:''})});L.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});var up=L.filter(function(x){return x.date>=t||(x.end&&x.end>=t)}),past=L.filter(function(x){return x.date<t&&!x.off});
- function row(x,i,nx){return '<tr'+(x.date<t?' style="opacity:.55"':'')+'><td style="white-space:nowrap"><b>'+dw(x.date)+'</b><div class="kr">'+esc(x.time||'')+'</div></td><td>'+esc(x.place||'')+(x.topic?'<div class="kr">'+esc(x.topic)+'</div>':'')+(function(){var cw=wkByDate(x.date);if(!cw)return '';var ks=wKeys(cw);return (ks.length?'<div class="kr" style="margin-top:2px">'+esc(ks.slice(0,6).join(' · '))+'</div>':'')+'<button class="btn sm gray" data-cw="'+esc(cw.id)+'" style="margin-top:6px;min-height:36px;padding:5px 12px">'+(x.date<t?'복습 자료 →':'수업 자료 →')+'</button>'})()+'</td><td style="text-align:right;white-space:nowrap">'+(nx?'<span class="gc" style="background:var(--br);color:#fff">다음 수업</span>':x.plan?'<span class="gc">제안</span>':x.date<t?'<span class="kr">'+esc(x.memo||'완료')+'</span>':esc(x.memo||''))+'</td></tr>'}
- return '<div id="schpop" data-sch="0"><div class="card" role="dialog" aria-label="수업 일정"><h2>수업 일정 <small>날짜 · 시간순</small></h2>'+(up.length?'<b>예정</b><table class="scht">'+up.map(function(x,i){if(x.off)return '<tr style="background:#f6f1ec"><td style="white-space:nowrap"><b>'+esc(md(x.date))+'–'+esc(md(x.end))+'</b></td><td colspan="2" class="kr">✈️ '+esc(x.off)+'</td></tr>';var nx=up.filter(function(z){return !z.off})[0]===x;return row(x,i,nx)}).join('')+'</table>':'<div class="kr">예정된 수업이 없습니다.</div>')+(past.length?'<b style="display:block;margin-top:14px">지난 수업</b><table class="scht">'+past.map(function(x,i){return row(x,i,false)}).join('')+'</table>':'')+'<button class="btn w" data-sch="0" id="schclose" style="margin-top:16px">닫기</button></div></div>'}
+ function row(x,i,nx){var bd=nx?'<span class="gc" style="background:var(--br);color:#fff">다음 수업</span>':x.plan?'<span class="gc">제안</span>':x.date<t?'<span class="kr">'+esc(x.memo||'완료')+'</span>':(x.memo?'<span class="kr">'+esc(x.memo)+'</span>':'');return '<div class="schr"'+(x.date<t?' style="opacity:.6"':'')+'><div class="schh"><b>'+dw(x.date)+'</b><span class="scht2">'+esc(x.time||'')+'</span>'+(bd?'<span class="schb">'+bd+'</span>':'')+'</div>'+(x.place?'<div class="schp">📍 '+esc(x.place)+'</div>':'')+(x.topic?'<div class="scho">'+esc(x.topic)+'</div>':'')+(function(){var cw=wkByDate(x.date);if(!cw)return '';var ks=wKeys(cw);return (ks.length?'<div class="kr schk">'+esc(ks.slice(0,6).join(' · '))+'</div>':'')+'<button class="btn sm gray" data-cw="'+esc(cw.id)+'" style="margin-top:8px;min-height:40px;padding:6px 14px">'+(x.date<t?'복습 자료 →':'수업 자료 →')+'</button>'})()+'</div>'}
+ return '<div id="schpop" data-sch="0"><div class="card" role="dialog" aria-label="수업 일정"><h2>수업 일정 <small>날짜 · 시간순</small></h2>'+(up.length?'<b>예정</b><div class="schl">'+up.map(function(x,i){if(x.off)return '<div class="schr" style="background:#f6f1ec;border-radius:10px;padding:10px 12px"><b>'+esc(md(x.date))+'–'+esc(md(x.end))+'</b> <span class="kr">✈️ '+esc(x.off)+'</span></div>';var nx=up.filter(function(z){return !z.off})[0]===x;return row(x,i,nx)}).join('')+'</div>':'<div class="kr">예정된 수업이 없습니다.</div>')+(past.length?'<b style="display:block;margin-top:14px">지난 수업</b><div class="schl">'+past.map(function(x,i){return row(x,i,false)}).join('')+'</div>':'')+'<button class="btn w" data-sch="0" id="schclose" style="margin-top:16px">닫기</button></div></div>'}
 
 /* ---------- weekly plan: goals → steps (action · done-when · minutes) ---------- */
 var GT=[[/단어|vocab|word/i,[['단어를 소리 내어 두 번씩 읽기','전부 한 번씩 입으로 말함',5],['뜻을 가리고 영어로 말해 보기','가린 상태에서 10개 중 8개',5],['막힌 단어 3개로 문장 만들기','문장 3개를 소리 내어 말함',5]]],
