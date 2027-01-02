@@ -29,5 +29,5 @@ async function save(){if(busy)return;var sec=Math.round(+((lget('fm2_prtime',{})
  try{var a=await import(FB+'firebase-app.js'),fs=await import(FB+'firebase-firestore.js'),app;try{app=a.getApp('fm2')}catch(e){app=a.initializeApp(window.FM.cfg,'fm2')}
   if(window.FM.auth)await window.FM.auth(app);await write(fs.getFirestore(app),fs,[{k:key,v:v,t:now(),open:!opened}]);opened=true;lastS=s;var g=lget(SIG,{});g[key]=JSON.stringify(calc(name));lset(SIG,g)}catch(e){}busy=false}
 api.save=save;setTimeout(save,2500);setInterval(function(){if(!document.hidden)save()},20000);document.addEventListener('visibilitychange',function(){if(document.hidden)save()});
-var f=document.createElement('div');f.textContent='푼 만큼 저장돼요 · Hailey도 어디까지 했는지 볼 수 있어요';f.setAttribute('style','text-align:center;font-size:13px;opacity:.75;padding:14px 16px 26px;position:relative;z-index:1');document.body.appendChild(f);
+var f=document.createElement('div');f.textContent=document.querySelector('link[href^="daily.css"]')?'마지막에 보내기를 누르면 Hailey가 볼 수 있어요':'푼 만큼 저장돼요 · Hailey도 어디까지 했는지 볼 수 있어요';f.setAttribute('style','text-align:center;font-size:13px;opacity:.75;padding:14px 16px 26px;position:relative;z-index:1');document.body.appendChild(f);
 })();

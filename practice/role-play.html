@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>🎭 상황별 롤플레이 · Splash English</title><link rel="stylesheet" href="daily.css?v=1"></head>
+<body><div class="wrap"><div class="top"><a href="../index.html" aria-label="대시보드로 돌아가기">‹</a><div><h1>🎭 상황별 롤플레이</h1><div class="kr">상대 말을 듣고 영어로 대답해요 · 약 5분</div></div></div><div id="app"></div></div>
+<script src="audio/list.js?v=20270102-2200"></script><script src="voice.js?v=20261228-0200"></script><script src="submit.js?v=1400"></script><script src="daily.js?v=1"></script>
+<script>
+/* p 상대 말, pk 뜻, k 내가 할 말, h 시작, m 모범, w 들어가면 좋은 표현 */
+var R=[
+{id:'cafe',i:'☕',n:'카페에서 주문하기',d:'바리스타와 대화해요',T:[
+{p:'Hi there! What can I get for you?',pk:'안녕하세요! 뭐 드릴까요?',k:'아이스 라테 한 잔 주세요',h:'Can I get …',m:'Can I get an iced latte, please?',w:[/can i (get|have)|could i|i'd like|i'll (have|get|take)/i,/latte/i]},
+{p:'Sure. What size would you like?',pk:'네. 사이즈는요?',k:'중간 사이즈로 주세요',h:'… please',m:'Medium, please.',w:[/medium/i]},
+{p:'Is that for here or to go?',pk:'드시고 가세요, 가져가세요?',k:'가져갈게요',h:'To …',m:'To go, please.',w:[/to go|take ?out/i]},
+{p:"I'm sorry, we're out of ice right now.",pk:'죄송해요, 지금 얼음이 떨어졌어요',k:'괜찮아요. 그럼 따뜻한 걸로 할게요',h:"That's okay. I'll …",m:"That's okay. I'll have a hot one instead.",w:[/ok|fine|no problem|all right/i,/hot/i]},
+{p:'Great. Anything else?',pk:'네. 더 필요한 거 있으세요?',k:'아뇨, 그게 다예요. 감사합니다',h:"No, that's …",m:"No, that's all. Thank you!",w:[/that's (all|it)|no/i,/thank/i]}]},
+{id:'show',i:'🖼️',n:'전시장에서 작품 소개하기',d:'관람객이 내 작품에 대해 물어봐요',T:[
+{p:'Hi! Did you make this?',pk:'안녕하세요! 이거 직접 만드셨어요?',k:'네, 제 졸업 작품이에요',h:"Yes, it's my …",m:"Yes, it's my graduation project.",w:[/graduation/i,/project|work|piece/i]},
+{p:"It looks amazing. What is it about?",pk:'멋지네요. 무엇에 대한 작품이에요?',k:'환경을 지키는 것에 대한 작품이에요',h:"It's about …",m:"It's about protecting the environment.",w:[/about/i,/protect|environment/i]},
+{p:'How did you make it?',pk:'어떻게 만드셨어요?',k:'AI로 아이디어를 내고, 직접 디자인했어요',h:'I used AI for …, and I …',m:'I used AI for ideas, and I designed it myself.',w:[/used|use/i,/design|made/i]},
+{p:'What was the hardest part?',pk:'제일 어려웠던 점은요?',k:'최종 디자인을 고르는 게 제일 어려웠어요',h:'The hardest part was …',m:'The hardest part was choosing the final design.',w:[/hardest part was|was/i,/choos|pick|decid/i]},
+{p:'What are you going to make next?',pk:'다음엔 뭐 만드실 거예요?',k:'3D 프린터로 작은 제품을 만들고 싶어요',h:'I want to make …',m:'I want to make small products with a 3D printer.',w:[/want to|going to|i'd like to/i,/3 ?-?d|print|product/i]}]},
+{id:'print',i:'🖨️',n:'3D 프린팅 가게에 문의하기',d:'출력을 맡기고 가격과 날짜를 물어봐요',T:[
+{p:'Hello! How can I help you?',pk:'안녕하세요! 무엇을 도와드릴까요?',k:'이 디자인을 출력하고 싶어요',h:"I'd like to …",m:"I'd like to print this design.",w:[/i'd like to|i want to|can (i|you)|could you/i,/print/i]},
+{p:'Sure. What material do you want?',pk:'네. 어떤 재료로 할까요?',k:'잘 모르겠어요. 튼튼한 걸로 추천해 주시겠어요?',h:"I'm not sure. Can you recommend …",m:"I'm not sure. Can you recommend something strong?",w:[/not sure|don't know/i,/recommend|suggest/i]},
+{p:'I recommend nylon. It is strong and light.',pk:'나일론을 추천해요. 튼튼하고 가벼워요',k:'좋아요. 얼마예요?',h:'Sounds good. How …',m:'Sounds good. How much is it?',w:[/good|great|nice|ok/i,/how much/i]},
+{p:'It is about thirty dollars.',pk:'30달러 정도예요',k:'언제 찾으러 올 수 있어요?',h:'When can I …',m:'When can I pick it up?',w:[/when/i,/pick|ready|get/i]},
+{p:'It will be ready on Friday.',pk:'금요일에 준비돼요',k:'완벽해요. 금요일에 올게요',h:"Perfect. I'll …",m:"Perfect. I'll come back on Friday.",w:[/perfect|great|good|thank/i,/friday/i]}]}];
+(function(){
+var K='brian-roleplay-v1',S=DL.get(K),e=DL.esc,$=DL.$;S.d=S.d||{};var C=null,L=[],i=0;
+function home(){DL.html('<div class="card"><h2>어디로 가 볼까요?</h2><div class="kr">상황을 하나 골라요. 모범 답과 똑같지 않아도 괜찮아요.</div>'+R.map(function(r,k){return '<button type="button" class="pick" data-k="'+k+'"><em>'+r.i+'</em><span><b>'+r.n+(S.d[r.id]?' ✓':'')+'</b><small>'+r.d+(S.d[r.id]?' · '+S.d[r.id]+'번 했어요':'')+'</small></span></button>'}).join('')+'</div>');
+ [].forEach.call(document.querySelectorAll('[data-k]'),function(b){b.onclick=function(){C=R[+b.dataset.k];L=[];i=0;turn()}})}
+function log(n){return '<div class="chat">'+L.slice(n).map(function(x,j){return bub(C.T[L.length-L.slice(n).length+j],x)}).join('')}
+function bub(t,x){return '<div class="b p en">'+e(t.p)+'</div><div class="b m en">'+e(x.t||t.m)+'</div>'}
+function turn(){if(i>=C.T.length)return end();var t=C.T[i];DL.html(DL.prog(C.T.length,i)+log(-1)+'<div class="b p"><div class="en" id="pl">'+e(t.p)+'</div><small id="pk" hidden>'+e(t.pk)+'</small><button type="button" class="say" data-say="'+e(t.p)+'">🔊 다시 듣기</button> <button type="button" class="say" id="tk">뜻 보기</button></div></div><div class="card"><div class="kr">내가 할 말</div><h2>“'+e(t.k)+'”</h2><div id="hh"></div>'+DL.micBox()+'<div id="o" role="status"></div><div class="row"><button type="button" class="btn g" id="hb">💡 힌트</button><button type="button" class="btn g" id="nx">건너뛰기</button></div></div>');DL.say(t.p);
+ var ans='',hint=0;DL.on('tk',function(){$('pk').hidden=!$('pk').hidden});
+ DL.on('hb',function(){hint++;$('hh').innerHTML='<div class="tip en">'+e(hint>1?t.m:t.h)+(hint>1?'<br><button type="button" class="say" data-say="'+e(t.m)+'">🔊 듣기</button>':'')+'</div>';if(hint>1)$('hb').hidden=true;else $('hb').textContent='💡 전체 문장 보기'});
+ DL.on('nx',function(){L.push({t:ans,h:hint,g:ans?got:0});i++;turn()});var got=0;
+ DL.micBind(function(v){ans=v;var z=v.replace(/[’‘]/g,"'");got=t.w.filter(function(r){return r.test(z)}).length;var all=got===t.w.length;$('o').innerHTML='<div class="'+(all?'good':'tip')+'"><b>'+(all?'통했어요! 👏':'거의 다 왔어요. 이렇게 말하면 더 잘 통해요')+'</b><div>내가 한 말: '+e(v)+'</div><div class="en" style="margin-top:6px">'+e(t.m)+'</div><button type="button" class="say" data-say="'+e(t.m)+'">🔊 듣기</button></div>';if(all)DL.burst();$('nx').textContent=i+1<C.T.length?'다음 대화 →':'대화 끝내기 →';$('nx').classList.remove('g');$('nx').scrollIntoView({block:'nearest'})})}
+function end(){var n=L.filter(function(x,j){return x.t&&x.g===C.T[j].w.length}).length,sp=L.filter(function(x){return x.t}).length;if(sp){S.d[C.id]=(S.d[C.id]||0)+1;DL.put(K,S)}
+ DL.html(DL.endCard(C.i+' '+n+' / '+C.T.length,'상대에게 바로 통한 대답이에요',C.T.map(function(t,j){var x=L[j];return '<div class="ln"><span class="kr">'+e(t.p)+'</span><br>🎙 '+e(x.t||'(건너뜀)')+'<br><b>'+e(t.m)+'</b> <button type="button" class="say" data-say="'+e(t.m)+'" aria-label="모범 답 듣기">🔊</button></div>'}).join(''),'다른 상황 고르기'));if(n)DL.burst();DL.on('ag',home);var c=C,l=L;
+ DL.send(function(){return [c.n+' · 통한 대답 '+n+'/'+c.T.length,'[롤플레이 · '+c.n+']\n'+c.T.map(function(t,j){var x=l[j];return 'Q. '+t.p+'\nA. '+(x.t||'(건너뜀)')+(x.h?' · 힌트 '+x.h+'번':'')+'\n   모범 답: '+t.m}).join('\n\n')]})}
+home()})();
+</script></body></html>
